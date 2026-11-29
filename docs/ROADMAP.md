@@ -506,7 +506,9 @@ Work in this order; each step lands with deterministic tests like any other chan
     it is a week old without a baseline advance (docs/UPSTREAM.md). Done
     when the first release after 2026.10.26 is advanced through that loop
     in time. Update (2026-11-13): still open; upstream has published no
-    release since 2026.10.26.
+    release since 2026.10.26. Update (2026-11-29): completed for the first
+    release after 2026.10.26 — `2026.11.23` (`6f73a8d1664a58cdef8c25f01ffb5ab9cf730408`,
+    see `upstream/notes/upstream-2026.11.23.md`), within a week of release.
 
 Then a release candidate runs against the canaries before 1.0: 1.0.0-rc.1
 (2026-11-13) and rc.2 (2026-11-14), then 1.0.0 (prepared 2026-11-22, with

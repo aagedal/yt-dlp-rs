@@ -2,16 +2,18 @@
 
 Reference repository: https://github.com/yt-dlp/yt-dlp
 
-The source baseline is release `2026.10.26`,
-`f264a6cbd1f630894da0f368df00f8aae50140e0`. The initial baseline was the
+The source baseline is release `2026.11.23`,
+`6f73a8d1664a58cdef8c25f01ffb5ab9cf730408`. The initial baseline was the
 development commit `897341241f2bfb2439fe0367f4c7c9ccd29a3828` (2026-10-10,
 embedded version `2026.08.19`); the commits up to release `2026.10.21`
 (`6ccd977303412151ee23352c6257dd658ffc1987`) are classified in
 [upstream/notes/upstream-2026.10.21.md](../upstream/notes/upstream-2026.10.21.md),
 those up to the development commit `fa9886678eb65103303c627b8e013f13f8999b41`
 in [upstream/notes/upstream-fa98866.md](../upstream/notes/upstream-fa98866.md),
-and those up to release `2026.10.26` in
-[upstream/notes/upstream-2026.10.26.md](../upstream/notes/upstream-2026.10.26.md). Upstream is reference material, not a
+those up to release `2026.10.26` in
+[upstream/notes/upstream-2026.10.26.md](../upstream/notes/upstream-2026.10.26.md),
+and those up to release `2026.11.23` in
+[upstream/notes/upstream-2026.11.23.md](../upstream/notes/upstream-2026.11.23.md). Upstream is reference material, not a
 runtime dependency. The source clone is not vendored into this repository.
 
 The first slice (2026-10) was informed by upstream's `GenericIE`
@@ -112,4 +114,4 @@ the entry below.
 
 | Site fixture | Upstream PR | Reason |
 | --- | --- | --- |
-| `drtv` | [#17980](https://github.com/yt-dlp/yt-dlp/pull/17980) | DR TV page items' `id` became a GUID that the videos API rejects (HTTP 400 for every program); the item and season IDs come from their `path`'s numeric suffix. |
+| *(none)* | | |

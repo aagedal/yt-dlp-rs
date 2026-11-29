@@ -232,7 +232,7 @@ another extractor.
 | EuropeanTour | 2 | 3 |  |
 | EUScreen | 2 | 2 |  |
 | Expressen | 2 | 3 |  |
-| facebook | 1 | 15 | canary: Facebook |
+| facebook | 1 | 17 | canary: Facebook |
 | facebook:ads | 2 | 3 |  |
 | facebook:reel | 2 | 2 |  |
 | FacebookPluginsVideo | 2 | 1 |  |
@@ -556,7 +556,6 @@ another extractor.
 | peer.tv | 2 | 3 |  |
 | PeerTube | 2 | 13 |  |
 | PeerTube:Playlist | 2 | 17 |  |
-| periscope | 2 | 1 |  |
 | PGATour | 2 | 2 |  |
 | PhilharmonieDeParis | 2 | 3 |  |
 | Photobucket | 2 | 5 |  |
@@ -736,7 +735,7 @@ another extractor.
 | TeleTask | 2 | 3 | marked broken upstream |
 | Telewebion | 2 | 6 |  |
 | TF1 | 2 | 4 |  |
-| TheChosen | 2 | 4 |  |
+| TheChosen | 2 | 5 |  |
 | TheGuardianPodcast | 2 | 2 |  |
 | TheHighWire | 2 | 4 |  |
 | TheIntercept | 2 | 5 |  |
@@ -802,12 +801,13 @@ another extractor.
 | twitch:videos:clips | 2 | 2 |  |
 | twitch:videos:collections | 2 | 1 |  |
 | twitch:vod | 1 | 6 | canary: Twitch |
-| twitter | 1 | 21 | canary: X/Twitter |
+| twitter | 1 | 20 | canary: X/Twitter |
 | twitter:amplify | 2 | 1 |  |
-| twitter:broadcast | 2 | 7 |  |
+| twitter:broadcast | 2 | 5 |  |
 | twitter:card | 2 | 1 |  |
+| twitter:event | 2 | 2 |  |
 | twitter:shortener | 2 | 2 |  |
-| twitter:spaces | 2 | 5 |  |
+| twitter:spaces | 2 | 6 |  |
 | Txxx | 2 | 3 |  |
 | UDNEmbed | 2 | 2 |  |
 | UlizaPlayer | 2 | 3 |  |
@@ -896,7 +896,7 @@ another extractor.
 | YouJizz | 2 | 4 |  |
 | youku | 2 | 2 |  |
 | YouPorn | 2 | 1 |  |
-| youtube | 1 | 169 | canary: YouTube |
+| youtube | 1 | 175 | canary: YouTube |
 | youtube:clip | 2 | 2 |  |
 | youtube:consent | 2 | 3 |  |
 | youtube:favorites | 2 | 1 |  |

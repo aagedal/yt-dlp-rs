@@ -5,14 +5,28 @@
    "headers": {
     "Content-Type": "text/html; charset=utf-8"
    },
-   "body": "<html><head><title>Not this</title>\n<meta property=\"og:title\" content=\"02.05.2024_03.01.25_REC\">\n<meta property=\"og:description\" content=\"Recorded with ScreenRec\">\n<meta property=\"og:image\" content=\"https://sr.test/t.png\">\n</head><body><script>player({customUrl: 'https://sr.test/hls/master.m3u8', x: 1});</script></body></html>"
+   "body": "<html><head><title>Not this</title><meta property=\"og:image\" content=\"https://sr.test/og.png\"></head><body><script>var vars = {clip_id: 'clip123', x: 1};</script></body></html>"
+  },
+  {
+   "url": "https://service.webvideocore.net/?l=info&a=xmlClipPath&page_url=https%3A%2F%2Fscreenrec.com%2Fshare%2FDasLtbknYo&clip_id=clip123&version=5&preview=0&timezone_offset=0&init=true",
+   "headers": {
+    "Content-Type": "application/xml; charset=utf-8"
+   },
+   "body": "<root><info><url>https://sr.test/hls/master.m3u8</url><meta><clip_title>17.11.2026_12.01.13_REC</clip_title><clip_long_descr>Long description</clip_long_descr><clip_descr>Short description</clip_descr><clip_date_created>2026-11-17 12:01:13</clip_date_created><clip_image>https://sr.test/t.gif</clip_image></meta></info></root>"
   },
   {
    "url": "https://www.screenrec.com/share/Bbbbbbbbbb",
    "headers": {
     "Content-Type": "text/html; charset=utf-8"
    },
-   "body": "<html><head><title> Fallback\n title </title></head><body><script>customUrl:\"https://sr.test/hls/video.m3u8\"</script></body></html>"
+   "body": "<html><head><meta property=\"og:image\" content=\"https://sr.test/fallback.png\"></head><body><script>var params = {live_id: 'live456'};</script></body></html>"
+  },
+  {
+   "url": "https://service.webvideocore.net/?l=info&a=xmlClipPath&page_url=https%3A%2F%2Fwww.screenrec.com%2Fshare%2FBbbbbbbbbb&clip_id=live456&version=5&preview=0&timezone_offset=0&init=true",
+   "headers": {
+    "Content-Type": "application/xml; charset=utf-8"
+   },
+   "body": "<root><info><url>https://sr.test/hls/video.m3u8</url><meta><clip_title>Settings Panel Overview Tour</clip_title><clip_descr>Tour description</clip_descr><clip_date_created>2026-11-19</clip_date_created></meta></info></root>"
   },
   {
    "url": "https://screenrec.com/share/Cccccccccc",

@@ -5,7 +5,7 @@ All extraction and downloads run in Rust. Python is development tooling only.
 
 ## Supported sites
 
-909 of upstream's 1754 extractors are ported (`--list-extractors`). Every
+909 of upstream's 1751 extractors are ported (`--list-extractors`). Every
 one is listed with its tier in [SITES.md](SITES.md), generated from the
 registry, the saved fixtures and the canary list by
 `tools/extractor_tiers.py` and checked in CI.
@@ -125,7 +125,7 @@ print stages, exit codes, signals) is specified in
 | `--alias ALIASES OPTIONS` | Upstream option aliases: each name (prefixed with `--` unless it starts with `-`) takes as many arguments as the `str.format` fields in OPTIONS, which are shell-quoted into the template, shlex-split and parsed in place (aliases may chain, at most 100 triggers each); templates without fields are used as-is. Aliases are expanded before parsing, so they are not listed in `--help` |
 | `-t NAME`, `--preset-alias NAME` | Upstream `_PRESET_ALIASES` (`mp3`, `aac`, `mp4`, `mkv`, `sleep`), expanded in place before parsing (also after switches in a short-option cluster, `-xt mp3`, like optparse); `Unknown preset alias: NAME` usage error. Like optparse, every option that takes a value now accepts one starting with `-` |
 | Format filter fields | Besides the original fields, `[...]` filters accept upstream's `acodec`, `vcodec`, `container`, `protocol`, `dynamic_range`, `resolution`, `video_ext`, `audio_ext`, `format` (string operators, `!`, `?`) and numeric `fps`, `vbr`, `asr`, `audio_channels`; like upstream, any other key is looked up too, and a format without it matches only with `?` (see Format selection) |
-| `--list-extractors`, `--extractor-descriptions` | Upstream `print_extractor_information` for this port's extractors only (with upstream's descriptions); command-line URLs are listed under every suitable extractor (`generic` takes the rest). Extractors upstream marks `_WORKING = False` carry its `(CURRENTLY BROKEN)` suffix and have no description line. Upstream lists 1754 extractors; [SITES.md](SITES.md) has this port's list with tiers |
+| `--list-extractors`, `--extractor-descriptions` | Upstream `print_extractor_information` for this port's extractors only (with upstream's descriptions); command-line URLs are listed under every suitable extractor (`generic` takes the rest). Extractors upstream marks `_WORKING = False` carry its `(CURRENTLY BROKEN)` suffix and have no description line. Upstream lists 1751 extractors; [SITES.md](SITES.md) has this port's list with tiers |
 | `--color [STREAM:]POLICY`, `--no-colors`, `--no-colours` | Upstream's per-stream dict (`stdout`/`stderr` keys, comma-separated, both by default; `--no-colors` replaces it with `no_color`) in command-line order, with only the final values validated (`"X" is not a valid color policy`). `process_color_policy`: `auto` (default) colors a terminal stream when `TERM` is set and not `dumb` (Windows: VT mode) unless `NO_COLOR` is set (then `no_color`); `auto-tty`/`no_color-tty` ignore `NO_COLOR`; `always`, `never`, `no_color`; `-o -` gives the output stream stderr's policy and quiet modes move screen lines there. `minicurses.format_text` and `YoutubeDL.Styles` color the `ERROR:`/`WARNING:`/`Deprecated Feature:` prefixes, the `-F`/`--list-subs`/`--list-thumbnails` headers and `-F`'s IDs, `│`/`─` delimiters (when stdout's encoding has them), suppressed `audio only`/`video only`/`~` sizes and DRM/UNSUPPORTED/Untested notes, unavailable impersonate targets, `Downloading item N of M`, archive skips, the `--wait-for-video` countdown and the unplayable-formats warning; `ProgressStyles` color the progress fields (also in `--progress-template` values), and a stream allowing sequences (`always`, `no_color`) erases progress lines with `\r\x1b[K` like `MultilinePrinter`'s `_HAVE_FULLCAP`. `_search_regex`/`_search_json`'s `Unable to extract NAME` (and the `unable to extract NAME` warning) style the name in error and warning lines, except for the messages upstream raises literally (`Unable to extract video URL`, `JSON-LD`, …, matched by their pinned texts). Not styled: update/plugin warnings this port does not have |
 | `--write-comments`, `--get-comments`, `--no-write-comments`, `--no-get-comments` | Upstream `getcomments`: without `--write-info-json`/`--no-write-info-json` or `--embed-info-json`, and unless `-j` prints the JSON, it implies `--write-info-json`. YouTube watch pages extract comments as described under [YouTube comments](#youtube-comments), as do Instagram, Mixch and PiaLive. SoundCloud tracks, Bilibili videos and bangumi, GameJolt posts and Rokfin posts, whose upstream extractors fetch comments, warn `[EXTRACTOR] ID: Comments are not supported natively and are not extracted`; other extractors (generic included) have none upstream either |
 | `--clean-info-json`, `--clean-infojson`, `--no-clean-info-json`, `--no-clean-infojson` | Upstream `clean_infojson`: the default drops `None` values, `__` keys and the private bookkeeping keys; `--no-clean-info-json` writes every represented field |
@@ -2921,7 +2921,7 @@ timestamp, counts, age limit and hashtags. Several videos form a playlist with
 `_yes_playlist`. Unified cards' videos are extracted; VMAP cards (amplify,
 `promo_video_*` and other player-stream cards) read the VMAP's
 `videoVariant`s and `MediaFile`, duration and non-placeholder thumbnails;
-player/summary cards, broadcast, audiospace and Periscope cards and a post's
+player/summary cards, broadcast and audiospace cards and a post's
 only link are followed through the extractor registry. A post mixing videos
 and linked cards is an unsupported-behavior error.
 
@@ -2931,19 +2931,18 @@ link as `curl` and follows its final URL (an unsafe-link warning page's target
 unwrapped). `twitter:amplify` (`amp.twimg.com/v/UUID`) reads the page's
 `twitter:amplify:vmap` meta, the VMAP formats (the first one taking the
 `twitter:player` dimensions) and the `twitter:image` thumbnail.
-`twitter:broadcast` (`i/broadcasts/ID`, `i/events/ID`) reads
-`broadcasts/show.json` (or a live event's `timeline.json`: its tweets as a
-playlist of `twitter` URLs, otherwise its broadcast), upstream's
-`_parse_broadcast_data` metadata, upcoming/removed/geo-blocked errors and
-`live_video_stream/status/KEY`'s HLS formats with the Periscope `Referer`
-(`m3u8_native` for ended broadcasts, FFmpeg's `m3u8` otherwise).
+`twitter:broadcast` (`i/broadcasts/ID`) reads the `BroadcastQuery` GraphQL
+endpoint, upstream's broadcast metadata, upcoming/unavailable/geo-blocked
+errors and `live_video_stream/status/KEY`'s HLS formats with the `x.com`
+`Referer` (`m3u8_native` for ended broadcasts, FFmpeg's `m3u8` otherwise).
+`twitter:event` (`i/events/ID`) reads `live_event/1/ID/timeline.json` and
+returns its tweets as a playlist of `x.com/i/web/status/` URLs or follows its
+broadcast (`x.com/i/broadcasts/ID`).
 `twitter:spaces` (`i/spaces/ID`) reads the `AudioSpaceById` GraphQL query:
 upstream's states, not-started/replay-disabled/not-found errors, the stream's
 HLS formats (audio Spaces as `m4a` with the `m3u8` protocol, `aac` and
 `m4a_dash`), participants, timestamps and the host's 400x400 avatar, with the
-`twitter.com` `Referer`. `periscope` (`periscope.tv`/`pscp.tv` broadcasts)
-reads `accessVideoPublic` and its HLS URLs; its RTMP URLs, `periscope:user`
-and Periscope embeds are not supported. Live Spaces and broadcasts are only
+`twitter.com` `Referer`. Live Spaces and broadcasts are only
 covered as far as their metadata; downloading the `m3u8` (FFmpeg) protocol
 follows this port's HLS downloader selection rather than upstream's forced
 FFmpeg. `tests/fixtures/sites/twitter/` is compared with pinned upstream
@@ -3139,7 +3138,7 @@ upstream output.
 Wikimedia Commons files (`commons.wikimedia.org/wiki/File:NAME`) follow
 upstream `WikimediaIE`: the MediaWiki API's `videoinfo` for the unquoted
 title (fatal `Unable to extract video info` without one), requested with
-upstream's robot-policy User-Agent (`yt-dlp/2026.10.26
+upstream's robot-policy User-Agent (`yt-dlp/2026.11.23
 (https://github.com/yt-dlp/yt-dlp)`, the tracked release), which every
 format and subtitle track also carries in its `http_headers` and HTTP
 downloads send: the `source` file (quality 10, size, dimensions), the
@@ -7589,7 +7588,7 @@ hyphen; arbitrary option abbreviations and Unicode field names are unsupported.
 `--user-agent` and `--referer` use their last supplied values and override matching
 custom headers regardless of argument order, preserving pinned normalization.
 The CLI sends upstream's `std_headers` before custom headers (which override
-them): `random_user_agent()`'s Chrome User-Agent (major version 145–151, drawn per
+them): `random_user_agent()`'s Chrome User-Agent (major version 151–157, drawn per
 run), `Accept`, `Accept-Language: en-us,en;q=0.5` and `Sec-Fetch-Mode: navigate`.
 The library's default User-Agent remains `yt-dlp-rs/VERSION`. FFmpegFD's
 `-headers` lines use upstream's title-cased header names.

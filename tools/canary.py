@@ -227,6 +227,14 @@ STATUS_LABEL = {
 }
 
 
+def upstream_failed(upstream):
+    """True when upstream itself failed on this URL (not from a timeout)."""
+    return bool(upstream) and (
+        upstream.get('status') == 'blocked'
+        or (upstream.get('status') == 'error' and upstream.get('reason') != 'timed out')
+    )
+
+
 def upstream_note(url):
     status = url.get('upstream', {}).get('status')
     if status in ('blocked', 'error'):
@@ -382,7 +390,8 @@ class Runner:
             if process is None:
                 return {'status': 'broken', 'reason': 'timed out downloading'}
             if process.returncode != 0:
-                return {'status': 'broken', 'reason': error_text(process.stderr, process.stdout)}
+                return {'status': 'broken', 'returncode': process.returncode,
+                        'reason': error_text(process.stderr, process.stdout)}
             paths = [Path(l.strip()) for l in process.stdout.splitlines() if l.strip()]
             if not paths or not paths[-1].is_file():
                 return {'status': 'broken',
@@ -420,7 +429,7 @@ class Runner:
                 # both (a timeout says nothing either way).
                 upstream = self.extract_upstream(url, cookies, deadline)[0]
                 result['upstream'] = upstream
-                if upstream['status'] == 'error' and upstream['reason'] != 'timed out':
+                if upstream_failed(upstream):
                     result.update(status='blocked', reason=f'upstream fails too: {error}')
             return result
         result['metadata'] = {k: info.get(k) for k in (*UPSTREAM_FIELDS, 'ext', 'format_id')}
@@ -443,9 +452,14 @@ class Runner:
             result['download'] = download
             if download['status'] != 'pass':
                 blocked = classify_error(download['reason'])
-                result.update(status='blocked' if blocked else 'broken',
-                              reason='download: ' + (f'{blocked}: ' if blocked else '')
-                              + download['reason'])
+                if blocked:
+                    result.update(status='blocked',
+                                  reason=f'download: {blocked}: {download["reason"]}')
+                elif download.get('returncode') and upstream_failed(result.get('upstream')):
+                    result.update(status='blocked',
+                                  reason='download: upstream fails too: ' + download['reason'])
+                else:
+                    result.update(status='broken', reason='download: ' + download['reason'])
         return result
 
     def check_site(self, site):

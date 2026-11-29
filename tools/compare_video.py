@@ -11,7 +11,7 @@ from pathlib import Path
 import subprocess
 import sys
 
-PINNED_UPSTREAM = 'f264a6cbd1f630894da0f368df00f8aae50140e0'
+PINNED_UPSTREAM = '6f73a8d1664a58cdef8c25f01ffb5ab9cf730408'
 FIXTURE = Path(__file__).resolve().parents[1] / 'tests/fixtures/video/cases.json'
 UPSTREAM_WORKER = r'''
 import copy,json,os,socket,subprocess,sys

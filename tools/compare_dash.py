@@ -45,7 +45,7 @@ import sys
 import threading
 from urllib.parse import urlsplit
 
-PINNED_UPSTREAM = "f264a6cbd1f630894da0f368df00f8aae50140e0"
+PINNED_UPSTREAM = "6f73a8d1664a58cdef8c25f01ffb5ab9cf730408"
 # plan-list.mpd in FormatSorter order: audio, then video. Exclusive end offsets.
 NATIVE_LIST_RANGES = [
     [{"start": 0, "end": 8}, {"start": 8, "end": 24}, {"start": 24, "end": 48}],

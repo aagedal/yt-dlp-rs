@@ -47,7 +47,7 @@ fn str_or_none(value: Option<&Value>) -> Option<String> {
 fn register_session(client: &Client, manifest_url: &str, video_id: &str) -> Result<Value> {
     use std::io::Read;
     crate::screen::screen(&format!("[{NAME}] {video_id}: Registering session"));
-    let url = Url::parse("https://sts.postimees.ee/session/register")?;
+    let url = Url::parse("https://sts.euddn.net/session/register")?;
     let mut response = super::direct::request_expecting(
         client,
         &url,
@@ -161,7 +161,28 @@ impl Extractor for Duoplay {
             })?,
             &[("s", token.as_str())],
         );
-        let stream = extract_m3u8_fatal_master(client, &manifest, NAME, &video_id, None, false)?;
+        let mut stream =
+            extract_m3u8_fatal_master(client, &manifest, NAME, &video_id, None, false)?;
+        for format in &mut stream.formats {
+            // Audio quality key undefined workaround
+            if format.vcodec.as_deref() == Some("none") {
+                let first = format.format_id.split('-').next().unwrap_or("");
+                let quality = first.parse::<i64>().map_err(|_| {
+                    Error::Reported(format!(
+                        "{telecast_id}: An extractor error has occurred. (caused by ValueError(\"invalid literal for int() with base 10: '{first}'\")); {}",
+                        crate::BUG_REPORTS_MESSAGE
+                    ))
+                })?;
+                format.quality = Some(quality as f64);
+                crate::info_order::mark_int_quality(format);
+            // We need to manually flag video-only formats as such
+            } else if format.url.as_str().contains("_vo.m3u8")
+                && format.acodec.as_deref().is_none_or(str::is_empty)
+            {
+                format.acodec = Some("none".into());
+                crate::info_order::mark_format_update(format, "+acodec");
+            }
+        }
         let attr = |key: &str| episode_attr.get(key);
         let text = |key: &str| attr(key).filter(|value| value.is_string()).cloned();
         let mut fields: Vec<(&str, Value)> =

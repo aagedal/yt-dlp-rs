@@ -14,7 +14,7 @@ of the contract. It may change with upstream or between releases.
 Covered by `tests/cli_contract.rs` on Linux, macOS and Windows (GitHub's
 hosted runners), with local servers only. The test
 compares the port with saved output of the pinned upstream
-(`f264a6cbd1f630894da0f368df00f8aae50140e0`, 2026.10.26), which
+(`6f73a8d1664a58cdef8c25f01ffb5ab9cf730408`, 2026.11.23), which
 `tools/capture_cli_contract.py` captures from
 `tests/fixtures/cli_contract/cases.json`. The comparison is exact after the
 normalization described in that tool: paths and the server origin are

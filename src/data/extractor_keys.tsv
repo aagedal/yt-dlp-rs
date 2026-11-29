@@ -663,9 +663,7 @@ kuwo:chart	KuwoChart	1
 kuwo:song	Kuwo	1
 kuwo:mv	KuwoMv	1
 kuwo:singer	KuwoSinger	1
-la7.it	LA7	1
-la7.it:pod:episode	LA7PodcastEpisode	1
-la7.it:podcast	LA7Podcast	1
+la7play.it	LA7	1
 lbry:channel	LBRYChannel	1
 lbry	LBRY	1
 lbry:playlist	LBRYPlaylist	1
@@ -1028,8 +1026,6 @@ PeerTube:Playlist	PeerTubePlaylist	1
 peloton	Peloton	1
 peloton:live	PelotonLive	1
 PerformGroup	PerformGroup	1
-periscope	Periscope	1
-periscope:user	PeriscopeUser	1
 PhilharmonieDeParis	PhilharmonieDeParis	1
 phoenix.de	Phoenix	1
 Photobucket	Photobucket	1
@@ -1521,6 +1517,7 @@ twitch:vod	TwitchVod	1
 twitter:amplify	TwitterAmplify	1
 twitter:broadcast	TwitterBroadcast	1
 twitter:card	TwitterCard	1
+twitter:event	TwitterEvent	1
 twitter	Twitter	1
 twitter:shortener	TwitterShortener	1
 twitter:spaces	TwitterSpaces	1

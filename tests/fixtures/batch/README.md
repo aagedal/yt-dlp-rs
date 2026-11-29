@@ -1,6 +1,6 @@
 # Saved batch-file reference cases
 
-Pinned official yt-dlp: `f264a6cbd1f630894da0f368df00f8aae50140e0`.
+Pinned official yt-dlp: `6f73a8d1664a58cdef8c25f01ffb5ab9cf730408`.
 
 Each case in `cases.json` has hex-encoded batch-file bytes (`batch_hex`),
 positional `urls` and the exact URL list returned by upstream `get_urls` for a

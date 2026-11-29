@@ -21,5 +21,7 @@
  {"url": "https://www.facebook.com/ads/library/?id=9999999999", "args": ["-J"]},
  {"url": "https://www.facebook.com/ads/library/?id=7777777777", "args": ["-j"]},
  {"url": "https://www.facebook.com/reel/1212121212", "args": ["--print", "%(id)s|%(title)s|%(description)s|%(uploader)s|%(uploader_id)s|%(duration)s"]},
- {"url": "facebook:1111111111", "args": ["-J"]}
+ {"url": "facebook:1111111111", "args": ["-J"]},
+ {"url": "https://www.facebook.com/watch/?v=1388064706077874", "args": ["-j"]},
+ {"url": "https://www.facebook.com/video.php?v=5555555555", "args": ["--cookies", "cookies.txt", "-j"], "copy": ["cookies.txt"]}
 ]

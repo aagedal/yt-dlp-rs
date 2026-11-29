@@ -1,5 +1,5 @@
 {
- "upstream_commit": "f264a6cbd1f630894da0f368df00f8aae50140e0",
+ "upstream_commit": "6f73a8d1664a58cdef8c25f01ffb5ab9cf730408",
  "cases": [
   {
    "url": "https://x.com/poster/status/1001",
@@ -283,7 +283,7 @@
    ],
    "exit": 0,
    "stdout": [
-    "1yNGaQLWpejGj|Andrea May Sahouri - Twitter Broadcast|twitter:broadcast|https://twitter.com/i/broadcasts/1yNGaQLWpejGj"
+    "1yNGaQLWpejGj|Andrea May Sahouri - X Broadcast|twitter:broadcast|https://twitter.com/i/broadcasts/1yNGaQLWpejGj"
    ],
    "stderr": [],
    "files": {}
@@ -314,26 +314,13 @@
    "files": {}
   },
   {
-   "url": "https://x.com/poster/status/1013",
-   "args": [
-    "--print",
-    "%(id)s|%(title)s|%(extractor)s|%(webpage_url)s"
-   ],
-   "exit": 0,
-   "stdout": [
-    "1ZkKzPbMVggJv|Periscope stream|periscope|https://www.periscope.tv/w/1ZkKzPbMVggJv"
-   ],
-   "stderr": [],
-   "files": {}
-  },
-  {
    "url": "https://twitter.com/i/broadcasts/1yNGaQLWpejGj",
    "args": [
     "-J"
    ],
    "exit": 0,
    "stdout": [
-    "{\"display_id\": \"1yNGaQLWpejGj\", \"live_status\": \"was_live\", \"id\": \"1yNGaQLWpejGj\", \"concurrent_view_count\": 0, \"release_timestamp\": 1590973647, \"tags\": [\"#news\"], \"thumbnails\": [{\"url\": \"https://prod-profile.pscp.tv/b/i.jpg?token=abc\", \"id\": \"0\"}, {\"url\": \"https://prod-profile.pscp.tv/b/s.jpg?token=abc\", \"id\": \"1\"}], \"timestamp\": 1590973638, \"uploader\": \"Andrea May Sahouri\", \"uploader_id\": \"andreamsahouri\", \"view_count\": 1234, \"title\": \"Andrea May Sahouri - Twitter Broadcast\", \"uploader_url\": \"https://twitter.com/andreamsahouri\", \"formats\": [{\"format_id\": \"replay-1000\", \"format_index\": null, \"url\": \"https://prod-fastly-us-east-1.video.pscp.tv/Transcoding/v1/hls/b1/transcode/chunklist.m3u8\", \"manifest_url\": \"https://prod-fastly-us-east-1.video.pscp.tv/Transcoding/v1/hls/b1/transcode/master_dynamic_highlatency.m3u8?type=replay\", \"tbr\": 1000.0, \"ext\": \"mp4\", \"fps\": null, \"protocol\": \"m3u8_native\", \"preference\": null, \"quality\": null, \"has_drm\": false, \"vcodec\": \"avc1.4d001f\", \"acodec\": \"mp4a.40.2\", \"dynamic_range\": \"SDR\", \"width\": 1280, \"height\": 720, \"http_headers\": {\"User-Agent\": \"fixture\", \"Accept\": \"text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8\", \"Accept-Language\": \"en-us,en;q=0.5\", \"Sec-Fetch-Mode\": \"navigate\", \"Referer\": \"https://www.periscope.tv/\"}, \"video_ext\": \"mp4\", \"audio_ext\": \"none\", \"vbr\": null, \"abr\": null, \"resolution\": \"1280x720\", \"aspect_ratio\": 1.78, \"format\": \"replay-1000 - 1280x720\"}], \"webpage_url\": \"https://twitter.com/i/broadcasts/1yNGaQLWpejGj\", \"original_url\": \"https://twitter.com/i/broadcasts/1yNGaQLWpejGj\", \"webpage_url_basename\": \"1yNGaQLWpejGj\", \"webpage_url_domain\": \"twitter.com\", \"extractor\": \"twitter:broadcast\", \"extractor_key\": \"TwitterBroadcast\", \"playlist\": null, \"playlist_index\": null, \"thumbnail\": \"https://prod-profile.pscp.tv/b/s.jpg?token=abc\", \"fulltitle\": \"Andrea May Sahouri - Twitter Broadcast\", \"upload_date\": \"20200601\", \"release_date\": \"20200601\", \"release_year\": 2020, \"is_live\": false, \"was_live\": true, \"requested_subtitles\": null, \"_has_drm\": null, \"requested_downloads\": [{\"format_id\": \"replay-1000\", \"url\": \"https://prod-fastly-us-east-1.video.pscp.tv/Transcoding/v1/hls/b1/transcode/chunklist.m3u8\", \"manifest_url\": \"https://prod-fastly-us-east-1.video.pscp.tv/Transcoding/v1/hls/b1/transcode/master_dynamic_highlatency.m3u8?type=replay\", \"tbr\": 1000.0, \"ext\": \"mp4\", \"protocol\": \"m3u8_native\", \"has_drm\": false, \"vcodec\": \"avc1.4d001f\", \"acodec\": \"mp4a.40.2\", \"dynamic_range\": \"SDR\", \"width\": 1280, \"height\": 720, \"http_headers\": {\"User-Agent\": \"fixture\", \"Accept\": \"text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8\", \"Accept-Language\": \"en-us,en;q=0.5\", \"Sec-Fetch-Mode\": \"navigate\", \"Referer\": \"https://www.periscope.tv/\"}, \"video_ext\": \"mp4\", \"audio_ext\": \"none\", \"resolution\": \"1280x720\", \"aspect_ratio\": 1.78, \"format\": \"replay-1000 - 1280x720\", \"_filename\": \"Andrea May Sahouri - Twitter Broadcast [1yNGaQLWpejGj].mp4\", \"filename\": \"Andrea May Sahouri - Twitter Broadcast [1yNGaQLWpejGj].mp4\", \"__write_download_archive\": false}], \"format_id\": \"replay-1000\", \"format_index\": null, \"url\": \"https://prod-fastly-us-east-1.video.pscp.tv/Transcoding/v1/hls/b1/transcode/chunklist.m3u8\", \"manifest_url\": \"https://prod-fastly-us-east-1.video.pscp.tv/Transcoding/v1/hls/b1/transcode/master_dynamic_highlatency.m3u8?type=replay\", \"tbr\": 1000.0, \"ext\": \"mp4\", \"fps\": null, \"protocol\": \"m3u8_native\", \"preference\": null, \"quality\": null, \"has_drm\": false, \"vcodec\": \"avc1.4d001f\", \"acodec\": \"mp4a.40.2\", \"dynamic_range\": \"SDR\", \"width\": 1280, \"height\": 720, \"http_headers\": {\"User-Agent\": \"fixture\", \"Accept\": \"text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8\", \"Accept-Language\": \"en-us,en;q=0.5\", \"Sec-Fetch-Mode\": \"navigate\", \"Referer\": \"https://www.periscope.tv/\"}, \"video_ext\": \"mp4\", \"audio_ext\": \"none\", \"vbr\": null, \"abr\": null, \"resolution\": \"1280x720\", \"aspect_ratio\": 1.78, \"format\": \"replay-1000 - 1280x720\", \"_type\": \"video\"}"
+    "{\"id\": \"1yNGaQLWpejGj\", \"display_id\": \"1yNGaQLWpejGj\", \"formats\": [{\"format_id\": \"replay-1000\", \"format_index\": null, \"url\": \"https://prod-fastly-us-east-1.video.pscp.tv/Transcoding/v1/hls/b1/transcode/chunklist.m3u8\", \"manifest_url\": \"https://prod-fastly-us-east-1.video.pscp.tv/Transcoding/v1/hls/b1/transcode/master_dynamic_highlatency.m3u8?type=replay\", \"tbr\": 1000.0, \"ext\": \"mp4\", \"fps\": null, \"protocol\": \"m3u8_native\", \"preference\": null, \"quality\": null, \"has_drm\": false, \"vcodec\": \"avc1.4d001f\", \"acodec\": \"mp4a.40.2\", \"dynamic_range\": \"SDR\", \"height\": 720, \"width\": 1280, \"video_ext\": \"mp4\", \"audio_ext\": \"none\", \"vbr\": null, \"abr\": null, \"resolution\": \"1280x720\", \"aspect_ratio\": 1.78, \"http_headers\": {\"User-Agent\": \"fixture\", \"Accept\": \"text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8\", \"Accept-Language\": \"en-us,en;q=0.5\", \"Sec-Fetch-Mode\": \"navigate\"}, \"format\": \"replay-1000 - 1280x720\"}], \"live_status\": \"was_live\", \"release_timestamp\": 1590973600, \"title\": \"Andrea May Sahouri - X Broadcast\", \"uploader\": \"Andrea May Sahouri\", \"uploader_id\": \"andreamsahouri\", \"uploader_url\": \"https://x.com/andreamsahouri\", \"concurrent_view_count\": 0, \"thumbnails\": [{\"url\": \"https://prod-profile.pscp.tv/b/i.jpg?token=abc\", \"id\": \"0\"}, {\"url\": \"https://prod-profile.pscp.tv/b/s.jpg?token=abc\", \"id\": \"1\"}], \"timestamp\": 1590973647, \"view_count\": 1234, \"webpage_url\": \"https://twitter.com/i/broadcasts/1yNGaQLWpejGj\", \"original_url\": \"https://twitter.com/i/broadcasts/1yNGaQLWpejGj\", \"webpage_url_basename\": \"1yNGaQLWpejGj\", \"webpage_url_domain\": \"twitter.com\", \"extractor\": \"twitter:broadcast\", \"extractor_key\": \"TwitterBroadcast\", \"playlist\": null, \"playlist_index\": null, \"thumbnail\": \"https://prod-profile.pscp.tv/b/s.jpg?token=abc\", \"fulltitle\": \"Andrea May Sahouri - X Broadcast\", \"upload_date\": \"20200601\", \"release_date\": \"20200601\", \"release_year\": 2020, \"is_live\": false, \"was_live\": true, \"requested_subtitles\": null, \"_has_drm\": null, \"requested_downloads\": [{\"format_id\": \"replay-1000\", \"url\": \"https://prod-fastly-us-east-1.video.pscp.tv/Transcoding/v1/hls/b1/transcode/chunklist.m3u8\", \"manifest_url\": \"https://prod-fastly-us-east-1.video.pscp.tv/Transcoding/v1/hls/b1/transcode/master_dynamic_highlatency.m3u8?type=replay\", \"tbr\": 1000.0, \"ext\": \"mp4\", \"protocol\": \"m3u8_native\", \"has_drm\": false, \"vcodec\": \"avc1.4d001f\", \"acodec\": \"mp4a.40.2\", \"dynamic_range\": \"SDR\", \"height\": 720, \"width\": 1280, \"video_ext\": \"mp4\", \"audio_ext\": \"none\", \"resolution\": \"1280x720\", \"aspect_ratio\": 1.78, \"http_headers\": {\"User-Agent\": \"fixture\", \"Accept\": \"text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8\", \"Accept-Language\": \"en-us,en;q=0.5\", \"Sec-Fetch-Mode\": \"navigate\"}, \"format\": \"replay-1000 - 1280x720\", \"_filename\": \"Andrea May Sahouri - X Broadcast [1yNGaQLWpejGj].mp4\", \"filename\": \"Andrea May Sahouri - X Broadcast [1yNGaQLWpejGj].mp4\", \"__write_download_archive\": false}], \"format_id\": \"replay-1000\", \"format_index\": null, \"url\": \"https://prod-fastly-us-east-1.video.pscp.tv/Transcoding/v1/hls/b1/transcode/chunklist.m3u8\", \"manifest_url\": \"https://prod-fastly-us-east-1.video.pscp.tv/Transcoding/v1/hls/b1/transcode/master_dynamic_highlatency.m3u8?type=replay\", \"tbr\": 1000.0, \"ext\": \"mp4\", \"fps\": null, \"protocol\": \"m3u8_native\", \"preference\": null, \"quality\": null, \"has_drm\": false, \"vcodec\": \"avc1.4d001f\", \"acodec\": \"mp4a.40.2\", \"dynamic_range\": \"SDR\", \"height\": 720, \"width\": 1280, \"video_ext\": \"mp4\", \"audio_ext\": \"none\", \"vbr\": null, \"abr\": null, \"resolution\": \"1280x720\", \"aspect_ratio\": 1.78, \"http_headers\": {\"User-Agent\": \"fixture\", \"Accept\": \"text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8\", \"Accept-Language\": \"en-us,en;q=0.5\", \"Sec-Fetch-Mode\": \"navigate\"}, \"format\": \"replay-1000 - 1280x720\", \"_type\": \"video\"}"
    ],
    "stderr": [],
    "files": {}
@@ -347,9 +334,9 @@
    "stdout": [
     "[twitter:broadcast] Extracting URL: https://twitter.com/i/broadcasts/1yNGaQLWpejGj",
     "[twitter:broadcast] 1yNGaQLWpejGj: Downloading guest token",
+    "[twitter:broadcast] 1yNGaQLWpejGj: Downloading GraphQL JSON",
+    "[twitter:broadcast] 1yNGaQLWpejGj: Downloading guest token",
     "[twitter:broadcast] 1yNGaQLWpejGj: Downloading legacy API JSON",
-    "[twitter:broadcast] 28_1267219166281990144: Downloading guest token",
-    "[twitter:broadcast] 28_1267219166281990144: Downloading legacy API JSON",
     "[twitter:broadcast] 1yNGaQLWpejGj: Downloading m3u8 information",
     "[info] Available formats for 1yNGaQLWpejGj:",
     "ID          EXT RESOLUTION |   TBR PROTO | VCODEC      ACODEC",
@@ -367,7 +354,7 @@
    "exit": 1,
    "stdout": [],
    "stderr": [
-    "ERROR: [twitter:broadcast] 1upcoming0000: This live broadcast has not yet started"
+    "ERROR: [twitter:broadcast] 1upcoming0000: Unable to download JSON metadata: HTTP Error 404: Not Found (caused by <HTTPError 404: Not Found>)"
    ],
    "files": {}
   },
@@ -379,7 +366,7 @@
    "exit": 1,
    "stdout": [],
    "stderr": [
-    "ERROR: [twitter:broadcast] 1gone00000000: Broadcast no longer exists"
+    "ERROR: [twitter:broadcast] 1gone00000000: This broadcast is no longer available"
    ],
    "files": {}
   },
@@ -391,7 +378,7 @@
    ],
    "exit": 0,
    "stdout": [
-    "1yNGaQLWpejGj|1910629646300762112|Andrea May Sahouri - Twitter Broadcast|was_live"
+    "1yNGaQLWpejGj|1910629646300762112|Andrea May Sahouri - X Broadcast|was_live"
    ],
    "stderr": [],
    "files": {}
@@ -404,19 +391,7 @@
    ],
    "exit": 0,
    "stdout": [
-    "{\"id\": \"2018869372748472320\", \"title\": \"Party & prizes\", \"_type\": \"playlist\", \"entries\": [{\"ie_key\": \"Twitter\", \"_type\": \"url\", \"url\": \"https://twitter.com/i/web/status/1001\", \"__x_forwarded_for_ip\": null}, {\"ie_key\": \"Twitter\", \"_type\": \"url\", \"url\": \"https://twitter.com/i/web/status/1002\", \"__x_forwarded_for_ip\": null}], \"webpage_url\": \"https://x.com/i/events/2018869372748472320\", \"original_url\": \"https://x.com/i/events/2018869372748472320\", \"webpage_url_basename\": \"2018869372748472320\", \"webpage_url_domain\": \"x.com\", \"extractor\": \"twitter:broadcast\", \"extractor_key\": \"TwitterBroadcast\", \"release_year\": null, \"playlist_count\": 2, \"__files_to_move\": {}}"
-   ],
-   "stderr": [],
-   "files": {}
-  },
-  {
-   "url": "https://www.periscope.tv/w/1ZkKzPbMVggJv",
-   "args": [
-    "-J"
-   ],
-   "exit": 0,
-   "stdout": [
-    "{\"display_id\": \"1ZkKzPbMVggJv\", \"live_status\": \"was_live\", \"id\": \"1ZkKzPbMVggJv\", \"title\": \"Periscope stream\", \"thumbnails\": [{\"url\": \"https://prod-fastly-us-east-1.video.pscp.tv/p/i.jpg\", \"id\": \"0\"}], \"timestamp\": 1498621952, \"uploader\": \"Scoper\", \"uploader_id\": \"scoper\", \"formats\": [{\"format_id\": \"hls-1000\", \"format_index\": null, \"url\": \"https://prod-fastly-us-east-1.video.pscp.tv/Transcoding/v1/hls/p1/chunklist.m3u8\", \"manifest_url\": \"https://prod-fastly-us-east-1.video.pscp.tv/Transcoding/v1/hls/p1/master.m3u8?type=live\", \"tbr\": 1000.0, \"ext\": \"mp4\", \"fps\": null, \"protocol\": \"m3u8_native\", \"preference\": null, \"quality\": null, \"has_drm\": false, \"vcodec\": \"avc1.4d001f\", \"acodec\": \"mp4a.40.2\", \"dynamic_range\": \"SDR\", \"width\": 320, \"height\": 568, \"http_headers\": {\"User-Agent\": \"fixture\", \"Accept\": \"text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8\", \"Accept-Language\": \"en-us,en;q=0.5\", \"Sec-Fetch-Mode\": \"navigate\", \"Referer\": \"https://www.periscope.tv/\"}, \"video_ext\": \"mp4\", \"audio_ext\": \"none\", \"vbr\": null, \"abr\": null, \"resolution\": \"320x568\", \"aspect_ratio\": 0.56, \"format\": \"hls-1000 - 320x568\"}], \"webpage_url\": \"https://www.periscope.tv/w/1ZkKzPbMVggJv\", \"original_url\": \"https://www.periscope.tv/w/1ZkKzPbMVggJv\", \"webpage_url_basename\": \"1ZkKzPbMVggJv\", \"webpage_url_domain\": \"periscope.tv\", \"extractor\": \"periscope\", \"extractor_key\": \"Periscope\", \"playlist\": null, \"playlist_index\": null, \"thumbnail\": \"https://prod-fastly-us-east-1.video.pscp.tv/p/i.jpg\", \"fulltitle\": \"Periscope stream\", \"upload_date\": \"20170628\", \"release_year\": null, \"is_live\": false, \"was_live\": true, \"requested_subtitles\": null, \"_has_drm\": null, \"requested_downloads\": [{\"format_id\": \"hls-1000\", \"url\": \"https://prod-fastly-us-east-1.video.pscp.tv/Transcoding/v1/hls/p1/chunklist.m3u8\", \"manifest_url\": \"https://prod-fastly-us-east-1.video.pscp.tv/Transcoding/v1/hls/p1/master.m3u8?type=live\", \"tbr\": 1000.0, \"ext\": \"mp4\", \"protocol\": \"m3u8_native\", \"has_drm\": false, \"vcodec\": \"avc1.4d001f\", \"acodec\": \"mp4a.40.2\", \"dynamic_range\": \"SDR\", \"width\": 320, \"height\": 568, \"http_headers\": {\"User-Agent\": \"fixture\", \"Accept\": \"text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8\", \"Accept-Language\": \"en-us,en;q=0.5\", \"Sec-Fetch-Mode\": \"navigate\", \"Referer\": \"https://www.periscope.tv/\"}, \"video_ext\": \"mp4\", \"audio_ext\": \"none\", \"resolution\": \"320x568\", \"aspect_ratio\": 0.56, \"format\": \"hls-1000 - 320x568\", \"_filename\": \"Periscope stream [1ZkKzPbMVggJv].mp4\", \"filename\": \"Periscope stream [1ZkKzPbMVggJv].mp4\", \"__write_download_archive\": false}], \"format_id\": \"hls-1000\", \"format_index\": null, \"url\": \"https://prod-fastly-us-east-1.video.pscp.tv/Transcoding/v1/hls/p1/chunklist.m3u8\", \"manifest_url\": \"https://prod-fastly-us-east-1.video.pscp.tv/Transcoding/v1/hls/p1/master.m3u8?type=live\", \"tbr\": 1000.0, \"ext\": \"mp4\", \"fps\": null, \"protocol\": \"m3u8_native\", \"preference\": null, \"quality\": null, \"has_drm\": false, \"vcodec\": \"avc1.4d001f\", \"acodec\": \"mp4a.40.2\", \"dynamic_range\": \"SDR\", \"width\": 320, \"height\": 568, \"http_headers\": {\"User-Agent\": \"fixture\", \"Accept\": \"text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8\", \"Accept-Language\": \"en-us,en;q=0.5\", \"Sec-Fetch-Mode\": \"navigate\", \"Referer\": \"https://www.periscope.tv/\"}, \"video_ext\": \"mp4\", \"audio_ext\": \"none\", \"vbr\": null, \"abr\": null, \"resolution\": \"320x568\", \"aspect_ratio\": 0.56, \"format\": \"hls-1000 - 320x568\", \"_type\": \"video\"}"
+    "{\"id\": \"2018869372748472320\", \"title\": \"Party & prizes\", \"_type\": \"playlist\", \"entries\": [{\"ie_key\": \"Twitter\", \"_type\": \"url\", \"url\": \"https://x.com/i/web/status/1001\", \"__x_forwarded_for_ip\": null}, {\"ie_key\": \"Twitter\", \"_type\": \"url\", \"url\": \"https://x.com/i/web/status/1002\", \"__x_forwarded_for_ip\": null}], \"webpage_url\": \"https://x.com/i/events/2018869372748472320\", \"original_url\": \"https://x.com/i/events/2018869372748472320\", \"webpage_url_basename\": \"2018869372748472320\", \"webpage_url_domain\": \"x.com\", \"extractor\": \"twitter:event\", \"extractor_key\": \"TwitterEvent\", \"release_year\": null, \"playlist_count\": 2, \"__files_to_move\": {}}"
    ],
    "stderr": [],
    "files": {}
@@ -429,6 +404,18 @@
    "exit": 0,
    "stdout": [
     "{\"id\": \"1OwxWwQOPlNxQ\", \"description\": \"Twitter Space participated by Elon Musk, Mary Barra\", \"formats\": [{\"format_id\": \"0\", \"format_index\": null, \"url\": \"https://prod-fastly-us-east-1.video.pscp.tv/Transcoding/v1/hls/s1/non_transcode/audio-space/playlist_1.m3u8?type=replay\", \"ext\": \"m4a\", \"protocol\": \"m3u8\", \"preference\": null, \"quality\": null, \"has_drm\": false, \"vcodec\": \"none\", \"acodec\": \"aac\", \"container\": \"m4a_dash\", \"audio_ext\": \"m4a\", \"video_ext\": \"none\", \"vbr\": 0, \"abr\": null, \"tbr\": null, \"resolution\": \"audio only\", \"aspect_ratio\": null, \"filesize_approx\": null, \"http_headers\": {\"User-Agent\": \"fixture\", \"Accept\": \"text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8\", \"Accept-Language\": \"en-us,en;q=0.5\", \"Sec-Fetch-Mode\": \"navigate\", \"Referer\": \"https://twitter.com/\"}, \"format\": \"0 - audio only\"}], \"http_headers\": {\"User-Agent\": \"fixture\", \"Accept\": \"text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8\", \"Accept-Language\": \"en-us,en;q=0.5\", \"Sec-Fetch-Mode\": \"navigate\", \"Referer\": \"https://twitter.com/\"}, \"live_status\": \"was_live\", \"title\": \"Everybody in: EV charging\", \"release_timestamp\": 1686256230, \"timestamp\": 1686254250, \"uploader\": \"Mary Barra\", \"uploader_id\": \"mtbarra\", \"thumbnail\": \"https://pbs.twimg.com/profile_images/1/mb_400x400.jpg\", \"webpage_url\": \"https://twitter.com/i/spaces/1OwxWwQOPlNxQ\", \"original_url\": \"https://twitter.com/i/spaces/1OwxWwQOPlNxQ\", \"webpage_url_basename\": \"1OwxWwQOPlNxQ\", \"webpage_url_domain\": \"twitter.com\", \"extractor\": \"twitter:spaces\", \"extractor_key\": \"TwitterSpaces\", \"playlist\": null, \"playlist_index\": null, \"thumbnails\": [{\"url\": \"https://pbs.twimg.com/profile_images/1/mb_400x400.jpg\", \"id\": \"0\"}], \"display_id\": \"1OwxWwQOPlNxQ\", \"fulltitle\": \"Everybody in: EV charging\", \"upload_date\": \"20230608\", \"release_date\": \"20230608\", \"release_year\": 2023, \"is_live\": false, \"was_live\": true, \"requested_subtitles\": null, \"_has_drm\": null, \"requested_downloads\": [{\"http_headers\": {\"User-Agent\": \"fixture\", \"Accept\": \"text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8\", \"Accept-Language\": \"en-us,en;q=0.5\", \"Sec-Fetch-Mode\": \"navigate\", \"Referer\": \"https://twitter.com/\"}, \"format_id\": \"0\", \"url\": \"https://prod-fastly-us-east-1.video.pscp.tv/Transcoding/v1/hls/s1/non_transcode/audio-space/playlist_1.m3u8?type=replay\", \"ext\": \"m4a\", \"protocol\": \"m3u8\", \"has_drm\": false, \"vcodec\": \"none\", \"acodec\": \"aac\", \"container\": \"m4a_dash\", \"audio_ext\": \"m4a\", \"video_ext\": \"none\", \"vbr\": 0, \"resolution\": \"audio only\", \"format\": \"0 - audio only\", \"_filename\": \"Everybody in\\uff1a EV charging [1OwxWwQOPlNxQ].m4a\", \"filename\": \"Everybody in\\uff1a EV charging [1OwxWwQOPlNxQ].m4a\", \"__write_download_archive\": false}], \"format_id\": \"0\", \"format_index\": null, \"url\": \"https://prod-fastly-us-east-1.video.pscp.tv/Transcoding/v1/hls/s1/non_transcode/audio-space/playlist_1.m3u8?type=replay\", \"ext\": \"m4a\", \"protocol\": \"m3u8\", \"preference\": null, \"quality\": null, \"has_drm\": false, \"vcodec\": \"none\", \"acodec\": \"aac\", \"container\": \"m4a_dash\", \"audio_ext\": \"m4a\", \"video_ext\": \"none\", \"vbr\": 0, \"abr\": null, \"tbr\": null, \"resolution\": \"audio only\", \"aspect_ratio\": null, \"filesize_approx\": null, \"format\": \"0 - audio only\", \"_type\": \"video\"}"
+   ],
+   "stderr": [],
+   "files": {}
+  },
+  {
+   "url": "https://x.com/i/spaces/1ybQVJRXmjnKWb",
+   "args": [
+    "-J"
+   ],
+   "exit": 0,
+   "stdout": [
+    "{\"id\": \"1ybQVJRXmjnKWb\", \"description\": \"Twitter Space participated by Elon Musk, Mary Barra\", \"formats\": [{\"format_id\": \"0\", \"format_index\": null, \"url\": \"https://prod-fastly-us-east-1.video.pscp.tv/Transcoding/v1/hls/s1/non_transcode/audio-space/playlist_1.m3u8?type=replay\", \"ext\": \"m4a\", \"protocol\": \"m3u8\", \"preference\": null, \"quality\": null, \"has_drm\": false, \"vcodec\": \"none\", \"acodec\": \"aac\", \"container\": \"m4a_dash\", \"audio_ext\": \"m4a\", \"video_ext\": \"none\", \"vbr\": 0, \"abr\": null, \"tbr\": null, \"resolution\": \"audio only\", \"aspect_ratio\": null, \"filesize_approx\": null, \"http_headers\": {\"User-Agent\": \"fixture\", \"Accept\": \"text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8\", \"Accept-Language\": \"en-us,en;q=0.5\", \"Sec-Fetch-Mode\": \"navigate\", \"Referer\": \"https://twitter.com/\"}, \"format\": \"0 - audio only\"}], \"http_headers\": {\"User-Agent\": \"fixture\", \"Accept\": \"text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8\", \"Accept-Language\": \"en-us,en;q=0.5\", \"Sec-Fetch-Mode\": \"navigate\", \"Referer\": \"https://twitter.com/\"}, \"live_status\": \"was_live\", \"title\": \"Everybody in: EV charging\", \"release_timestamp\": 1686256230, \"timestamp\": 1686254250, \"uploader\": \"Mary Barra\", \"uploader_id\": \"mtbarra\", \"thumbnail\": \"https://pbs.twimg.com/profile_images/1/mb_400x400.jpg\", \"webpage_url\": \"https://x.com/i/spaces/1ybQVJRXmjnKWb\", \"original_url\": \"https://x.com/i/spaces/1ybQVJRXmjnKWb\", \"webpage_url_basename\": \"1ybQVJRXmjnKWb\", \"webpage_url_domain\": \"x.com\", \"extractor\": \"twitter:spaces\", \"extractor_key\": \"TwitterSpaces\", \"playlist\": null, \"playlist_index\": null, \"thumbnails\": [{\"url\": \"https://pbs.twimg.com/profile_images/1/mb_400x400.jpg\", \"id\": \"0\"}], \"display_id\": \"1ybQVJRXmjnKWb\", \"fulltitle\": \"Everybody in: EV charging\", \"upload_date\": \"20230608\", \"release_date\": \"20230608\", \"release_year\": 2023, \"is_live\": false, \"was_live\": true, \"requested_subtitles\": null, \"_has_drm\": null, \"requested_downloads\": [{\"http_headers\": {\"User-Agent\": \"fixture\", \"Accept\": \"text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8\", \"Accept-Language\": \"en-us,en;q=0.5\", \"Sec-Fetch-Mode\": \"navigate\", \"Referer\": \"https://twitter.com/\"}, \"format_id\": \"0\", \"url\": \"https://prod-fastly-us-east-1.video.pscp.tv/Transcoding/v1/hls/s1/non_transcode/audio-space/playlist_1.m3u8?type=replay\", \"ext\": \"m4a\", \"protocol\": \"m3u8\", \"has_drm\": false, \"vcodec\": \"none\", \"acodec\": \"aac\", \"container\": \"m4a_dash\", \"audio_ext\": \"m4a\", \"video_ext\": \"none\", \"vbr\": 0, \"resolution\": \"audio only\", \"format\": \"0 - audio only\", \"_filename\": \"Everybody in\\uff1a EV charging [1ybQVJRXmjnKWb].m4a\", \"filename\": \"Everybody in\\uff1a EV charging [1ybQVJRXmjnKWb].m4a\", \"__write_download_archive\": false}], \"format_id\": \"0\", \"format_index\": null, \"url\": \"https://prod-fastly-us-east-1.video.pscp.tv/Transcoding/v1/hls/s1/non_transcode/audio-space/playlist_1.m3u8?type=replay\", \"ext\": \"m4a\", \"protocol\": \"m3u8\", \"preference\": null, \"quality\": null, \"has_drm\": false, \"vcodec\": \"none\", \"acodec\": \"aac\", \"container\": \"m4a_dash\", \"audio_ext\": \"m4a\", \"video_ext\": \"none\", \"vbr\": 0, \"abr\": null, \"tbr\": null, \"resolution\": \"audio only\", \"aspect_ratio\": null, \"filesize_approx\": null, \"format\": \"0 - audio only\", \"_type\": \"video\"}"
    ],
    "stderr": [],
    "files": {}
@@ -513,14 +500,10 @@
     "--ignore-no-formats-error",
     "-j"
    ],
-   "exit": 0,
-   "stdout": [
-    "{\"display_id\": \"1upcoming0000\", \"live_status\": \"is_upcoming\", \"id\": \"1upcoming0000\", \"title\": \"Soon & live\", \"release_timestamp\": 1700000000, \"uploader\": \"Planner\", \"uploader_id\": \"planner\", \"uploader_url\": null, \"webpage_url\": \"https://twitter.com/i/broadcasts/1upcoming0000\", \"original_url\": \"https://twitter.com/i/broadcasts/1upcoming0000\", \"webpage_url_basename\": \"1upcoming0000\", \"webpage_url_domain\": \"twitter.com\", \"extractor\": \"twitter:broadcast\", \"extractor_key\": \"TwitterBroadcast\", \"playlist\": null, \"playlist_index\": null, \"fulltitle\": \"Soon & live\", \"release_date\": \"20231114\", \"release_year\": 2023, \"is_live\": false, \"was_live\": false, \"requested_subtitles\": null, \"_has_drm\": null, \"formats\": [], \"_filename\": \"Soon & live [1upcoming0000].NA\", \"filename\": \"Soon & live [1upcoming0000].NA\", \"_type\": \"video\"}"
-   ],
+   "exit": 1,
+   "stdout": [],
    "stderr": [
-    "WARNING: [twitter:broadcast] This live broadcast has not yet started",
-    "WARNING: No video formats found!",
-    "WARNING: Requested format is not available"
+    "ERROR: [twitter:broadcast] 1upcoming0000: Unable to download JSON metadata: HTTP Error 404: Not Found (caused by <HTTPError 404: Not Found>)"
    ],
    "files": {}
   },

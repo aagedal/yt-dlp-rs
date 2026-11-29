@@ -1,6 +1,6 @@
 # Saved proxy configuration references
 
-Official pinned yt-dlp: `f264a6cbd1f630894da0f368df00f8aae50140e0`.
+Official pinned yt-dlp: `6f73a8d1664a58cdef8c25f01ffb5ab9cf730408`.
 Run `python3 tools/compare_proxies.py --upstream /path/to/pinned/yt-dlp`.
 
 `cases.json` contains 50 source configurations, eight additional explicitly

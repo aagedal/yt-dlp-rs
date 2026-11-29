@@ -325,6 +325,41 @@ fn relay_prefetched_data(
     None
 }
 
+/// `get_first(self._parse_all_data_sjs(webpage), ('require', ..., ..., ...,
+/// '__bbox', 'require', ..., ..., ..., 'initialRouteInfo', 'route', 'rootView',
+/// 'props', 'is_age_gated', {bool}))`.
+fn is_age_gated(webpage: &str) -> bool {
+    for found in SERVER_JS.captures_iter(webpage) {
+        let Ok(data) = serde_json::from_str::<Value>(&found[1]) else {
+            continue;
+        };
+        let Some(require) = data.get("require") else {
+            continue;
+        };
+        for a in children(require) {
+            for b in children(a) {
+                for c in children(b) {
+                    let Some(inner) = c.pointer("/__bbox/require") else {
+                        continue;
+                    };
+                    for x in children(inner) {
+                        for y in children(x) {
+                            for z in children(y) {
+                                if let Some(Value::Bool(flag)) =
+                                    z.pointer("/initialRouteInfo/route/rootView/props/is_age_gated")
+                                {
+                                    return *flag;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    false
+}
+
 /// The `post` results of `extract_metadata`: every server JS result's
 /// `data` dict.
 fn post_data(webpage: &str) -> Vec<Value> {
@@ -1655,9 +1690,32 @@ impl Extractor for Facebook {
             video_data = tahoe_video_data(client, &video_id, &webpage)?;
         }
         if video_data.is_empty() {
+            if is_age_gated(&webpage) {
+                return Err(fail(
+                    &video_id,
+                    &super::login::login_required_message(
+                        "This video is age-restricted and requires authentication",
+                        None,
+                        None,
+                    ),
+                ));
+            }
+            if crate::cookies::get_cookie("https://www.facebook.com/", "c_user").is_some()
+                && crate::cookies::get_cookie("https://www.facebook.com/", "xs").is_some()
+            {
+                return Err(fail(
+                    &video_id,
+                    &format!("No video found; {}", crate::BUG_REPORTS_MESSAGE),
+                ));
+            }
+            let hint = super::login::login_hint(None, None);
+            let tail = hint.strip_prefix('U').unwrap_or(&hint);
             return Err(fail(
                 &video_id,
-                &format!("Cannot parse data; {}", crate::BUG_REPORTS_MESSAGE),
+                &format!(
+                    "No video found. Check if this post is accessible in your browser without being logged-in. If it is not, then u{tail}. Otherwise, if the post is accessible in browser without being logged-in, {}",
+                    crate::BUG_REPORTS_MESSAGE
+                ),
             ));
         }
         if video_data.len() > 1 {

@@ -158,6 +158,20 @@
     "Content-Type": "video/mp4"
    },
    "body": "0000ftypisom-fbhd"
+  },
+  {
+   "url": "https://www.facebook.com/watch/?v=1388064706077874",
+   "headers": {
+    "Content-Type": "text/html; charset=utf-8"
+   },
+   "body": "<html><script type=\"application/json\" data-sjs>{\"require\":[[\"ScheduledServerJS\",\"handle\",null,[{\"__bbox\":{\"require\":[[\"CometRouter\",\"init\",null,[{\"initialRouteInfo\":{\"route\":{\"rootView\":{\"props\":{\"is_age_gated\":true}}}}}]]]}}]]]}</script></html>"
+  },
+  {
+   "url": "https://www.facebook.com/video/tahoe/async/1388064706077874/?chain=true&isvideo=true&payloadtype=primary",
+   "headers": {
+    "Content-Type": "application/javascript"
+   },
+   "body": "for (;;);{\"__ar\": 1, \"payload\": null}"
   }
  ]
 }

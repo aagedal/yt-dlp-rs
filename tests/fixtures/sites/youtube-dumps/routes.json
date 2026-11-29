@@ -54,6 +54,13 @@
    "body_file": "player.js"
   },
   {
+   "url": "https://www.youtube.com/s/player/abcd1234/tv-player-ias.vflset/tv-player-ias.js",
+   "headers": {
+    "Content-Type": "text/javascript"
+   },
+   "body_file": "player.js"
+  },
+  {
    "url": "https://www.youtube.com/watch?v=NextApi0001&bpctr=9999999999&has_verified=1",
    "headers": {
     "Content-Type": "text/html; charset=utf-8"

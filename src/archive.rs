@@ -719,7 +719,7 @@ mod tests {
             serde_json::from_str(include_str!("../tests/fixtures/archive/cases.json")).unwrap();
         assert_eq!(
             fixture["upstream_commit"],
-            "f264a6cbd1f630894da0f368df00f8aae50140e0"
+            "6f73a8d1664a58cdef8c25f01ffb5ab9cf730408"
         );
         let directory = tempfile::tempdir().unwrap();
         let path = directory.path().join("archive");

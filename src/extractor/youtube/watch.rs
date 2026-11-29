@@ -11,13 +11,14 @@ use std::sync::LazyLock;
 use url::Url;
 
 /// `_DEFAULT_CLIENTS`, `_DEFAULT_JSLESS_CLIENTS` and `_DEFAULT_AUTHED_CLIENTS`.
-const DEFAULT_CLIENTS: [&str; 3] = ["tv_samsung", "visionos", "web"];
+const DEFAULT_CLIENTS: [&str; 2] = ["tv_samsung", "visionos"];
 const DEFAULT_JSLESS_CLIENTS: [&str; 1] = ["visionos"];
-const DEFAULT_AUTHED_CLIENTS: [&str; 3] = ["web_embedded", "tv_samsung", "web"];
+const DEFAULT_AUTHED_CLIENTS: [&str; 3] = ["tv_samsung", "web_embedded", "web"];
 const DEFAULT_PREMIUM_CLIENTS: [&str; 3] = ["web_creator", "tv_samsung", "web"];
 const WEBPAGE_CLIENT: &str = "web";
 const EJS_WIKI_URL: &str = "https://github.com/yt-dlp/yt-dlp/wiki/EJS";
-/// `_PLAYER_JS_VARIANT_MAP['main']`.
+/// `_DEFAULT_PLAYER_JS_VARIANT` and `_PLAYER_JS_VARIANT_MAP['main']`.
+const DEFAULT_PLAYER_JS_VARIANT: &str = "tv";
 const MAIN_PLAYER_VARIANT: &str = "player_ias.vflset/en_US/base.js";
 
 /// `_youtube_login_hint`.
@@ -183,7 +184,10 @@ fn signature_timestamp(
         .and_then(|sts| sts.as_i64().or_else(|| sts.as_str()?.parse().ok()))
         .filter(|sts| *sts != 0)
     {
-        return Some(sts);
+        // Temporary upstream STS workaround (#18126): `int(str(sts)[:5])`.
+        let text = sts.to_string();
+        let truncated = &text[..text.len().min(5)];
+        return truncated.parse().ok();
     }
     static STS: LazyLock<Regex> = LazyLock::new(|| {
         Regex::new(r"(?:signatureTimestamp|sts)\s*:\s*(?P<sts>[0-9]{5})").unwrap()
@@ -397,14 +401,15 @@ fn construct_player_url(player_id: Option<&str>, player_url: Option<&str>) -> Op
         force = Some(format!("Forcing player {forced} in place of player {id}"));
         id = forced;
     }
-    let mut variant = super::args::non_empty("player_js_variant").unwrap_or_else(|| "main".into());
+    let mut variant = super::args::non_empty("player_js_variant")
+        .unwrap_or_else(|| DEFAULT_PLAYER_JS_VARIANT.into());
     if variant != "actual" && !PLAYER_JS_VARIANTS.iter().any(|(name, _)| *name == variant) {
         let names: Vec<&str> = PLAYER_JS_VARIANTS.iter().map(|(name, _)| *name).collect();
         crate::screen::warning_once(&format!(
             "[youtube] Invalid player JS variant name \"{variant}\" requested. Valid choices are: {}",
             names.join(", ")
         ));
-        variant = "main".into();
+        variant = DEFAULT_PLAYER_JS_VARIANT.into();
     }
     let base = Url::parse("https://www.youtube.com").ok()?;
     let Some(player_url) = player_url else {
@@ -1419,6 +1424,8 @@ fn skipped_webpage_data() -> Vec<String> {
     if player_js_version_arg() != "actual" {
         skipped.push("player_response".into());
     }
+    // Temporary upstream workaround (#18129) until player JS variant `tcl` is supported.
+    skipped.push("player_response".into());
     skipped
 }
 
@@ -1802,13 +1809,17 @@ pub(super) fn acquire(
             });
         }
         // A "made for kids" video android_vr/visionos cannot play may play
-        // through web_embedded, given a JS runtime.
+        // through web_embedded (given a JS runtime) or ios_producer (unauthenticated).
         if matches!(config.name, "android_vr" | "visionos")
             && matches!(status.as_deref(), Some("UNPLAYABLE" | "ERROR"))
             && webpage.contains("made for kids")
-            && runtime.is_some()
         {
-            append_client(&mut pending, &["web_embedded".into()]);
+            if runtime.is_some() {
+                append_client(&mut pending, &["web_embedded".into()]);
+            }
+            if !authenticated {
+                append_client(&mut pending, &["ios_producer".into()]);
+            }
         }
         // web_embedded can work around the age gate of embeddable videos.
         let agegated = is_agegated(&response);

@@ -1,5 +1,5 @@
 {
-  "upstream_commit": "f264a6cbd1f630894da0f368df00f8aae50140e0",
+  "upstream_commit": "6f73a8d1664a58cdef8c25f01ffb5ab9cf730408",
   "normalization": "No ID or order normalization. Reference formats supplied in this explicit best-last order; no upstream sorting invoked. Compare selected ID or requested_formats IDs only. Native ranking/group compatibility and merge metadata differ outside these deliberately aligned cases. Context flags reflect full initial formats and are preserved by group filters as upstream does.",
   "info": {
     "id": "selector-fixture",

@@ -1,6 +1,6 @@
 # Saved output-template reference cases
 
-Pinned official yt-dlp: `f264a6cbd1f630894da0f368df00f8aae50140e0`.
+Pinned official yt-dlp: `6f73a8d1664a58cdef8c25f01ffb5ab9cf730408`.
 
 `cases.json` contains 213 shared cases and three explicitly source-only cases.
 Each case has a complete native `VideoInfo`-shaped `info`, a `template`, the

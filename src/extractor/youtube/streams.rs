@@ -782,6 +782,12 @@ pub(super) fn extract(
             }
         }
         for mut format in https {
+            // Live adaptive https formats don't need chunk size and shouldn't be made dashy.
+            if format.get("is_from_start") == Some(&Value::Bool(true)) {
+                order.push((false, formats.len()));
+                formats.push(format);
+                continue;
+            }
             let filesize = format.get("filesize").and_then(Value::as_i64).unwrap_or(0);
             if (context.all_formats || context.dashy) && filesize != 0 {
                 let mut dashy = format.clone();

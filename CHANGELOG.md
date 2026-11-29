@@ -7,7 +7,51 @@ also in the release title and `--version`). Releases before 1.0 are
 described only on the [GitHub releases](https://github.com/aagedal/yt-dlp-rs/releases)
 page.
 
-Upstream baseline: yt-dlp **2026.10.26** (`f264a6cb`).
+Upstream baseline: yt-dlp **2026.11.23** (`6f73a8d1`).
+
+## [1.0.1]
+
+Advances the upstream baseline to yt-dlp 2026.11.23 and fixes browser
+impersonation headers and site extractors.
+
+### Fixed
+
+- Browser impersonation (`--impersonate`, shipped in release binaries): send
+  complete Chromium navigation headers and TikTok's blockbuster headers on
+  impersonated webpage requests.
+- `random_user_agent` uses upstream's updated Chrome 151–157 version range.
+- Canary runner (`tools/canary.py`): classify non-zero download failures as
+  `blocked` when pinned upstream also fails on the same URL.
+
+### Sites
+
+- **YouTube:** `tv` is now the default `player_js_variant`, `web` is
+  temporarily removed from default unauthenticated clients, `ytcfg` STS values
+  are truncated to 5 digits (with webpage `player_response` skipped so `web`
+  uses the workaround), `web_embedded` applies Web PO token policies and is
+  deprioritized behind `tv_samsung` when authenticated, `ios_producer` is
+  added as a fallback for "made for kids" videos, `post_live` streams read
+  `X-Head-Seqnum` even on HTTP 5xx responses without truncating the final two
+  fragments and print upstream's post-live status message, and
+  `--live-from-start` formats skip `dashy` chunking.
+- **X / Twitter:** reworked `twitter:broadcast` onto the `BroadcastQuery`
+  GraphQL API, split `twitter:event` (`i/events/ID`) into its own extractor,
+  updated `twitter:spaces` (`AudioSpaceById` query ID, 13+-char IDs, creator
+  metadata), and removed the retired `periscope` extractor following upstream.
+- **DR TV:** synced with merged upstream
+  [yt-dlp#17980](https://github.com/yt-dlp/yt-dlp/pull/17980) (retiring the
+  local `upstream.patch`) and switched timestamp extraction from
+  `release_timestamp`/`BroadcastTimeDK` to `timestamp`/`AvailableFrom`.
+- **Arte:** match `[_-]MAL[._-]` subtitle playlist names.
+- **Duoplay:** updated session host to `sts.euddn.net`, parsed integer audio
+  `quality`, and flagged `_vo.m3u8` formats as video-only (`acodec="none"`).
+- **Facebook:** detect age-restricted content in `data-sjs` payloads and
+  distinguish logged-in vs logged-out error messages.
+- **ScreenRec:** updated extraction to read `clip_id`/`live_id` from
+  `var vars`/`var params` and fetch WebVideoCore `xmlClipPath` XML.
+- **Servus:** updated URL matching, redirect handling, Next.js v13 flight
+  data extraction, and the Red Bull `api-player.redbull.com/tv` API.
+- **The Chosen:** accept non-numeric video IDs.
 
 ## [1.0.0]
 

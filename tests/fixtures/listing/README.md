@@ -8,7 +8,7 @@ filesize, total bitrate, language and note. Renderer tests consume the same
 input and metadata. Missing optional values remain null.
 
 Reference: official yt-dlp commit
-`f264a6cbd1f630894da0f368df00f8aae50140e0`:
+`6f73a8d1664a58cdef8c25f01ffb5ab9cf730408`:
 
 - `yt_dlp/options.py:945`: `-F`/`--list-formats` option.
 - `yt_dlp/YoutubeDL.py:786`: unset simulation becomes `list_only` for listing.

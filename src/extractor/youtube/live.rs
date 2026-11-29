@@ -63,23 +63,33 @@ fn now() -> f64 {
         .map_or(0.0, |elapsed| elapsed.as_secs_f64())
 }
 
-/// One HEAD request's `X-Head-Seqnum` (`None` on failure, like upstream's
-/// non-fatal `_request_webpage`).
+/// One HEAD request's `X-Head-Seqnum` (`None` on failure, except HTTP >= 500
+/// responses which may still carry `X-Head-Seqnum`, #18058).
 fn head_seqnum(client: &Client, url: &str) -> Option<i64> {
     let response = match crate::control::scoped(client.head(url)) {
         // An interrupt leaves no sequence number.
         Ok(request) => crate::http::interruptible::send(request).ok()?,
         Err(error) => Err(crate::Error::http(error)),
     };
-    match response.and_then(|r| r.error_for_status().map_err(crate::Error::http)) {
-        Ok(response) => response
-            .headers()
-            .get("X-Head-Seqnum")?
-            .to_str()
-            .ok()?
-            .trim()
-            .parse()
-            .ok(),
+    match response {
+        Ok(response) => {
+            let status = response.status();
+            let seq = response
+                .headers()
+                .get("X-Head-Seqnum")
+                .and_then(|value| value.to_str().ok())
+                .and_then(|value| value.trim().parse().ok());
+            if status.is_success() {
+                seq
+            } else {
+                let error = crate::Error::http(response.error_for_status().unwrap_err());
+                crate::screen::debug(&format!(
+                    "[youtube] Fragment request failed: {}",
+                    crate::retry::upstream_error_text(&error)
+                ));
+                (status.as_u16() >= 500).then_some(seq).flatten()
+            }
+        }
         Err(error) => {
             crate::screen::debug(&format!(
                 "[youtube] Fragment request failed: {}",
@@ -126,8 +136,7 @@ fn post_live_fragments(
     let Some(last_seq) = last_seq else {
         return Vec::new();
     };
-    // `last_seq += 1`, then `-= 2` without a URL feed.
-    let last_seq = last_seq - 1;
+    let last_seq = last_seq + 1;
     let mut known = 0_i64;
     if lack_early_segments && let Some(duration) = target_duration.filter(|d| *d > 0.0) {
         known = known.max(last_seq - (MAX_DURATION / duration).floor() as i64);

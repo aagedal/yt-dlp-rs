@@ -1,5 +1,5 @@
 //! Upstream `MSO_INFO` (`yt_dlp/extractor/adobepass.py`), generated from
-//! the pinned upstream checkout (f264a6cbd1f630894da0f368df00f8aae50140e0)
+//! the pinned upstream checkout (6f73a8d1664a58cdef8c25f01ffb5ab9cf730408)
 //! by `tools/generate_adobepass_mso_info.py`; do not edit by hand.
 use super::MsoInfo;
 

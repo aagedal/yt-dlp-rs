@@ -351,16 +351,24 @@ fn item_fields(item: &Value) -> Result<Vec<(&'static str, Value)>> {
     raw("alt_title", path(item, &["contextualTitle"]));
     raw("description", path(item, &["description"]));
     raw("thumbnail", path(item, &["images", "wallpaper"]));
-    let release = path(item, &["customFields", "BroadcastTimeDK"])
+    let timestamp = path(item, &["customFields", "AvailableFrom"])
         .and_then(Value::as_str)
         .and_then(crate::dates::parse_iso8601)
         .map(Value::from);
-    raw("release_timestamp", release.as_ref());
+    raw("timestamp", timestamp.as_ref());
     let int = |keys: &[&str]| int_or_none(path(item, keys)).map(Value::from);
     raw("duration", int(&["duration"]).as_ref());
     raw("series", path(item, &["season", "show", "title"]));
     raw("season", path(item, &["season", "title"]));
     raw("season_number", int(&["season", "seasonNumber"]).as_ref());
+    let season_id = match path_id(path(item, &["season", "path"]))? {
+        Some(season_id) => Some(Value::from(season_id)),
+        None => item
+            .get("seasonId")
+            .and_then(Value::as_str)
+            .map(|id| Value::from(id.to_owned())),
+    };
+    raw("season_id", season_id.as_ref());
     raw("episode", path(item, &["episodeName"]));
     raw("episode_number", int(&["episodeNumber"]).as_ref());
     raw("release_year", int(&["releaseYear"]).as_ref());
@@ -444,19 +452,13 @@ impl Extractor for Drtv {
             }
         };
         let (item, item_id) = match page_item(&json_data) {
-            // yt-dlp/yt-dlp#17980 (unmerged, ported ahead of upstream): the
-            // page's `id` became a GUID the videos API rejects (HTTP 400), so
-            // the numeric suffix of the item's `path` is preferred.
             Some(item) => {
-                let item_id = match path_id(item.get("path"))? {
-                    Some(item_id) => item_id,
-                    None => {
-                        let Some(Value::String(item_id)) = item.get("id") else {
-                            return Err(unsupported("page items without a string ID"));
-                        };
-                        item_id.clone()
-                    }
-                };
+                let item_id = path_id(item.get("path"))?.ok_or_else(|| {
+                    Error::Reported(format!(
+                        "[{NAME}] {url_slug}: Unable to extract item ID; {}",
+                        crate::BUG_REPORTS_MESSAGE
+                    ))
+                })?;
                 (item.clone(), item_id)
             }
             None => {
@@ -543,15 +545,6 @@ impl Extractor for Drtv {
             ("formats", Value::Null),
             ("subtitles", Value::Null),
         ];
-        // yt-dlp/yt-dlp#17980: `season_id` from the season's path, ahead of
-        // the `traverse_obj` fields.
-        let season_id = match path_id(path(&item, &["season", "path"]))? {
-            Some(season_id) => Some(Value::from(season_id)),
-            None => item.get("seasonId").filter(|id| !id.is_null()).cloned(),
-        };
-        if let Some(season_id) = season_id {
-            fields.push(("season_id", season_id));
-        }
         fields.extend(item_fields(&item)?);
         let mut info = dict_info(url, (NAME, KEY), fields, formats);
         info.subtitles = subtitles;

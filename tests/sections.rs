@@ -173,7 +173,7 @@ fn ffmpeg_downloads_each_section_with_upstream_arguments() {
         .and_then(|rest| rest.split('.').next())
         .and_then(|version| version.parse::<u32>().ok())
         .unwrap();
-    assert!((145..=151).contains(&version));
+    assert!((151..=157).contains(&version));
     let expected_headers = format!(
         "User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/{version}.0.0.0 Safari/537.36\r\n\
          Accept: text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8\r\n\

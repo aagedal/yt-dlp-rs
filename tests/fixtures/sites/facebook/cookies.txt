@@ -1,0 +1,3 @@
+# Netscape HTTP Cookie File
+.facebook.com	TRUE	/	TRUE	2147483647	c_user	100001
+.facebook.com	TRUE	/	TRUE	2147483647	xs	tok

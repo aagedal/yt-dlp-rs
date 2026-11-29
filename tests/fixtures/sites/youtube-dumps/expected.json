@@ -1,5 +1,5 @@
 {
- "upstream_commit": "f264a6cbd1f630894da0f368df00f8aae50140e0",
+ "upstream_commit": "6f73a8d1664a58cdef8c25f01ffb5ab9cf730408",
  "cases": [
   {
    "url": "https://www.youtube.com/watch?v=AgeGated001",
@@ -18,20 +18,20 @@
     "[youtube] AgeGated001: This video is age-restricted; some formats may be missing without authentication. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies  for tips on effectively exporting YouTube cookies",
     "[youtube] AgeGated001: Downloading web embedded client config",
     "[youtube] Saving request to AgeGated001_https_-_www.youtube.com_embed_AgeGated001html5=1.dump",
-    "[youtube] AgeGated001: Downloading player abcd1234-main",
-    "[youtube] Saving request to AgeGated001_https_-_www.youtube.com_s_player_abcd1234_player_ias.vflset_en_US_base.js.dump",
+    "[youtube] AgeGated001: Downloading player abcd1234-tv",
+    "[youtube] Saving request to AgeGated001_https_-_www.youtube.com_s_player_abcd1234_tv-player-ias.vflset_tv-player-ias.js.dump",
     "[youtube] AgeGated001: Downloading web embedded player API JSON",
     "[youtube] Saving request to AgeGated001_96036d2a956d3d1e4313a996a8210e6c_https_-_www.youtube.com_youtubei_v1_playerprettyPrint=false.dump",
-    "[info] AgeGated001: Downloading 1 format(s): 136+140"
+    "[info] AgeGated001: Downloading 1 format(s): 18"
    ],
    "stderr": [
     "WARNING: [youtube] No supported JavaScript runtime could be found. Only deno is enabled by default; to use another runtime add  --js-runtimes RUNTIME[:PATH]  to your command/config. YouTube extraction without a JS runtime has been deprecated, and some formats may be missing. See  https://github.com/yt-dlp/yt-dlp/wiki/EJS  for details on installing one"
    ],
    "files": {
-    "AgeGated001_96036d2a956d3d1e4313a996a8210e6c_https_-_www.youtube.com_youtubei_v1_playerprettyPrint=false.dump": 1072,
+    "AgeGated001_96036d2a956d3d1e4313a996a8210e6c_https_-_www.youtube.com_youtubei_v1_playerprettyPrint=false.dump": 1503,
     "AgeGated001_a1acb93773bf141ba09ed9f002eaf72b_https_-_www.youtube.com_youtubei_v1_playerprettyPrint=false.dump": 588,
     "AgeGated001_https_-_www.youtube.com_embed_AgeGated001html5=1.dump": 507,
-    "AgeGated001_https_-_www.youtube.com_s_player_abcd1234_player_ias.vflset_en_US_base.js.dump": 82,
+    "AgeGated001_https_-_www.youtube.com_s_player_abcd1234_tv-player-ias.vflset_tv-player-ias.js.dump": 82,
     "AgeGated001_https_-_www.youtube.com_watchv=AgeGated001_bpctr=9999999999_has_verified=1.dump": 1479
    }
   },
@@ -55,13 +55,13 @@
     "[youtube] AgeGated001: Downloading web embedded client config",
     "[youtube] Dumping request to https://www.youtube.com/embed/AgeGated001?html5=1",
     "PCFET0NUWVBFIGh0bWw+PGh0bWw+PGJvZHk+PHNjcmlwdD55dGNmZy5zZXQoeyJJTk5FUlRVQkVfQVBJX0tFWSI6ICJLRVkiLCAiSU5ORVJUVUJFX0NPTlRFWFQiOiB7ImNsaWVudCI6IHsiaGwiOiAiZW4iLCAiZ2wiOiAiVVMiLCAiY2xpZW50TmFtZSI6ICJXRUJfRU1CRURERURfUExBWUVSIiwgImNsaWVudFZlcnNpb24iOiAiMS4yMDI2MDcwOC4wMC4wMCJ9fSwgIklOTkVSVFVCRV9DT05URVhUX0NMSUVOVF9OQU1FIjogNTYsICJJTk5FUlRVQkVfQ09OVEVYVF9DTElFTlRfVkVSU0lPTiI6ICIxLjIwMjYwNzA4LjAwLjAwIiwgIldFQl9QTEFZRVJfQ09OVEVYVF9DT05GSUdTIjogeyJXRUJfUExBWUVSX0NPTlRFWFRfQ09ORklHX0lEX0VNQkVEREVEX1BMQVlFUiI6IHsianNVcmwiOiAiL3MvcGxheWVyL2FiY2QxMjM0L3BsYXllcl9pYXMudmZsc2V0L2VuX1VTL2Jhc2UuanMiLCAiZW5jcnlwdGVkSG9zdEZsYWdzIjogIkhPU1RGTEFHUzEyMyJ9fX0pOzwvc2NyaXB0PjwvYm9keT48L2h0bWw+",
-    "[youtube] AgeGated001: Downloading player abcd1234-main",
-    "[youtube] Dumping request to https://www.youtube.com/s/player/abcd1234/player_ias.vflset/en_US/base.js",
+    "[youtube] AgeGated001: Downloading player abcd1234-tv",
+    "[youtube] Dumping request to https://www.youtube.com/s/player/abcd1234/tv-player-ias.vflset/tv-player-ias.js",
     "dmFyIF95dF9wbGF5ZXI9e307KGZ1bmN0aW9uKGcpe3ZhciBjZmc9e3NpZ25hdHVyZVRpbWVzdGFtcDoyMDAwMX07fSkoX3l0X3BsYXllcik7Cg==",
     "[youtube] AgeGated001: Downloading web embedded player API JSON",
     "[youtube] Dumping request to https://www.youtube.com/youtubei/v1/player?prettyPrint=false",
-    "eyJyZXNwb25zZUNvbnRleHQiOiB7InZpc2l0b3JEYXRhIjogIlZJU0lUT1IzIn0sICJwbGF5YWJpbGl0eVN0YXR1cyI6IHsic3RhdHVzIjogIk9LIiwgInBsYXlhYmxlSW5FbWJlZCI6IHRydWV9LCAic3RyZWFtaW5nRGF0YSI6IHsiZXhwaXJlc0luU2Vjb25kcyI6ICIyMTU0MCIsICJhZGFwdGl2ZUZvcm1hdHMiOiBbeyJpdGFnIjogMTM2LCAidXJsIjogImh0dHBzOi8vcnIxLmdvb2dsZXZpZGVvLnRlc3QvdmlkZW9wbGF5YmFjaz9pdGFnPTEzNiZjbGllbnQ9d2ViX2VtYmVkZGVkIiwgIm1pbWVUeXBlIjogInZpZGVvL21wNDsgY29kZWNzPVwiYXZjMS40ZDQwMWZcIiIsICJiaXRyYXRlIjogMTAwMTM2LCAibGFzdE1vZGlmaWVkIjogIjEiLCAiYXBwcm94RHVyYXRpb25NcyI6ICIxMDAwMCIsICJjb250ZW50TGVuZ3RoIjogIjc5MiIsICJ3aWR0aCI6IDEyODAsICJoZWlnaHQiOiA3MjAsICJxdWFsaXR5IjogImhkNzIwIiwgInF1YWxpdHlMYWJlbCI6ICI3MjBwIiwgImZwcyI6IDMwfSwgeyJpdGFnIjogMTQwLCAidXJsIjogImh0dHBzOi8vcnIxLmdvb2dsZXZpZGVvLnRlc3QvdmlkZW9wbGF5YmFjaz9pdGFnPTE0MCZjbGllbnQ9d2ViX2VtYmVkZGVkIiwgIm1pbWVUeXBlIjogImF1ZGlvL21wNDsgY29kZWNzPVwibXA0YS40MC4yXCIiLCAiYml0cmF0ZSI6IDEwMDE0MCwgImxhc3RNb2RpZmllZCI6ICIxIiwgImFwcHJveER1cmF0aW9uTXMiOiAiMTAwMDAiLCAiY29udGVudExlbmd0aCI6ICI3NzgiLCAicXVhbGl0eSI6ICJ0aW55IiwgImF1ZGlvUXVhbGl0eSI6ICJBVURJT19RVUFMSVRZX01FRElVTSIsICJhdWRpb1NhbXBsZVJhdGUiOiAiNDQxMDAiLCAiYXVkaW9DaGFubmVscyI6IDJ9XX0sICJ2aWRlb0RldGFpbHMiOiB7InZpZGVvSWQiOiAiQWdlR2F0ZWQwMDEiLCAidGl0bGUiOiAiQWdlLWdhdGVkIHRyYWlsZXIiLCAibGVuZ3RoU2Vjb25kcyI6ICIxMCIsICJjaGFubmVsSWQiOiAiVUNMcXhWdWd2NzRFSVczVldoMk5PYTNRIiwgImF1dGhvciI6ICJVcGxvYWRlciIsICJ2aWV3Q291bnQiOiAiNDIiLCAiaXNMaXZlQ29udGVudCI6IGZhbHNlLCAiaXNQcml2YXRlIjogZmFsc2V9fQ==",
-    "[info] AgeGated001: Downloading 1 format(s): 136+140"
+    "eyJyZXNwb25zZUNvbnRleHQiOiB7InZpc2l0b3JEYXRhIjogIlZJU0lUT1IzIn0sICJwbGF5YWJpbGl0eVN0YXR1cyI6IHsic3RhdHVzIjogIk9LIiwgInBsYXlhYmxlSW5FbWJlZCI6IHRydWV9LCAic3RyZWFtaW5nRGF0YSI6IHsiZXhwaXJlc0luU2Vjb25kcyI6ICIyMTU0MCIsICJmb3JtYXRzIjogW3siaXRhZyI6IDE4LCAidXJsIjogImh0dHBzOi8vcnIxLmdvb2dsZXZpZGVvLnRlc3QvdmlkZW9wbGF5YmFjaz9pdGFnPTE4JmNsaWVudD13ZWJfZW1iZWRkZWQiLCAibWltZVR5cGUiOiAidmlkZW8vbXA0OyBjb2RlY3M9XCJhdmMxLjQyMDAxRSwgbXA0YS40MC4yXCIiLCAiYml0cmF0ZSI6IDEwMDAxOCwgImxhc3RNb2RpZmllZCI6ICIxIiwgImFwcHJveER1cmF0aW9uTXMiOiAiMTAwMDAiLCAiY29udGVudExlbmd0aCI6ICI3OTIiLCAid2lkdGgiOiA2NDAsICJoZWlnaHQiOiAzNjAsICJxdWFsaXR5IjogIm1lZGl1bSIsICJxdWFsaXR5TGFiZWwiOiAiMzYwcCIsICJmcHMiOiAzMCwgImF1ZGlvUXVhbGl0eSI6ICJBVURJT19RVUFMSVRZX0xPVyIsICJhdWRpb1NhbXBsZVJhdGUiOiAiNDQxMDAiLCAiYXVkaW9DaGFubmVscyI6IDJ9XSwgImFkYXB0aXZlRm9ybWF0cyI6IFt7Iml0YWciOiAxMzYsICJ1cmwiOiAiaHR0cHM6Ly9ycjEuZ29vZ2xldmlkZW8udGVzdC92aWRlb3BsYXliYWNrP2l0YWc9MTM2JmNsaWVudD13ZWJfZW1iZWRkZWQiLCAibWltZVR5cGUiOiAidmlkZW8vbXA0OyBjb2RlY3M9XCJhdmMxLjRkNDAxZlwiIiwgImJpdHJhdGUiOiAxMDAxMzYsICJsYXN0TW9kaWZpZWQiOiAiMSIsICJhcHByb3hEdXJhdGlvbk1zIjogIjEwMDAwIiwgImNvbnRlbnRMZW5ndGgiOiAiNzkyIiwgIndpZHRoIjogMTI4MCwgImhlaWdodCI6IDcyMCwgInF1YWxpdHkiOiAiaGQ3MjAiLCAicXVhbGl0eUxhYmVsIjogIjcyMHAiLCAiZnBzIjogMzB9LCB7Iml0YWciOiAxNDAsICJ1cmwiOiAiaHR0cHM6Ly9ycjEuZ29vZ2xldmlkZW8udGVzdC92aWRlb3BsYXliYWNrP2l0YWc9MTQwJmNsaWVudD13ZWJfZW1iZWRkZWQiLCAibWltZVR5cGUiOiAiYXVkaW8vbXA0OyBjb2RlY3M9XCJtcDRhLjQwLjJcIiIsICJiaXRyYXRlIjogMTAwMTQwLCAibGFzdE1vZGlmaWVkIjogIjEiLCAiYXBwcm94RHVyYXRpb25NcyI6ICIxMDAwMCIsICJjb250ZW50TGVuZ3RoIjogIjc3OCIsICJxdWFsaXR5IjogInRpbnkiLCAiYXVkaW9RdWFsaXR5IjogIkFVRElPX1FVQUxJVFlfTUVESVVNIiwgImF1ZGlvU2FtcGxlUmF0ZSI6ICI0NDEwMCIsICJhdWRpb0NoYW5uZWxzIjogMn1dfSwgInZpZGVvRGV0YWlscyI6IHsidmlkZW9JZCI6ICJBZ2VHYXRlZDAwMSIsICJ0aXRsZSI6ICJBZ2UtZ2F0ZWQgdHJhaWxlciIsICJsZW5ndGhTZWNvbmRzIjogIjEwIiwgImNoYW5uZWxJZCI6ICJVQ0xxeFZ1Z3Y3NEVJVzNWV2gyTk9hM1EiLCAiYXV0aG9yIjogIlVwbG9hZGVyIiwgInZpZXdDb3VudCI6ICI0MiIsICJpc0xpdmVDb250ZW50IjogZmFsc2UsICJpc1ByaXZhdGUiOiBmYWxzZX19",
+    "[info] AgeGated001: Downloading 1 format(s): 18"
    ],
    "stderr": [
     "WARNING: [youtube] No supported JavaScript runtime could be found. Only deno is enabled by default; to use another runtime add  --js-runtimes RUNTIME[:PATH]  to your command/config. YouTube extraction without a JS runtime has been deprecated, and some formats may be missing. See  https://github.com/yt-dlp/yt-dlp/wiki/EJS  for details on installing one"
@@ -87,21 +87,21 @@
     "[youtube] Saving request to AgeGated002_https_-_www.youtube.com_embed_AgeGated002html5=1.dump",
     "[youtube] AgeGated002: Downloading iframe API JS",
     "[youtube] Saving request to AgeGated002_https_-_www.youtube.com_iframe_api.dump",
-    "[youtube] AgeGated002: Downloading player abcd1234-main",
-    "[youtube] Saving request to AgeGated002_https_-_www.youtube.com_s_player_abcd1234_player_ias.vflset_en_US_base.js.dump",
+    "[youtube] AgeGated002: Downloading player abcd1234-tv",
+    "[youtube] Saving request to AgeGated002_https_-_www.youtube.com_s_player_abcd1234_tv-player-ias.vflset_tv-player-ias.js.dump",
     "[youtube] AgeGated002: Downloading web embedded player API JSON",
     "[youtube] Saving request to AgeGated002_49131cdf97095e0952d57c81d3505c76_https_-_www.youtube.com_youtubei_v1_playerprettyPrint=false.dump",
-    "[info] AgeGated002: Downloading 1 format(s): 136+140"
+    "[info] AgeGated002: Downloading 1 format(s): 18"
    ],
    "stderr": [
     "WARNING: [youtube] No supported JavaScript runtime could be found. Only deno is enabled by default; to use another runtime add  --js-runtimes RUNTIME[:PATH]  to your command/config. YouTube extraction without a JS runtime has been deprecated, and some formats may be missing. See  https://github.com/yt-dlp/yt-dlp/wiki/EJS  for details on installing one"
    ],
    "files": {
-    "AgeGated002_49131cdf97095e0952d57c81d3505c76_https_-_www.youtube.com_youtubei_v1_playerprettyPrint=false.dump": 1072,
+    "AgeGated002_49131cdf97095e0952d57c81d3505c76_https_-_www.youtube.com_youtubei_v1_playerprettyPrint=false.dump": 1503,
     "AgeGated002_830288e24371c14ce9396c9d6cc96aa7_https_-_www.youtube.com_youtubei_v1_playerprettyPrint=false.dump": 588,
     "AgeGated002_https_-_www.youtube.com_embed_AgeGated002html5=1.dump": 444,
     "AgeGated002_https_-_www.youtube.com_iframe_api.dump": 106,
-    "AgeGated002_https_-_www.youtube.com_s_player_abcd1234_player_ias.vflset_en_US_base.js.dump": 82,
+    "AgeGated002_https_-_www.youtube.com_s_player_abcd1234_tv-player-ias.vflset_tv-player-ias.js.dump": 82,
     "AgeGated002_https_-_www.youtube.com_watchv=AgeGated002_bpctr=9999999999_has_verified=1.dump": 1408
    }
   },

@@ -197,14 +197,7 @@
    "body_file": "tweet1012.json"
   },
   {
-   "url": "https://x.com/i/api/graphql/2ICDjqPd81tulZcYrtpTuQ/TweetResultByRestId?variables=%7B%22tweetId%22%3A%221013%22%2C%22withCommunity%22%3Afalse%2C%22includePromotedContent%22%3Afalse%2C%22withVoice%22%3Afalse%7D&features=%7B%22creator_subscriptions_tweet_preview_api_enabled%22%3Atrue%2C%22tweetypie_unmention_optimization_enabled%22%3Atrue%2C%22responsive_web_edit_tweet_api_enabled%22%3Atrue%2C%22graphql_is_translatable_rweb_tweet_is_translatable_enabled%22%3Atrue%2C%22view_counts_everywhere_api_enabled%22%3Atrue%2C%22longform_notetweets_consumption_enabled%22%3Atrue%2C%22responsive_web_twitter_article_tweet_consumption_enabled%22%3Afalse%2C%22tweet_awards_web_tipping_enabled%22%3Afalse%2C%22freedom_of_speech_not_reach_fetch_enabled%22%3Atrue%2C%22standardized_nudges_misinfo%22%3Atrue%2C%22tweet_with_visibility_results_prefer_gql_limited_actions_policy_enabled%22%3Atrue%2C%22longform_notetweets_rich_text_read_enabled%22%3Atrue%2C%22longform_notetweets_inline_media_enabled%22%3Atrue%2C%22responsive_web_graphql_exclude_directive_enabled%22%3Atrue%2C%22verified_phone_label_enabled%22%3Afalse%2C%22responsive_web_media_download_video_enabled%22%3Afalse%2C%22responsive_web_graphql_skip_user_profile_image_extensions_enabled%22%3Afalse%2C%22responsive_web_graphql_timeline_navigation_enabled%22%3Atrue%2C%22responsive_web_enhance_cards_enabled%22%3Afalse%7D&fieldToggles=%7B%22withArticleRichContentState%22%3Afalse%7D",
-   "headers": {
-    "Content-Type": "application/json"
-   },
-   "body_file": "tweet1013.json"
-  },
-  {
-   "url": "https://api.x.com/1.1/broadcasts/show.json?ids=1yNGaQLWpejGj",
+   "url": "https://x.com/i/api/graphql/0THBwNgta8LrS-cno61adw/BroadcastQuery?variables=%7B%22id%22%3A%221yNGaQLWpejGj%22%7D",
    "headers": {
     "Content-Type": "application/json"
    },
@@ -222,9 +215,6 @@
    "headers": {
     "Content-Type": "application/x-mpegURL"
    },
-   "request_headers": {
-    "Referer": "https://www.periscope.tv/"
-   },
    "body_file": "pscp_master.m3u8"
   },
   {
@@ -235,14 +225,14 @@
    "body_file": "media.m3u8"
   },
   {
-   "url": "https://api.x.com/1.1/broadcasts/show.json?ids=1upcoming0000",
+   "url": "https://x.com/i/api/graphql/0THBwNgta8LrS-cno61adw/BroadcastQuery?variables=%7B%22id%22%3A%221upcoming0000%22%7D",
    "headers": {
     "Content-Type": "application/json"
    },
    "body_file": "broadcast2.json"
   },
   {
-   "url": "https://api.x.com/1.1/broadcasts/show.json?ids=1gone00000000",
+   "url": "https://x.com/i/api/graphql/0THBwNgta8LrS-cno61adw/BroadcastQuery?variables=%7B%22id%22%3A%221gone00000000%22%7D",
    "headers": {
     "Content-Type": "application/json"
    },
@@ -263,31 +253,14 @@
    "body_file": "event2.json"
   },
   {
-   "url": "https://api.periscope.tv/api/v2/accessVideoPublic?broadcast_id=1ZkKzPbMVggJv",
+   "url": "https://x.com/i/api/graphql/zm3JmUpYWDXIUsf_33-ZrA/AudioSpaceById?variables=%7B%22id%22%3A%221OwxWwQOPlNxQ%22%2C%22isMetatagsQuery%22%3Atrue%2C%22withDownvotePerspective%22%3Afalse%2C%22withReactionsMetadata%22%3Afalse%2C%22withReactionsPerspective%22%3Afalse%2C%22withReplays%22%3Atrue%2C%22withSuperFollowsUserFields%22%3Atrue%2C%22withSuperFollowsTweetFields%22%3Atrue%7D&features=%7B%22dont_mention_me_view_api_enabled%22%3Atrue%2C%22interactive_text_enabled%22%3Atrue%2C%22responsive_web_edit_tweet_api_enabled%22%3Atrue%2C%22responsive_web_enhance_cards_enabled%22%3Atrue%2C%22responsive_web_uc_gql_enabled%22%3Atrue%2C%22spaces_2022_h2_clipping%22%3Atrue%2C%22spaces_2022_h2_spaces_communities%22%3Afalse%2C%22standardized_nudges_misinfo%22%3Atrue%2C%22tweet_with_visibility_results_prefer_gql_limited_actions_policy_enabled%22%3Afalse%2C%22vibe_api_enabled%22%3Atrue%7D",
    "headers": {
     "Content-Type": "application/json"
    },
-   "body_file": "periscope1.json"
+   "body_file": "space1.json"
   },
   {
-   "url": "https://prod-fastly-us-east-1.video.pscp.tv/Transcoding/v1/hls/p1/master.m3u8?type=live",
-   "headers": {
-    "Content-Type": "application/x-mpegURL"
-   },
-   "request_headers": {
-    "Referer": "https://www.periscope.tv/"
-   },
-   "body_file": "pscp_master.m3u8"
-  },
-  {
-   "url": "https://prod-fastly-us-east-1.video.pscp.tv/Transcoding/v1/hls/p1/chunklist.m3u8",
-   "headers": {
-    "Content-Type": "application/x-mpegURL"
-   },
-   "body_file": "media.m3u8"
-  },
-  {
-   "url": "https://x.com/i/api/graphql/HPEisOmj1epUNLCWTYhUWw/AudioSpaceById?variables=%7B%22id%22%3A%221OwxWwQOPlNxQ%22%2C%22isMetatagsQuery%22%3Atrue%2C%22withDownvotePerspective%22%3Afalse%2C%22withReactionsMetadata%22%3Afalse%2C%22withReactionsPerspective%22%3Afalse%2C%22withReplays%22%3Atrue%2C%22withSuperFollowsUserFields%22%3Atrue%2C%22withSuperFollowsTweetFields%22%3Atrue%7D&features=%7B%22dont_mention_me_view_api_enabled%22%3Atrue%2C%22interactive_text_enabled%22%3Atrue%2C%22responsive_web_edit_tweet_api_enabled%22%3Atrue%2C%22responsive_web_enhance_cards_enabled%22%3Atrue%2C%22responsive_web_uc_gql_enabled%22%3Atrue%2C%22spaces_2022_h2_clipping%22%3Atrue%2C%22spaces_2022_h2_spaces_communities%22%3Afalse%2C%22standardized_nudges_misinfo%22%3Atrue%2C%22tweet_with_visibility_results_prefer_gql_limited_actions_policy_enabled%22%3Afalse%2C%22vibe_api_enabled%22%3Atrue%7D",
+   "url": "https://x.com/i/api/graphql/zm3JmUpYWDXIUsf_33-ZrA/AudioSpaceById?variables=%7B%22id%22%3A%221ybQVJRXmjnKWb%22%2C%22isMetatagsQuery%22%3Atrue%2C%22withDownvotePerspective%22%3Afalse%2C%22withReactionsMetadata%22%3Afalse%2C%22withReactionsPerspective%22%3Afalse%2C%22withReplays%22%3Atrue%2C%22withSuperFollowsUserFields%22%3Atrue%2C%22withSuperFollowsTweetFields%22%3Atrue%7D&features=%7B%22dont_mention_me_view_api_enabled%22%3Atrue%2C%22interactive_text_enabled%22%3Atrue%2C%22responsive_web_edit_tweet_api_enabled%22%3Atrue%2C%22responsive_web_enhance_cards_enabled%22%3Atrue%2C%22responsive_web_uc_gql_enabled%22%3Atrue%2C%22spaces_2022_h2_clipping%22%3Atrue%2C%22spaces_2022_h2_spaces_communities%22%3Afalse%2C%22standardized_nudges_misinfo%22%3Atrue%2C%22tweet_with_visibility_results_prefer_gql_limited_actions_policy_enabled%22%3Afalse%2C%22vibe_api_enabled%22%3Atrue%7D",
    "headers": {
     "Content-Type": "application/json"
    },
@@ -311,14 +284,14 @@
    "body_file": "space_media.m3u8"
   },
   {
-   "url": "https://x.com/i/api/graphql/HPEisOmj1epUNLCWTYhUWw/AudioSpaceById?variables=%7B%22id%22%3A%221vAxRAVQWONJl%22%2C%22isMetatagsQuery%22%3Atrue%2C%22withDownvotePerspective%22%3Afalse%2C%22withReactionsMetadata%22%3Afalse%2C%22withReactionsPerspective%22%3Afalse%2C%22withReplays%22%3Atrue%2C%22withSuperFollowsUserFields%22%3Atrue%2C%22withSuperFollowsTweetFields%22%3Atrue%7D&features=%7B%22dont_mention_me_view_api_enabled%22%3Atrue%2C%22interactive_text_enabled%22%3Atrue%2C%22responsive_web_edit_tweet_api_enabled%22%3Atrue%2C%22responsive_web_enhance_cards_enabled%22%3Atrue%2C%22responsive_web_uc_gql_enabled%22%3Atrue%2C%22spaces_2022_h2_clipping%22%3Atrue%2C%22spaces_2022_h2_spaces_communities%22%3Afalse%2C%22standardized_nudges_misinfo%22%3Atrue%2C%22tweet_with_visibility_results_prefer_gql_limited_actions_policy_enabled%22%3Afalse%2C%22vibe_api_enabled%22%3Atrue%7D",
+   "url": "https://x.com/i/api/graphql/zm3JmUpYWDXIUsf_33-ZrA/AudioSpaceById?variables=%7B%22id%22%3A%221vAxRAVQWONJl%22%2C%22isMetatagsQuery%22%3Atrue%2C%22withDownvotePerspective%22%3Afalse%2C%22withReactionsMetadata%22%3Afalse%2C%22withReactionsPerspective%22%3Afalse%2C%22withReplays%22%3Atrue%2C%22withSuperFollowsUserFields%22%3Atrue%2C%22withSuperFollowsTweetFields%22%3Atrue%7D&features=%7B%22dont_mention_me_view_api_enabled%22%3Atrue%2C%22interactive_text_enabled%22%3Atrue%2C%22responsive_web_edit_tweet_api_enabled%22%3Atrue%2C%22responsive_web_enhance_cards_enabled%22%3Atrue%2C%22responsive_web_uc_gql_enabled%22%3Atrue%2C%22spaces_2022_h2_clipping%22%3Atrue%2C%22spaces_2022_h2_spaces_communities%22%3Afalse%2C%22standardized_nudges_misinfo%22%3Atrue%2C%22tweet_with_visibility_results_prefer_gql_limited_actions_policy_enabled%22%3Afalse%2C%22vibe_api_enabled%22%3Atrue%7D",
    "headers": {
     "Content-Type": "application/json"
    },
    "body_file": "space2.json"
   },
   {
-   "url": "https://x.com/i/api/graphql/HPEisOmj1epUNLCWTYhUWw/AudioSpaceById?variables=%7B%22id%22%3A%221DXGydznBYWKM%22%2C%22isMetatagsQuery%22%3Atrue%2C%22withDownvotePerspective%22%3Afalse%2C%22withReactionsMetadata%22%3Afalse%2C%22withReactionsPerspective%22%3Afalse%2C%22withReplays%22%3Atrue%2C%22withSuperFollowsUserFields%22%3Atrue%2C%22withSuperFollowsTweetFields%22%3Atrue%7D&features=%7B%22dont_mention_me_view_api_enabled%22%3Atrue%2C%22interactive_text_enabled%22%3Atrue%2C%22responsive_web_edit_tweet_api_enabled%22%3Atrue%2C%22responsive_web_enhance_cards_enabled%22%3Atrue%2C%22responsive_web_uc_gql_enabled%22%3Atrue%2C%22spaces_2022_h2_clipping%22%3Atrue%2C%22spaces_2022_h2_spaces_communities%22%3Afalse%2C%22standardized_nudges_misinfo%22%3Atrue%2C%22tweet_with_visibility_results_prefer_gql_limited_actions_policy_enabled%22%3Afalse%2C%22vibe_api_enabled%22%3Atrue%7D",
+   "url": "https://x.com/i/api/graphql/zm3JmUpYWDXIUsf_33-ZrA/AudioSpaceById?variables=%7B%22id%22%3A%221DXGydznBYWKM%22%2C%22isMetatagsQuery%22%3Atrue%2C%22withDownvotePerspective%22%3Afalse%2C%22withReactionsMetadata%22%3Afalse%2C%22withReactionsPerspective%22%3Afalse%2C%22withReplays%22%3Atrue%2C%22withSuperFollowsUserFields%22%3Atrue%2C%22withSuperFollowsTweetFields%22%3Atrue%7D&features=%7B%22dont_mention_me_view_api_enabled%22%3Atrue%2C%22interactive_text_enabled%22%3Atrue%2C%22responsive_web_edit_tweet_api_enabled%22%3Atrue%2C%22responsive_web_enhance_cards_enabled%22%3Atrue%2C%22responsive_web_uc_gql_enabled%22%3Atrue%2C%22spaces_2022_h2_clipping%22%3Atrue%2C%22spaces_2022_h2_spaces_communities%22%3Afalse%2C%22standardized_nudges_misinfo%22%3Atrue%2C%22tweet_with_visibility_results_prefer_gql_limited_actions_policy_enabled%22%3Afalse%2C%22vibe_api_enabled%22%3Atrue%7D",
    "headers": {
     "Content-Type": "application/json"
    },
@@ -342,7 +315,7 @@
    "body_file": "media.m3u8"
   },
   {
-   "url": "https://x.com/i/api/graphql/HPEisOmj1epUNLCWTYhUWw/AudioSpaceById?variables=%7B%22id%22%3A%221NotFound0000%22%2C%22isMetatagsQuery%22%3Atrue%2C%22withDownvotePerspective%22%3Afalse%2C%22withReactionsMetadata%22%3Afalse%2C%22withReactionsPerspective%22%3Afalse%2C%22withReplays%22%3Atrue%2C%22withSuperFollowsUserFields%22%3Atrue%2C%22withSuperFollowsTweetFields%22%3Atrue%7D&features=%7B%22dont_mention_me_view_api_enabled%22%3Atrue%2C%22interactive_text_enabled%22%3Atrue%2C%22responsive_web_edit_tweet_api_enabled%22%3Atrue%2C%22responsive_web_enhance_cards_enabled%22%3Atrue%2C%22responsive_web_uc_gql_enabled%22%3Atrue%2C%22spaces_2022_h2_clipping%22%3Atrue%2C%22spaces_2022_h2_spaces_communities%22%3Afalse%2C%22standardized_nudges_misinfo%22%3Atrue%2C%22tweet_with_visibility_results_prefer_gql_limited_actions_policy_enabled%22%3Afalse%2C%22vibe_api_enabled%22%3Atrue%7D",
+   "url": "https://x.com/i/api/graphql/zm3JmUpYWDXIUsf_33-ZrA/AudioSpaceById?variables=%7B%22id%22%3A%221NotFound0000%22%2C%22isMetatagsQuery%22%3Atrue%2C%22withDownvotePerspective%22%3Afalse%2C%22withReactionsMetadata%22%3Afalse%2C%22withReactionsPerspective%22%3Afalse%2C%22withReplays%22%3Atrue%2C%22withSuperFollowsUserFields%22%3Atrue%2C%22withSuperFollowsTweetFields%22%3Atrue%7D&features=%7B%22dont_mention_me_view_api_enabled%22%3Atrue%2C%22interactive_text_enabled%22%3Atrue%2C%22responsive_web_edit_tweet_api_enabled%22%3Atrue%2C%22responsive_web_enhance_cards_enabled%22%3Atrue%2C%22responsive_web_uc_gql_enabled%22%3Atrue%2C%22spaces_2022_h2_clipping%22%3Atrue%2C%22spaces_2022_h2_spaces_communities%22%3Afalse%2C%22standardized_nudges_misinfo%22%3Atrue%2C%22tweet_with_visibility_results_prefer_gql_limited_actions_policy_enabled%22%3Afalse%2C%22vibe_api_enabled%22%3Atrue%7D",
    "headers": {
     "Content-Type": "application/json"
    },

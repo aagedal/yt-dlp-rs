@@ -7,7 +7,7 @@ Native Rust tests consume the same cases. Two separate source-only Unicode-digit
 cases demonstrate accepted upstream grammar that native explicitly rejects.
 
 Reference: official yt-dlp commit
-`f264a6cbd1f630894da0f368df00f8aae50140e0`:
+`6f73a8d1664a58cdef8c25f01ffb5ab9cf730408`:
 
 - `yt_dlp/utils/_utils.py:2418`: `PlaylistEntries`; around 2446 grammar/parser,
   2468 legacy bounds/override warning, 2520 inclusive index/slice iteration.

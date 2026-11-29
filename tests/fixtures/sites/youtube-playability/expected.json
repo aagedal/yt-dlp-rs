@@ -1,5 +1,5 @@
 {
- "upstream_commit": "f264a6cbd1f630894da0f368df00f8aae50140e0",
+ "upstream_commit": "6f73a8d1664a58cdef8c25f01ffb5ab9cf730408",
  "cases": [
   {
    "url": "https://www.youtube.com/watch?v=AgeGated001",
@@ -10,7 +10,7 @@
    ],
    "exit": 0,
    "stdout": [
-    "AgeGated001|Age-gated trailer|136+140|18|needs_auth"
+    "AgeGated001|Age-gated trailer|18|18|needs_auth"
    ],
    "stderr": [
     "WARNING: [youtube] No supported JavaScript runtime could be found. Only deno is enabled by default; to use another runtime add  --js-runtimes RUNTIME[:PATH]  to your command/config. YouTube extraction without a JS runtime has been deprecated, and some formats may be missing. See  https://github.com/yt-dlp/yt-dlp/wiki/EJS  for details on installing one"
@@ -30,13 +30,12 @@
     "[youtube] AgeGated001: Downloading visionos player API JSON",
     "[youtube] AgeGated001: This video is age-restricted; some formats may be missing without authentication. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies  for tips on effectively exporting YouTube cookies",
     "[youtube] AgeGated001: Downloading web embedded client config",
-    "[youtube] AgeGated001: Downloading player abcd1234-main",
+    "[youtube] AgeGated001: Downloading player abcd1234-tv",
     "[youtube] AgeGated001: Downloading web embedded player API JSON",
     "[info] Available formats for AgeGated001:",
-    "ID  EXT RESOLUTION FPS CH | FILESIZE  TBR PROTO | VCODEC       VBR ACODEC      ABR ASR MORE INFO",
-    "-------------------------------------------------------------------------------------------------------",
-    "140 m4a audio only      2 |  778.00B 100k https | audio only       mp4a.40.2  100k 44k medium, m4a_dash",
-    "136 mp4 1280x720    30    |  792.00B 100k https | avc1.4d401f 100k video only          720p, mp4_dash"
+    "ID EXT RESOLUTION FPS CH | FILESIZE  TBR PROTO | VCODEC      ACODEC    ASR MORE INFO",
+    "------------------------------------------------------------------------------------",
+    "18 mp4 640x360     30  2 |  792.00B 100k https | avc1.42001E mp4a.40.2 44k 360p"
    ],
    "stderr": [
     "WARNING: [youtube] No supported JavaScript runtime could be found. Only deno is enabled by default; to use another runtime add  --js-runtimes RUNTIME[:PATH]  to your command/config. YouTube extraction without a JS runtime has been deprecated, and some formats may be missing. See  https://github.com/yt-dlp/yt-dlp/wiki/EJS  for details on installing one"
@@ -158,6 +157,22 @@
     "WARNING: [youtube] No supported JavaScript runtime could be found. Only deno is enabled by default; to use another runtime add  --js-runtimes RUNTIME[:PATH]  to your command/config. YouTube extraction without a JS runtime has been deprecated, and some formats may be missing. See  https://github.com/yt-dlp/yt-dlp/wiki/EJS  for details on installing one",
     "WARNING: [youtube] unable to extract web client initial player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U",
     "ERROR: [youtube] Interstit02: Video unavailable"
+   ],
+   "files": {}
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=MadeForKid1",
+   "args": [
+    "--no-js-runtimes",
+    "--print",
+    "%(id)s|%(title)s|%(format_id)s|%(formats.0.url)s"
+   ],
+   "exit": 0,
+   "stdout": [
+    "MadeForKid1|Kids cartoon|18|https://rr1.googlevideo.test/videoplayback?itag=18&client=ios_producer"
+   ],
+   "stderr": [
+    "WARNING: [youtube] No supported JavaScript runtime could be found. Only deno is enabled by default; to use another runtime add  --js-runtimes RUNTIME[:PATH]  to your command/config. YouTube extraction without a JS runtime has been deprecated, and some formats may be missing. See  https://github.com/yt-dlp/yt-dlp/wiki/EJS  for details on installing one"
    ],
    "files": {}
   }

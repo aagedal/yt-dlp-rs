@@ -230,13 +230,17 @@ if '-j' in args:
         sys.exit('ERROR: [youtube] a: Unable to download webpage: timed out')
     if mode == 'broken':
         sys.exit('ERROR: [youtube] a: Unable to extract nsig function')
+    if 'upstream' in sys.argv[0] and mode in ('download-401', 'upstream-fail-empty'):
+        sys.exit('ERROR: [vimeo] 1: Unable to download webpage: HTTP Error 401: Unauthorized')
     print('[youtube] noise')
     title = os.environ.get('FAKE_UPSTREAM_TITLE', 'T') if 'upstream' in sys.argv[0] else 'T'
     print(json.dumps({{'id': 'a', 'extractor_key': 'Youtube', 'title': title, 'duration': 10,
                       'formats': [{{'format_id': '18'}}]}}))
 else:
+    if mode in ('download-401', 'download-401-upstream-ok'):
+        sys.exit('ERROR: [vimeo] 1: Unable to download webpage: HTTP Error 401: Unauthorized')
     path = Path(args[args.index('-P') + 1]) / 'a.mp4'
-    path.write_bytes(b'' if mode == 'empty' else b'data')
+    path.write_bytes(b'' if mode in ('empty', 'upstream-fail-empty') else b'data')
     print(path)
 '''
 
@@ -334,6 +338,25 @@ class RunnerTests(unittest.TestCase):
         self.assertEqual((result['status'], result['urls'][0]['reason']),
                          ('blocked', 'upstream fails too: '
                                      'ERROR: [youtube] a: Unable to extract nsig function'))
+        self.state.unlink()
+        # Extraction passes, upstream fails (401), then our download hits 401 too: blocked.
+        result, _ = self.check('download-401', upstream=str(upstream))
+        self.assertEqual(result['urls'][0]['upstream']['status'], 'error')
+        self.assertEqual((result['status'], result['urls'][0]['reason']),
+                         ('blocked', 'download: upstream fails too: '
+                                     'ERROR: [vimeo] 1: Unable to download webpage: '
+                                     'HTTP Error 401: Unauthorized'))
+        self.state.unlink()
+        # Upstream failing does not excuse a local download/probe bug (exit 0, empty file).
+        result, _ = self.check('upstream-fail-empty', upstream=str(upstream))
+        self.assertEqual((result['status'], result['urls'][0]['reason']),
+                         ('broken', 'download: downloaded file is empty'))
+        self.state.unlink()
+        # Upstream passing while our download fails stays broken.
+        result, _ = self.check('download-401-upstream-ok', upstream=str(upstream))
+        self.assertEqual((result['status'], result['urls'][0]['reason']),
+                         ('broken', 'download: ERROR: [vimeo] 1: Unable to download webpage: '
+                                    'HTTP Error 401: Unauthorized'))
 
     def test_site_timeout(self):
         with mock.patch.dict(os.environ, {'FAKE_STATE': str(self.state), 'FAKE_MODE': 'ok'}):
