@@ -59,7 +59,7 @@ fn soundcloud_client_id_is_read_from_the_cache_on_the_second_run() {
     // Upstream's file format: `json.dump` of the versioned envelope.
     assert_eq!(
         std::fs::read_to_string(cache.join("soundcloud/client_id.json")).unwrap(),
-        r#"{"yt-dlp_version": "2026.10.26", "data": "aaaaaaaaaaaaaaaaBBBBBBBBBBBBBBBB"}"#
+        r#"{"yt-dlp_version": "2026.11.23", "data": "aaaaaaaaaaaaaaaaBBBBBBBBBBBBBBBB"}"#
     );
     let second = run(&proxy, &cache, &["-v", "-s"], SOUNDCLOUD);
     assert!(second.status.success(), "{}", text(&second.stderr));
@@ -142,7 +142,7 @@ fn brightcove_policy_key_is_cached_and_a_stale_key_is_replaced() {
     );
     assert_eq!(
         std::fs::read_to_string(&entry).unwrap(),
-        r#"{"yt-dlp_version": "2026.10.26", "data": "BCpkFIXTUREKEY1"}"#
+        r#"{"yt-dlp_version": "2026.11.23", "data": "BCpkFIXTUREKEY1"}"#
     );
     // Only the Playback API, with the cached key.
     let second = run(&proxy, &cache, &["-v", "-s"], BRIGHTCOVE);
@@ -155,7 +155,7 @@ fn brightcove_policy_key_is_cached_and_a_stale_key_is_replaced() {
     // `INVALID_POLICY_KEY` for a cached key: cleared, extracted, stored.
     std::fs::write(
         &entry,
-        r#"{"yt-dlp_version": "2026.10.26", "data": "BCpkSTALEKEY"}"#,
+        r#"{"yt-dlp_version": "2026.11.23", "data": "BCpkSTALEKEY"}"#,
     )
     .unwrap();
     let stale = run(&proxy, &cache, &["-v", "-s"], BRIGHTCOVE);
@@ -200,25 +200,25 @@ fn youtube_signature_specs_are_read_from_the_cache_on_the_second_run() {
     assert!(first.status.success(), "{}", text(&first.stderr));
     assert_eq!(
         cache_debug(&first),
-        ["[debug] Saving youtube-sigfuncs.74edf1a3-main-110 to cache"]
+        ["[debug] Saving youtube-sigfuncs.74edf1a3-tv-110 to cache"]
     );
     let entry: serde_json::Value = serde_json::from_str(
-        &std::fs::read_to_string(cache.join("youtube-sigfuncs/74edf1a3-main-110.json")).unwrap(),
+        &std::fs::read_to_string(cache.join("youtube-sigfuncs/74edf1a3-tv-110.json")).unwrap(),
     )
     .unwrap();
-    assert_eq!(entry["yt-dlp_version"], "2026.10.26");
+    assert_eq!(entry["yt-dlp_version"], "2026.11.23");
     assert_eq!(entry["data"].as_array().unwrap().len(), 110);
     let second = run(&proxy, &cache, &args, url);
     assert!(second.status.success(), "{}", text(&second.stderr));
     assert_eq!(
         cache_debug(&second),
-        ["[debug] Loading youtube-sigfuncs.74edf1a3-main-110 from cache"]
+        ["[debug] Loading youtube-sigfuncs.74edf1a3-tv-110 from cache"]
     );
     assert_eq!(text(&first.stdout), text(&second.stdout));
     assert!(text(&second.stdout).contains("&sig=NJAJEij0EwRgIhAI0KExTgjfPk"));
     // Entries from before 2025.07.21 are discarded and solved again.
     std::fs::write(
-        cache.join("youtube-sigfuncs/74edf1a3-main-110.json"),
+        cache.join("youtube-sigfuncs/74edf1a3-tv-110.json"),
         entry["data"].to_string(),
     )
     .unwrap();
@@ -226,9 +226,9 @@ fn youtube_signature_specs_are_read_from_the_cache_on_the_second_run() {
     assert_eq!(
         cache_debug(&old),
         [
-            "[debug] Loading youtube-sigfuncs.74edf1a3-main-110 from cache",
+            "[debug] Loading youtube-sigfuncs.74edf1a3-tv-110 from cache",
             "[debug] Discarding old cache from version 2022.08.19 (needs 2025.07.21)",
-            "[debug] Saving youtube-sigfuncs.74edf1a3-main-110 to cache",
+            "[debug] Saving youtube-sigfuncs.74edf1a3-tv-110 to cache",
         ]
     );
     assert_eq!(text(&first.stdout), text(&old.stdout));

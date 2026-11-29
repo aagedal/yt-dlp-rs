@@ -35,6 +35,13 @@
    "body_file": "player.js"
   },
   {
+   "url": "https://www.youtube.com/s/player/74edf1a3/tv-player-ias.vflset/tv-player-ias.js",
+   "headers": {
+    "Content-Type": "text/javascript"
+   },
+   "body_file": "player.js"
+  },
+  {
    "url": "https://rr2.googlevideo.test/videoplayback?itag=136&client=tv&n=9nRTxrbM1f0yHg",
    "headers": {
     "Content-Type": "video/mp4"

@@ -1,5 +1,5 @@
 {
- "upstream_commit": "f264a6cbd1f630894da0f368df00f8aae50140e0",
+ "upstream_commit": "6f73a8d1664a58cdef8c25f01ffb5ab9cf730408",
  "cases": [
   {
    "url": "https://www.youtube.com/watch?v=BaW_jenozKc",
@@ -13,6 +13,7 @@
    "stdout": [
     "[youtube] Extracting URL: https://www.youtube.com/watch?v=BaW_jenozKc",
     "[youtube] BaW_jenozKc: Downloading webpage",
+    "[youtube] BaW_jenozKc: Downloading web player API JSON",
     "[youtube] BaW_jenozKc: Downloading m3u8 information",
     "[info] Available formats for BaW_jenozKc:",
     "ID EXT RESOLUTION FPS CH | FILESIZE  TBR PROTO | VCODEC      ACODEC    ASR MORE INFO",
@@ -35,6 +36,7 @@
    "stdout": [
     "[youtube] Extracting URL: https://www.youtube.com/watch?v=BaW_jenozKc",
     "[youtube] BaW_jenozKc: Downloading webpage",
+    "[youtube] BaW_jenozKc: Downloading web player API JSON",
     "[youtube] BaW_jenozKc: Downloading m3u8 information",
     "[youtube] BaW_jenozKc: Downloading MPD manifest",
     "[info] Available formats for BaW_jenozKc:",
@@ -77,6 +79,7 @@
    "stdout": [
     "[youtube] Extracting URL: https://www.youtube.com/watch?v=BaW_jenozKc",
     "[youtube] BaW_jenozKc: Downloading webpage",
+    "[youtube] BaW_jenozKc: Downloading web player API JSON",
     "[youtube] BaW_jenozKc: Downloading m3u8 information",
     "[youtube] BaW_jenozKc: Downloading MPD manifest",
     "[info] Available formats for BaW_jenozKc:",
@@ -270,6 +273,7 @@
    "stdout": [
     "[youtube] Extracting URL: https://www.youtube.com/watch?v=BaW_jenozKc",
     "[youtube] BaW_jenozKc: Downloading webpage",
+    "[youtube] BaW_jenozKc: Downloading web player API JSON",
     "[youtube] BaW_jenozKc: Downloading m3u8 information",
     "[info] Available automatic captions for BaW_jenozKc:",
     "Language Name   Formats",
@@ -455,6 +459,46 @@
    "exit": 0,
    "stdout": [
     "[\"https://rr1.googlevideo.test/videoplayback?client=web&itag=140&pot=V0VCR1ZT\", \"https://manifest.googlevideo.test/api/manifest/dash/id/BaW_jenozKc/c/web/pot/V0VCR1ZT\", \"https://manifest.googlevideo.test/api/manifest/hls_playlist/itag/93/playlist/index.m3u8\", \"https://rr1.googlevideo.test/videoplayback?client=web&itag=18&pot=V0VCR1ZT\", \"https://rr1.googlevideo.test/videoplayback?client=web&itag=137&pot=V0VCR1ZT\"]"
+   ],
+   "stderr": [],
+   "files": {}
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=BaW_jenozKc",
+   "args": [
+    "--no-js-runtimes",
+    "--extractor-args",
+    "youtube:player_client=web_embedded",
+    "-F"
+   ],
+   "exit": 0,
+   "stdout": [
+    "[youtube] Extracting URL: https://www.youtube.com/watch?v=BaW_jenozKc",
+    "[youtube] BaW_jenozKc: Downloading webpage",
+    "[youtube] BaW_jenozKc: Downloading web embedded client config",
+    "[youtube] BaW_jenozKc: Downloading web embedded player API JSON",
+    "[youtube] BaW_jenozKc: Downloading m3u8 information",
+    "[info] Available formats for BaW_jenozKc:",
+    "ID EXT RESOLUTION FPS CH | FILESIZE  TBR PROTO | VCODEC      ACODEC    ASR MORE INFO",
+    "------------------------------------------------------------------------------------",
+    "93 mp4 640x360     30    | ~1.15MiB 962k m3u8  | avc1.4D401E mp4a.40.2",
+    "18 mp4 640x360     30  2 |  792.00B 100k https | avc1.42001E mp4a.40.2 44k 360p"
+   ],
+   "stderr": [],
+   "files": {}
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=BaW_jenozKc",
+   "args": [
+    "--no-js-runtimes",
+    "--extractor-args",
+    "youtube:player_client=web_embedded;po_token=web_embedded.gvs+V0VCR1ZT",
+    "--print",
+    "%(formats.:.url)j"
+   ],
+   "exit": 0,
+   "stdout": [
+    "[\"https://rr1.googlevideo.test/videoplayback?client=web&itag=140&pot=V0VCR1ZT\", \"https://manifest.googlevideo.test/api/manifest/hls_playlist/itag/93/playlist/index.m3u8\", \"https://manifest.googlevideo.test/api/manifest/dash/id/BaW_jenozKc/c/web/pot/V0VCR1ZT\", \"https://rr1.googlevideo.test/videoplayback?client=web&itag=18&pot=V0VCR1ZT\", \"https://rr1.googlevideo.test/videoplayback?client=web&itag=137&pot=V0VCR1ZT\"]"
    ],
    "stderr": [],
    "files": {}

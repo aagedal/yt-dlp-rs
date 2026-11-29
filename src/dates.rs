@@ -1070,9 +1070,29 @@ pub(crate) fn local_seconds_of_day(time: i64) -> i64 {
     (time + local_offset(time).unwrap_or(0)).rem_euclid(86_400)
 }
 
+/// `datetime.fromtimestamp(time, timezone.utc).astimezone().strftime('%Y-%m-%d %H:%M:%S %Z')`
+/// in local time (UTC where `localtime_r` is unavailable).
+pub(crate) fn format_local_datetime_tz(time: i64) -> String {
+    let (offset, zone) = local_offset_and_zone(time).unwrap_or((0, "UTC".into()));
+    let local = time + offset;
+    let (year, month, day) = civil_from_days(local.div_euclid(86_400));
+    let seconds = local.rem_euclid(86_400);
+    format!(
+        "{year:04}-{month:02}-{day:02} {:02}:{:02}:{:02} {zone}",
+        seconds / 3600,
+        seconds % 3600 / 60,
+        seconds % 60
+    )
+}
+
 /// The local UTC offset in seconds at `time` (`tm_gmtoff`).
-#[cfg(unix)]
 fn local_offset(time: i64) -> Option<i64> {
+    local_offset_and_zone(time).map(|(offset, _)| offset)
+}
+
+/// The local UTC offset in seconds and timezone abbreviation (`tm_zone`).
+#[cfg(unix)]
+fn local_offset_and_zone(time: i64) -> Option<(i64, String)> {
     #[repr(C)]
     struct Tm {
         tm_sec: std::ffi::c_int,
@@ -1098,15 +1118,23 @@ fn local_offset(time: i64) -> Option<i64> {
         return None;
     }
     // SAFETY: initialized by the successful call above.
-    let offset = unsafe { tm.assume_init() }.tm_gmtoff;
+    let tm = unsafe { tm.assume_init() };
     // `c_long` is `i32` on some targets.
     #[allow(clippy::unnecessary_cast)]
-    let offset = offset as i64;
-    Some(offset)
+    let offset = tm.tm_gmtoff as i64;
+    let zone = if tm.tm_zone.is_null() {
+        "UTC".to_owned()
+    } else {
+        // SAFETY: `localtime_r` sets `tm_zone` to a valid NUL-terminated string.
+        unsafe { std::ffi::CStr::from_ptr(tm.tm_zone) }
+            .to_string_lossy()
+            .into_owned()
+    };
+    Some((offset, zone))
 }
 
 #[cfg(not(unix))]
-fn local_offset(_: i64) -> Option<i64> {
+fn local_offset_and_zone(_: i64) -> Option<(i64, String)> {
     None
 }
 
@@ -1509,5 +1537,15 @@ mod range_tests {
             DateRange::day("today-99999999999999days", now).unwrap_err(),
             "date value out of range"
         );
+    }
+
+    #[test]
+    fn local_datetime_tz_formats_date_time_and_zone() {
+        let formatted = format_local_datetime_tz(1_700_000_000);
+        let parts: Vec<&str> = formatted.split_whitespace().collect();
+        assert_eq!(parts.len(), 3, "{formatted:?}");
+        assert_eq!(parts[0].len(), 10, "{formatted:?}");
+        assert_eq!(parts[1].len(), 8, "{formatted:?}");
+        assert!(!parts[2].is_empty(), "{formatted:?}");
     }
 }

@@ -14,7 +14,7 @@ import json
 from pathlib import Path
 import sys
 
-PINNED_UPSTREAM = 'f264a6cbd1f630894da0f368df00f8aae50140e0'
+PINNED_UPSTREAM = '6f73a8d1664a58cdef8c25f01ffb5ab9cf730408'
 FIXTURES = Path(__file__).resolve().parents[1] / 'tests/fixtures/jsinterp'
 
 

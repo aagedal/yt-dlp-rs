@@ -4,12 +4,11 @@
 //! `--extractor-args twitter:api=...`, and the syndication fallback after a
 //! rate limit), its videos' HLS and MP4 variants, unified, player, VMAP and
 //! linked cards and the post's metadata; `TwitterCardIE` redirects,
-//! `TwitterAmplifyIE`, `TwitterBroadcastIE` (broadcasts and live events),
+//! `TwitterAmplifyIE`, `TwitterBroadcastIE`, `TwitterEventIE`,
 //! `TwitterSpacesIE` and `TwitterShortenerIE` (`t.co`).
 use super::Extractor;
-use super::periscope;
 use crate::extractor::UrlRegex;
-use crate::{Error, ExtractResult, PlaylistInfo, Result, VideoInfo};
+use crate::{Error, ExtractResult, PlaylistInfo, Result, VideoFormat, VideoInfo};
 use regex::Regex;
 use reqwest::blocking::Client;
 use serde_json::{Map, Value, json};
@@ -20,6 +19,7 @@ pub struct Twitter;
 pub struct TwitterCard;
 pub struct TwitterAmplify;
 pub struct TwitterBroadcast;
+pub struct TwitterEvent;
 pub struct TwitterSpaces;
 pub struct TwitterShortener;
 
@@ -28,12 +28,14 @@ const KEY: &str = "Twitter";
 const CARD_NAME: &str = "twitter:card";
 const AMPLIFY_NAME: &str = "twitter:amplify";
 const BROADCAST_NAME: &str = "twitter:broadcast";
+const EVENT_NAME: &str = "twitter:event";
 const SPACES_NAME: &str = "twitter:spaces";
 const SHORTENER_NAME: &str = "twitter:shortener";
 const API_BASE: &str = "https://api.x.com/1.1/";
 const GRAPHQL_API_BASE: &str = "https://x.com/i/api/graphql/";
 const GRAPHQL_ENDPOINT: &str = "2ICDjqPd81tulZcYrtpTuQ/TweetResultByRestId";
-const SPACES_ENDPOINT: &str = "HPEisOmj1epUNLCWTYhUWw/AudioSpaceById";
+const BROADCAST_ENDPOINT: &str = "0THBwNgta8LrS-cno61adw/BroadcastQuery";
+const SPACES_ENDPOINT: &str = "zm3JmUpYWDXIUsf_33-ZrA/AudioSpaceById";
 const AUTH: &str = "AAAAAAAAAAAAAAAAAAAAANRILgAAAAAAnNwIzUejRCOuH5E6I8xnZz4puTs%3D1Zv7ttfk8LF81IUq16cHjhLTvJu4FA33AGWWjCpTnA";
 const LEGACY_AUTH: &str = "AAAAAAAAAAAAAAAAAAAAAIK1zgAAAAAA2tUWuhGZ2JceoId5GwYWU5GspY4%3DUq7gzFoCZs1QfwGoVdvSac3IniczZEYXIcDyumCauIXpcAPorE";
 const BASE_REGEX: &str = r"https?://(?:(?:www|m(?:obile)?)\.)?(?:(?:twitter|x)\.com|twitter3e4tixl4xyajtrzo62zg5vztmjuricljdp2c5kshju4avyoid\.onion)/";
@@ -51,13 +53,12 @@ static CARD_URL: LazyLock<UrlRegex> = LazyLock::new(|| {
 });
 static AMPLIFY_URL: LazyLock<UrlRegex> =
     LazyLock::new(|| UrlRegex::new(r"^https?://amp\.twimg\.com/v/(?P<id>[0-9a-f\-]{36})"));
-static BROADCAST_URL: LazyLock<UrlRegex> = LazyLock::new(|| {
-    UrlRegex::new(format!(
-        r"^{BASE_REGEX}i/(?P<type>broadcasts|events)/(?P<id>\w+)"
-    ))
-});
+static BROADCAST_URL: LazyLock<UrlRegex> =
+    LazyLock::new(|| UrlRegex::new(format!(r"^{BASE_REGEX}i/broadcasts/(?P<id>\w+)")));
+static EVENT_URL: LazyLock<UrlRegex> =
+    LazyLock::new(|| UrlRegex::new(format!(r"^{BASE_REGEX}i/events/(?P<id>\d+)")));
 static SPACES_URL: LazyLock<UrlRegex> =
-    LazyLock::new(|| UrlRegex::new(format!(r"^{BASE_REGEX}i/spaces/(?P<id>[0-9a-zA-Z]{{13}})")));
+    LazyLock::new(|| UrlRegex::new(format!(r"^{BASE_REGEX}i/spaces/(?P<id>[0-9a-zA-Z]{{13,}})")));
 static SHORTENER_URL: LazyLock<UrlRegex> =
     LazyLock::new(|| UrlRegex::new(r"^(?:https?://t\.co/(?P<id>[^?#]+)|tco:(?P<eid>[^?#]+))"));
 static DIMENSIONS: LazyLock<Regex> =
@@ -88,6 +89,11 @@ pub fn broadcast_suitable(url: &str) -> bool {
     BROADCAST_URL.is_match(url)
 }
 
+/// `TwitterEventIE._match_valid_url`.
+pub fn event_suitable(url: &str) -> bool {
+    EVENT_URL.is_match(url)
+}
+
 /// `TwitterSpacesIE._match_valid_url`.
 pub fn spaces_suitable(url: &str) -> bool {
     SPACES_URL.is_match(url)
@@ -96,6 +102,135 @@ pub fn spaces_suitable(url: &str) -> bool {
 /// `TwitterShortenerIE._match_valid_url` (also the `tco:` pseudo-URL).
 pub fn shortener_suitable(url: &str) -> bool {
     SHORTENER_URL.is_match(url)
+}
+
+/// `int_or_none(value, scale=scale)`: `int(v) // scale`.
+fn int_scaled(value: Option<&Value>, scale: i64) -> Option<i64> {
+    let value = value?;
+    let number = match value {
+        Value::Number(number) => number
+            .as_i64()
+            .or_else(|| number.as_f64().map(|number| number.trunc() as i64))?,
+        Value::String(text) => text.trim().parse::<i64>().ok()?,
+        Value::Bool(flag) => i64::from(*flag),
+        _ => return None,
+    };
+    Some(number.div_euclid(scale))
+}
+
+/// `_extract_m3u8_formats(url, video_id, ext, entry_protocol=...,
+/// m3u8_id=..., live=..., fatal=..., headers={'Referer': referer})`.
+#[allow(clippy::too_many_arguments)]
+fn m3u8_formats(
+    client: &Client,
+    manifest: &Url,
+    extractor: &'static str,
+    id: &str,
+    (ext, entry_protocol): (&str, &str),
+    m3u8_id: Option<&str>,
+    live: bool,
+    fatal: bool,
+    referer: Option<&str>,
+) -> Result<Vec<VideoFormat>> {
+    let referer = referer.map(Url::parse).transpose()?;
+    let note = format!("[{extractor}] {id}: Downloading m3u8 information");
+    crate::screen::expect_page(id, Some(note.clone()), None);
+    let response = super::direct::request(client, manifest, referer.as_ref());
+    if response.is_err() {
+        crate::screen::screen(&note);
+    }
+    let parsed = response.and_then(|response| {
+        super::hls::from_response_with(
+            client,
+            response,
+            manifest,
+            referer.as_ref(),
+            true,
+            m3u8_id,
+            live,
+        )
+    });
+    crate::screen::clear_page();
+    let mut stream = match parsed {
+        Ok(Some(stream)) => stream,
+        Ok(None) => return Ok(Vec::new()),
+        Err(error) if fatal => {
+            return Err(match error {
+                Error::Http(_) | Error::HttpRetryAfter { .. } | Error::HttpStatus { .. } => {
+                    Error::Reported(
+                        super::request_error_text(extractor, id, "m3u8 information", &error)
+                            .replacen(": Unable to download ", ": Failed to download ", 1),
+                    )
+                }
+                error => error,
+            });
+        }
+        Err(error) => {
+            crate::screen::warning(&format!(
+                "[{extractor}] {id}: Failed to download m3u8 information: {}",
+                crate::upstream_error_text(&error)
+            ));
+            return Ok(Vec::new());
+        }
+    };
+    super::ignore_subtitles(&mut stream, extractor, "HLS");
+    if live {
+        super::hls::live_format_ids(&mut stream.formats, m3u8_id);
+    }
+    for format in &mut stream.formats {
+        format.ext = ext.to_owned();
+        format.protocol = Some(entry_protocol.to_owned());
+    }
+    Ok(stream.formats)
+}
+
+/// An info dict built from an extractor's dict in its key order.
+fn build_info(
+    url: &Url,
+    (extractor, key): (&'static str, &'static str),
+    dict: Map<String, Value>,
+    formats: Vec<VideoFormat>,
+    thumbnail_keys: &str,
+) -> VideoInfo {
+    let first = formats
+        .first()
+        .map_or_else(|| url.clone(), |format| format.url.clone());
+    let mut info = super::direct::build_at(first.clone(), &first, String::new());
+    info.direct = None;
+    if formats.is_empty() {
+        info.extra
+            .insert(crate::info::NO_FORMATS.into(), Value::Bool(true));
+    }
+    info.formats = formats;
+    info.webpage_url = url.clone();
+    info.extractor = extractor.into();
+    info.extractor_key = key.into();
+    let mut keys = Vec::new();
+    for (name, value) in dict {
+        keys.push(name.clone());
+        match name.as_str() {
+            "id" => info.id = value.as_str().unwrap_or_default().to_owned(),
+            "title" => info.title = value.as_str().unwrap_or_default().to_owned(),
+            "formats" | "subtitles" => {}
+            "_format_sort_fields" => {
+                info.format_sort_fields = value
+                    .as_array()
+                    .into_iter()
+                    .flatten()
+                    .filter_map(Value::as_str)
+                    .map(str::to_owned)
+                    .collect();
+            }
+            _ if value.is_null() => {
+                info.extra.insert(name, Value::Null);
+            }
+            _ => crate::metadata_parser::set_field(&mut info, &name, value),
+        }
+    }
+    crate::info_order::mark_info(
+        info,
+        &format!("dict;{};thumbnail={thumbnail_keys}", keys.join(",")),
+    )
 }
 
 fn int(value: Option<&Value>, scale: i64) -> Option<i64> {
@@ -875,11 +1010,6 @@ fn card_info(client: &Client, card: &Value, twid: &str) -> Result<Vec<Media>> {
     };
     match name {
         "player" => Ok(text("player_url").map(Media::Url).into_iter().collect()),
-        "periscope_broadcast" => Ok(text("url")
-            .or_else(|| text("player_url"))
-            .map(Media::Url)
-            .into_iter()
-            .collect()),
         "broadcast" => Ok(text("broadcast_url").map(Media::Url).into_iter().collect()),
         "audiospace" => Ok(vec![Media::Url(format!(
             "https://twitter.com/i/spaces/{}",
@@ -941,8 +1071,8 @@ fn card_info(client: &Client, card: &Value, twid: &str) -> Result<Vec<Media>> {
                 thumbnails.push(json!({
                     "id": if suffix.is_empty() { "medium" } else { &suffix[1..] },
                     "url": image_url,
-                    "width": periscope::int(image.get("width"), 1),
-                    "height": periscope::int(image.get("height"), 1),
+                    "width": int_scaled(image.get("width"), 1),
+                    "height": int_scaled(image.get("height"), 1),
                 }));
             }
             let mut fields = Map::new();
@@ -950,7 +1080,7 @@ fn card_info(client: &Client, card: &Value, twid: &str) -> Result<Vec<Media>> {
             fields.insert("subtitles".into(), Value::Null);
             fields.insert("thumbnails".into(), Value::Array(thumbnails));
             if let Some(duration) =
-                periscope::int(binding(&bindings, "content_duration_seconds").as_ref(), 1)
+                int_scaled(binding(&bindings, "content_duration_seconds").as_ref(), 1)
             {
                 fields.insert("duration".into(), duration.into());
             }
@@ -970,7 +1100,7 @@ fn video(
     formats: Vec<crate::VideoFormat>,
     subtitles: crate::Subtitles,
 ) -> VideoInfo {
-    let mut info = periscope::build(url, (NAME, KEY), dict, formats, "id,url,width,height");
+    let mut info = build_info(url, (NAME, KEY), dict, formats, "id,url,width,height");
     info.subtitles = subtitles;
     info
 }
@@ -1392,7 +1522,7 @@ impl Extractor for TwitterAmplify {
         dict.insert("title".into(), "Twitter Video".into());
         dict.insert("formats".into(), Value::Null);
         dict.insert("thumbnails".into(), Value::Array(thumbnails));
-        Ok(Some(ExtractResult::Video(periscope::build(
+        Ok(Some(ExtractResult::Video(build_info(
             url,
             (AMPLIFY_NAME, "TwitterAmplify"),
             dict,
@@ -1422,6 +1552,11 @@ fn status_entry(target: &str) -> Result<VideoInfo> {
     Ok(info)
 }
 
+/// `(KEY, {clean_html}, filter)`: the cleaned text when not empty.
+fn clean_nonempty(value: Option<&Value>) -> Option<String> {
+    Some(crate::html::clean_html(value?.as_str()?)).filter(|text| !text.is_empty())
+}
+
 impl Extractor for TwitterBroadcast {
     fn key(&self) -> &'static str {
         BROADCAST_NAME
@@ -1432,150 +1567,69 @@ impl Extractor for TwitterBroadcast {
     }
 
     fn extract_result(&self, client: &Client, url: &Url) -> Result<Option<ExtractResult>> {
-        let Some(found) = BROADCAST_URL.captures(url.as_str()) else {
+        let (clean_url_str, smuggled) = super::brightcove::unsmuggle(url.as_str());
+        let Some(found) = BROADCAST_URL.captures(&clean_url_str) else {
             return Ok(None);
         };
         let display_id = found["id"].to_owned();
-        start(BROADCAST_NAME, url);
-        let broadcast_id = if &found["type"] == "events" {
-            let timeline = call_api(
-                client,
-                BROADCAST_NAME,
-                &format!("live_event/1/{display_id}/timeline.json"),
-                &display_id,
-                &[],
-                false,
-            )?;
-            let objects = timeline
-                .get("twitter_objects")
-                .filter(|value| value.is_object())
-                .cloned()
-                .unwrap_or(Value::Null);
-            let tweet_ids: Vec<String> = objects
-                .get("tweets")
-                .and_then(Value::as_object)
-                .into_iter()
-                .flat_map(|tweets| tweets.values())
-                .filter_map(|tweet| tweet.get("id_str")?.as_str().map(str::to_owned))
-                .collect();
-            if !tweet_ids.is_empty() {
-                let title = objects
-                    .get("live_events")
-                    .and_then(|events| events.get(&display_id))
-                    .and_then(|event| event.get("title"))
-                    .and_then(Value::as_str)
-                    .map(crate::html::clean_html)
-                    .filter(|title| !title.is_empty());
-                let entries = tweet_ids
-                    .iter()
-                    .map(|id| status_entry(&format!("https://twitter.com/i/web/status/{id}")))
-                    .collect::<Result<Vec<_>>>()?;
-                let mut extra = Map::new();
-                extra.insert(
-                    crate::info_order::INFO_SHAPE.into(),
-                    format!(
-                        "playlist-dict;{}",
-                        if title.is_some() { "id,title" } else { "id" }
-                    )
-                    .into(),
-                );
-                if title.is_none() {
-                    extra.insert("title".into(), Value::Null);
-                }
-                return Ok(Some(ExtractResult::Playlist(PlaylistInfo {
-                    id: display_id,
-                    title: title.unwrap_or_default(),
-                    webpage_url: url.clone(),
-                    extractor: BROADCAST_NAME.into(),
-                    extractor_key: "TwitterBroadcast".into(),
-                    nested: Vec::new(),
-                    pending: None,
-                    entries,
-                    extra,
-                })));
-            }
-            objects
-                .get("broadcasts")
-                .and_then(Value::as_object)
-                .into_iter()
-                .flat_map(|broadcasts| broadcasts.values())
-                .flat_map(|broadcast| ["id", "broadcast_id"].map(|key| broadcast.get(key)))
-                .find_map(|value| value?.as_str().map(str::to_owned))
-                .ok_or_else(|| {
-                    bug(
-                        BROADCAST_NAME,
-                        &display_id,
-                        "Unable to extract broadcast ID",
-                    )
-                })?
-        } else {
-            display_id.clone()
-        };
-        let response = call_api(
+        let clean_url = Url::parse(&clean_url_str).unwrap_or_else(|_| url.clone());
+        start(BROADCAST_NAME, &clean_url);
+        let graphql = call_graphql_api(
             client,
             BROADCAST_NAME,
-            "broadcasts/show.json",
-            &broadcast_id,
-            &[("ids", broadcast_id.clone())],
-            false,
+            BROADCAST_ENDPOINT,
+            &display_id,
+            vec![("variables", json!({"id": display_id}))],
         )?;
-        let broadcast = response
-            .get("broadcasts")
-            .ok_or_else(|| key_error(BROADCAST_NAME, &display_id, "broadcasts"))?
-            .get(&broadcast_id)
-            .ok_or_else(|| key_error(BROADCAST_NAME, &display_id, &broadcast_id))?;
-        if !truthy(Some(broadcast)) {
+        let broadcast = graphql.get("broadcast").filter(|value| value.is_object());
+        let broadcast_id = broadcast
+            .and_then(|value| value.get("broadcast_id"))
+            .and_then(Value::as_str)
+            .map(str::to_owned);
+        let live_status = broadcast
+            .and_then(|value| value.get("state"))
+            .and_then(Value::as_str)
+            .and_then(|state| match state.to_lowercase().as_str() {
+                "notstarted" | "prepublished" => Some("is_upcoming"),
+                "running" => Some("is_live"),
+                "canceled" | "ended" | "timedout" => Some("was_live"),
+                _ => None,
+            });
+        let available_for_replay = broadcast
+            .and_then(|value| value.get("available_for_replay"))
+            .and_then(Value::as_bool)
+            .unwrap_or(false);
+        let Some(broadcast_id) = broadcast_id.filter(|id| !id.is_empty()) else {
             return Err(fail_as(
                 BROADCAST_NAME,
                 &display_id,
-                "Broadcast no longer exists",
+                "This broadcast is no longer available",
+            ));
+        };
+        if live_status == Some("was_live") && !available_for_replay {
+            return Err(fail_as(
+                BROADCAST_NAME,
+                &display_id,
+                "This broadcast is no longer available",
             ));
         }
-        let mut info = periscope::parse_broadcast_data(broadcast, &broadcast_id);
-        info.insert("display_id".into(), display_id.clone().into());
-        let title = broadcast
-            .get("status")
-            .and_then(Value::as_str)
-            .map(crate::html::clean_html)
-            .filter(|title| !title.is_empty())
-            .unwrap_or_else(|| {
-                [
-                    info.get("uploader")
-                        .and_then(Value::as_str)
-                        .filter(|text| !text.is_empty()),
-                    Some("Twitter Broadcast"),
-                ]
-                .into_iter()
-                .flatten()
-                .collect::<Vec<_>>()
-                .join(" - ")
-            });
-        info.insert("title".into(), title.into());
-        let twitter_username = broadcast
-            .get("twitter_username")
-            .and_then(Value::as_str)
-            .filter(|name| !name.is_empty());
-        let uploader_id = twitter_username
-            .map(Value::from)
-            .or_else(|| info.get("uploader_id").cloned())
-            .unwrap_or(Value::Null);
-        info.insert("uploader_id".into(), uploader_id);
-        info.insert(
-            "uploader_url".into(),
-            twitter_username
-                .map(|name| format!("https://twitter.com/{name}"))
-                .into(),
-        );
-        if info.get("live_status").and_then(Value::as_str) == Some("is_upcoming") {
-            // `raise_no_formats(..., expected=True)`, then `return info`.
-            crate::no_formats::raise_expected(
-                BROADCAST_NAME,
-                None,
-                Some(&display_id),
-                "This live broadcast has not yet started",
-            )?;
-            return Ok(Some(ExtractResult::Video(periscope::build(
-                url,
+        let broadcast = broadcast.expect("broadcast is present when broadcast_id is");
+        let release_timestamp = int_scaled(broadcast.get("scheduled_start_time"), 1000);
+        if live_status == Some("is_upcoming") {
+            let msg = match release_timestamp {
+                Some(ts) => format!(
+                    "This broadcast is scheduled to start at {}",
+                    crate::dates::format_local_datetime_tz(ts)
+                ),
+                None => "This broadcast has not yet started".into(),
+            };
+            crate::no_formats::raise_expected(BROADCAST_NAME, None, Some(&display_id), &msg)?;
+            let mut info = Map::new();
+            info.insert("id".into(), broadcast_id.into());
+            info.insert("live_status".into(), live_status.into());
+            info.insert("release_timestamp".into(), release_timestamp.into());
+            return Ok(Some(ExtractResult::Video(build_info(
+                &clean_url,
                 (BROADCAST_NAME, "TwitterBroadcast"),
                 info,
                 Vec::new(),
@@ -1584,27 +1638,24 @@ impl Extractor for TwitterBroadcast {
         }
         let media_key = broadcast
             .get("media_key")
-            .ok_or_else(|| key_error(BROADCAST_NAME, &display_id, "media_key"))?;
-        let media_key = str_or_none(Some(media_key)).unwrap_or_default();
+            .and_then(Value::as_str)
+            .filter(|key| !key.is_empty())
+            .ok_or_else(|| bug(BROADCAST_NAME, &display_id, "Unable to extract media key"))?;
         let stream = call_api(
             client,
             BROADCAST_NAME,
             &format!("live_video_stream/status/{media_key}"),
-            &media_key,
+            &broadcast_id,
             &[],
             false,
         )?;
-        let source = stream
-            .get("source")
-            .ok_or_else(|| key_error(BROADCAST_NAME, &display_id, "source"))?;
-        let m3u8_url = source
-            .get("noRedirectPlaybackUrl")
-            .and_then(Value::as_str)
-            .filter(|url| !url.is_empty())
-            .map(str::to_owned)
-            .or_else(|| source.get("location")?.as_str().map(str::to_owned))
-            .ok_or_else(|| key_error(BROADCAST_NAME, &display_id, "location"))?;
-        if m3u8_url.contains("/live_video_stream/geoblocked/") {
+        let m3u8_url = ["noRedirectPlaybackUrl", "location"]
+            .iter()
+            .filter_map(|key| stream.get("source")?.get(*key)?.as_str())
+            .find_map(super::json_ld::url_or_none);
+        if let Some(m3u8_url) = &m3u8_url
+            && m3u8_url.contains("/live_video_stream/geoblocked/")
+        {
             return Err(crate::geo::restricted(
                 &fail_as(
                     BROADCAST_NAME,
@@ -1615,29 +1666,194 @@ impl Extractor for TwitterBroadcast {
                 &[],
             ));
         }
+        let m3u8_url = m3u8_url
+            .ok_or_else(|| bug(BROADCAST_NAME, &display_id, "Unable to extract m3u8 URL"))?;
         let manifest = Url::parse(&m3u8_url)?;
         let m3u8_id = manifest
             .query_pairs()
-            .find(|(key, value)| key == "type" && !value.is_empty())
-            .map(|(_, value)| value.into_owned());
-        let common = periscope::common_format_info(broadcast, BROADCAST_NAME, &display_id)?;
-        let formats = periscope::pscp_m3u8_formats(
+            .filter(|(key, value)| key == "type" && !value.is_empty())
+            .map(|(_, value)| value.into_owned())
+            .last();
+        let mut formats = m3u8_formats(
             client,
             &manifest,
             BROADCAST_NAME,
             &broadcast_id,
+            ("mp4", "m3u8_native"),
             m3u8_id.as_deref(),
-            (&common.0, common.1, common.2),
+            false,
             true,
+            None,
         )?;
+        if let [format] = formats.as_mut_slice() {
+            for key in ["height", "width"] {
+                let slot = if key == "height" {
+                    &mut format.height
+                } else {
+                    &mut format.width
+                };
+                if slot.is_none_or(|current| current == 0) {
+                    let update = if slot.is_none() {
+                        format!("+{key}")
+                    } else {
+                        key.to_owned()
+                    };
+                    *slot = int_scaled(broadcast.get(key), 1)
+                        .and_then(|value| u32::try_from(value).ok());
+                    crate::info_order::mark_format_update(format, &update);
+                }
+            }
+        }
+        let effective_display_id = smuggled
+            .get("display_id")
+            .and_then(Value::as_str)
+            .unwrap_or(&display_id)
+            .to_owned();
+        let mut info = Map::new();
+        info.insert("id".into(), broadcast_id.into());
+        info.insert("display_id".into(), effective_display_id.into());
         info.insert("formats".into(), Value::Null);
-        Ok(Some(ExtractResult::Video(periscope::build(
-            url,
+        info.insert("live_status".into(), live_status.into());
+        info.insert("release_timestamp".into(), release_timestamp.into());
+        if let Some(core) = broadcast.pointer("/user_results/result/core") {
+            if let Some(name) = core.get("name").and_then(Value::as_str) {
+                let cleaned = crate::html::clean_html(name);
+                let default_title = if cleaned.is_empty() {
+                    "X Broadcast".to_owned()
+                } else {
+                    format!("{cleaned} - X Broadcast")
+                };
+                info.insert("title".into(), default_title.into());
+                if !cleaned.is_empty() {
+                    info.insert("uploader".into(), cleaned.into());
+                }
+            }
+            if let Some(screen_name) = core.get("screen_name").and_then(Value::as_str) {
+                if !screen_name.is_empty() {
+                    info.insert("uploader_id".into(), screen_name.into());
+                }
+                if let Ok(base) = Url::parse("https://x.com/")
+                    && let Ok(joined) = base.join(screen_name)
+                {
+                    info.insert("uploader_url".into(), joined.as_str().into());
+                }
+            }
+        }
+        if let Some(title) = clean_nonempty(broadcast.get("status")) {
+            info.insert("title".into(), title.into());
+        }
+        if let Some(concurrent) = int_scaled(broadcast.get("total_watching"), 1) {
+            info.insert("concurrent_view_count".into(), concurrent.into());
+        }
+        let thumbnails: Vec<Value> = ["image_url_small", "image_url_medium", "image_url"]
+            .iter()
+            .filter_map(|key| broadcast.get(*key)?.as_str())
+            .filter_map(super::json_ld::url_or_none)
+            .map(|url| json!({"url": url}))
+            .collect();
+        if !thumbnails.is_empty() {
+            info.insert("thumbnails".into(), Value::Array(thumbnails));
+        }
+        if let Some(timestamp) = int_scaled(broadcast.get("start_time"), 1000) {
+            info.insert("timestamp".into(), timestamp.into());
+        }
+        if let Some(views) = int_scaled(broadcast.get("total_watched"), 1) {
+            info.insert("view_count".into(), views.into());
+        }
+        Ok(Some(ExtractResult::Video(build_info(
+            &clean_url,
             (BROADCAST_NAME, "TwitterBroadcast"),
             info,
             formats,
             "url",
         ))))
+    }
+}
+
+impl Extractor for TwitterEvent {
+    fn key(&self) -> &'static str {
+        EVENT_NAME
+    }
+
+    fn extract(&self, _client: &Client, _url: &Url) -> Result<Option<VideoInfo>> {
+        Ok(None)
+    }
+
+    fn extract_result(&self, client: &Client, url: &Url) -> Result<Option<ExtractResult>> {
+        let Some(found) = EVENT_URL.captures(url.as_str()) else {
+            return Ok(None);
+        };
+        let event_id = found["id"].to_owned();
+        start(EVENT_NAME, url);
+        let timeline = call_api(
+            client,
+            EVENT_NAME,
+            &format!("live_event/1/{event_id}/timeline.json"),
+            &event_id,
+            &[],
+            false,
+        )?;
+        let objects = timeline
+            .get("twitter_objects")
+            .filter(|value| value.is_object())
+            .cloned()
+            .unwrap_or(Value::Null);
+        let tweet_ids: Vec<String> = objects
+            .get("tweets")
+            .and_then(Value::as_object)
+            .into_iter()
+            .flat_map(|tweets| tweets.values())
+            .filter_map(|tweet| tweet.get("id_str")?.as_str().map(str::to_owned))
+            .collect();
+        if !tweet_ids.is_empty() {
+            let title = objects
+                .get("live_events")
+                .and_then(|events| events.get(&event_id))
+                .and_then(|event| event.get("title"))
+                .and_then(Value::as_str)
+                .map(crate::html::clean_html)
+                .filter(|title| !title.is_empty());
+            let entries = tweet_ids
+                .iter()
+                .map(|id| status_entry(&format!("https://x.com/i/web/status/{id}")))
+                .collect::<Result<Vec<_>>>()?;
+            let mut extra = Map::new();
+            extra.insert(
+                crate::info_order::INFO_SHAPE.into(),
+                format!(
+                    "playlist-dict;{}",
+                    if title.is_some() { "id,title" } else { "id" }
+                )
+                .into(),
+            );
+            if title.is_none() {
+                extra.insert("title".into(), Value::Null);
+            }
+            return Ok(Some(ExtractResult::Playlist(PlaylistInfo {
+                id: event_id,
+                title: title.unwrap_or_default(),
+                webpage_url: url.clone(),
+                extractor: EVENT_NAME.into(),
+                extractor_key: "TwitterEvent".into(),
+                nested: Vec::new(),
+                pending: None,
+                entries,
+                extra,
+            })));
+        }
+        let broadcast_id = objects
+            .get("broadcasts")
+            .and_then(Value::as_object)
+            .into_iter()
+            .flat_map(|broadcasts| broadcasts.values())
+            .flat_map(|broadcast| ["id", "broadcast_id"].map(|key| broadcast.get(key)))
+            .find_map(|value| value?.as_str().map(str::to_owned))
+            .ok_or_else(|| bug(EVENT_NAME, &event_id, "Unable to extract broadcast ID"))?;
+        let target = super::brightcove::smuggle(
+            &format!("https://x.com/i/broadcasts/{broadcast_id}"),
+            &json!({"display_id": event_id}),
+        );
+        follow(&target).map(Some)
     }
 }
 
@@ -1716,7 +1932,7 @@ impl Extractor for TwitterSpaces {
                 .find_map(super::json_ld::url_or_none);
             if let Some(source) = source {
                 let audio = source.contains("audio-space");
-                formats = periscope::m3u8_formats(
+                formats = m3u8_formats(
                     client,
                     &Url::parse(&source)?,
                     SPACES_NAME,
@@ -1729,7 +1945,7 @@ impl Extractor for TwitterSpaces {
                     None,
                     is_live,
                     false,
-                    REFERER,
+                    Some(REFERER),
                 )?;
                 if audio {
                     for format in &mut formats {
@@ -1779,23 +1995,23 @@ impl Extractor for TwitterSpaces {
         }
         if let Some(release) = ["started_at", "scheduled_start"]
             .iter()
-            .find_map(|key| periscope::int(metadata.get(*key), 1000))
+            .find_map(|key| int_scaled(metadata.get(*key), 1000))
         {
             dict.insert("release_timestamp".into(), release.into());
         }
-        if let Some(timestamp) = periscope::int(metadata.get("created_at"), 1000) {
+        if let Some(timestamp) = int_scaled(metadata.get("created_at"), 1000) {
             dict.insert("timestamp".into(), timestamp.into());
         }
-        let creator = metadata.pointer("/creator_results/result/legacy");
+        let creator = metadata.pointer("/creator_results/result");
         if let Some(creator) = creator.filter(|value| value.is_object()) {
-            if let Some(name) = creator.get("name").and_then(Value::as_str) {
+            if let Some(name) = creator.pointer("/core/name").and_then(Value::as_str) {
                 dict.insert("uploader".into(), name.into());
             }
-            if let Some(screen_name) = str_or_none(creator.get("screen_name")) {
+            if let Some(screen_name) = str_or_none(creator.pointer("/core/screen_name")) {
                 dict.insert("uploader_id".into(), screen_name.into());
             }
             if let Some(thumbnail) = creator
-                .get("profile_image_url_https")
+                .pointer("/avatar/image_url")
                 .and_then(Value::as_str)
                 .map(|url| url.replace("_normal", "_400x400"))
                 .and_then(|url| super::json_ld::url_or_none(&url))
@@ -1803,7 +2019,7 @@ impl Extractor for TwitterSpaces {
                 dict.insert("thumbnail".into(), thumbnail.into());
             }
         }
-        Ok(Some(ExtractResult::Video(periscope::build(
+        Ok(Some(ExtractResult::Video(build_info(
             url,
             (SPACES_NAME, "TwitterSpaces"),
             dict,
@@ -1881,12 +2097,14 @@ mod tests {
         assert!(broadcast_suitable(
             "https://twitter.com/i/broadcasts/1yNGaQLWpejGj"
         ));
-        assert!(broadcast_suitable(
+        assert!(!broadcast_suitable(
             "https://x.com/i/events/1910629646300762112"
         ));
+        assert!(event_suitable("https://x.com/i/events/1910629646300762112"));
         assert!(spaces_suitable(
             "https://twitter.com/i/spaces/1OwxWwQOPlNxQ"
         ));
+        assert!(spaces_suitable("https://x.com/i/spaces/1ybQVJRXmjnKWb"));
         assert!(!spaces_suitable("https://twitter.com/i/spaces/short"));
         assert!(shortener_suitable("https://t.co/AbC123"));
         assert!(shortener_suitable("tco:AbC123"));

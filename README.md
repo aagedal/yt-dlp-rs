@@ -4,7 +4,7 @@ A native Rust port of [yt-dlp](https://github.com/yt-dlp/yt-dlp), with a few
 extensions for video editing workflows. Extraction and downloads run entirely
 in Rust: the binary never invokes Python or an installed yt-dlp.
 
-The port follows upstream release **2026.10.26** (pinned in
+The port follows upstream release **2026.11.23** (pinned in
 [upstream/manifest.json](upstream/manifest.json)) and covers over 900 extractors
 ([docs/SITES.md](docs/SITES.md), or `yt-dlp-rs --list-extractors`). The
 tier-1 sites (YouTube, Instagram, TikTok, X, Facebook, Reddit, Vimeo,
@@ -193,7 +193,7 @@ same error):
 | Instagram | posts, reels, carousels, stories, highlights, tags, users | stories and most listings need `--cookies` |
 | TikTok | videos, subtitles, users, collections, live | sound/effect/tag lists (broken upstream) not ported |
 | Douyin | videos | needs fresh browser cookies, as upstream |
-| X/Twitter | posts, cards, broadcasts, Spaces, `t.co`, Periscope | Periscope RTMP unsupported |
+| X/Twitter | posts, cards, broadcasts, events, Spaces, `t.co` | |
 | Telegram | public post embeds | posts without their own video are an error |
 | Snapchat | Spotlight | |
 | Weibo | posts and `weibo.com/tv` videos | user pages not ported |

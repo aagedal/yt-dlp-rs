@@ -151,14 +151,15 @@ fn language_preference(code: &str, language_code: Option<&str>) -> i64 {
         .fold(0, |value, bit| value * 10 + i64::from(*bit))
 }
 
-/// `_fix_accessible_subs_locale`: `-MAL.m3u8` tracks are `LANG-acc`, tracks
+/// `_fix_accessible_subs_locale`: `[_-]MAL[._-]` tracks are `LANG-acc`, tracks
 /// without `_VO` are `LANG-forced`.
 fn fix_accessible_subs_locale(subtitles: crate::Subtitles) -> crate::Subtitles {
+    static MAL_RE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"[_-]MAL[._-]").unwrap());
     let mut updated = crate::Subtitles::default();
     for (language, tracks) in subtitles.entries {
         for track in tracks {
             let url = track.url.as_str();
-            let suffix = if url.ends_with("-MAL.m3u8") {
+            let suffix = if MAL_RE.is_match(url) {
                 Some("acc")
             } else if !url.contains("_VO") {
                 Some("forced")

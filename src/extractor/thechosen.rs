@@ -17,7 +17,7 @@ pub struct TheChosen;
 const NAME: &str = "TheChosen";
 
 static VALID_URL: LazyLock<UrlRegex> = LazyLock::new(|| {
-    UrlRegex::ascii(r"^https?://(?:www\.)?watch\.thechosen\.tv/(?:video|watch)/(?P<id>[0-9]+)")
+    UrlRegex::new(r"^https?://(?:www\.)?watch\.thechosen\.tv/(?:video|watch)/(?P<id>[\w-]+)")
 });
 
 /// `_match_valid_url`.
@@ -129,6 +129,9 @@ mod tests {
     fn urls_follow_upstream_valid_url() {
         assert!(suitable("https://watch.thechosen.tv/video/184683594325"));
         assert!(suitable("https://watch.thechosen.tv/watch/184683596189"));
+        assert!(suitable(
+            "https://watch.thechosen.tv/video/cms2998xu0094272m1s0pev2t"
+        ));
         assert!(!suitable("https://thechosen.tv/video/1"));
         assert!(!suitable("https://watch.thechosen.tv/group/309237658592"));
     }

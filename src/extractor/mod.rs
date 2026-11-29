@@ -382,7 +382,6 @@ mod parti;
 mod pearvideo;
 mod peertube;
 mod peertv;
-mod periscope;
 mod pgatour;
 mod philharmoniedeparis;
 mod photobucket;
@@ -1313,7 +1312,6 @@ pub(crate) use peertube::{
     fetch_pages as fetch_peertube_pages, is_pending_state as peertube_pending_state,
 };
 pub use peertv::{PeerTv, suitable as peertv_suitable};
-pub use periscope::{Periscope, suitable as periscope_suitable};
 pub use pgatour::{PgaTour, suitable as pgatour_suitable};
 pub use philharmoniedeparis::{PhilharmonieDeParis, suitable as philharmoniedeparis_suitable};
 pub use photobucket::{Photobucket, suitable as photobucket_suitable};
@@ -1647,9 +1645,10 @@ pub use twitch::{
     videos_suitable as twitch_videos_suitable, vod_suitable as twitch_vod_suitable,
 };
 pub use twitter::{
-    Twitter, TwitterAmplify, TwitterBroadcast, TwitterCard, TwitterShortener, TwitterSpaces,
-    amplify_suitable as twitter_amplify_suitable, broadcast_suitable as twitter_broadcast_suitable,
-    card_suitable as twitter_card_suitable, shortener_suitable as twitter_shortener_suitable,
+    Twitter, TwitterAmplify, TwitterBroadcast, TwitterCard, TwitterEvent, TwitterShortener,
+    TwitterSpaces, amplify_suitable as twitter_amplify_suitable,
+    broadcast_suitable as twitter_broadcast_suitable, card_suitable as twitter_card_suitable,
+    event_suitable as twitter_event_suitable, shortener_suitable as twitter_shortener_suitable,
     spaces_suitable as twitter_spaces_suitable, suitable as twitter_suitable,
 };
 pub use txxx::{PornTop, Txxx, suitable as porntop_suitable, txxx_suitable};

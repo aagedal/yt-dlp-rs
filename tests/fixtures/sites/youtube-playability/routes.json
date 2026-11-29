@@ -54,6 +54,13 @@
    "body_file": "player.js"
   },
   {
+   "url": "https://www.youtube.com/s/player/abcd1234/tv-player-ias.vflset/tv-player-ias.js",
+   "headers": {
+    "Content-Type": "text/javascript"
+   },
+   "body_file": "player.js"
+  },
+  {
    "url": "https://rr1.googlevideo.test/videoplayback?itag=136&client=web_embedded",
    "headers": {
     "Content-Type": "video/mp4"
@@ -184,6 +191,39 @@
     "Content-Type": "application/json"
    },
    "body_file": "interstitial2-visionos.json"
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=MadeForKid1&bpctr=9999999999&has_verified=1",
+   "headers": {
+    "Content-Type": "text/html; charset=utf-8"
+   },
+   "body_file": "madeforkids.html"
+  },
+  {
+   "url": "https://www.youtube.com/youtubei/v1/player?prettyPrint=false",
+   "request_headers": {
+    "X-YouTube-Client-Name": "101"
+   },
+   "request_body": [
+    "MadeForKid1"
+   ],
+   "headers": {
+    "Content-Type": "application/json"
+   },
+   "body_file": "madeforkids-visionos.json"
+  },
+  {
+   "url": "https://www.youtube.com/youtubei/v1/player?prettyPrint=false",
+   "request_headers": {
+    "X-YouTube-Client-Name": "92"
+   },
+   "request_body": [
+    "MadeForKid1"
+   ],
+   "headers": {
+    "Content-Type": "application/json"
+   },
+   "body_file": "madeforkids-ios_producer.json"
   }
  ]
 }

@@ -3,7 +3,7 @@
   {
    "url": "https://commons.wikimedia.org/w/api.php?action=query&format=json&titles=File%3ADie_Temperaturkurve_der_Erde_%28ZDF%2C_Terra_X%29_720p_HD_50FPS.webm&prop=videoinfo&viprop=timestamp%7Cuser%7Curl%7Csize%7Cderivatives%7Ctimedtext%7Cextmetadata",
    "request_headers": {
-    "User-Agent": "yt-dlp/2026.10.26 (https://github.com/yt-dlp/yt-dlp)"
+    "User-Agent": "yt-dlp/2026.11.23 (https://github.com/yt-dlp/yt-dlp)"
    },
    "headers": {
     "Content-Type": "application/json; charset=utf-8"
@@ -13,7 +13,7 @@
   {
    "url": "https://upload.wikimedia.test/f/f8/Temperaturkurve.webm",
    "request_headers": {
-    "User-Agent": "yt-dlp/2026.10.26 (https://github.com/yt-dlp/yt-dlp)"
+    "User-Agent": "yt-dlp/2026.11.23 (https://github.com/yt-dlp/yt-dlp)"
    },
    "headers": {
     "Content-Type": "video/webm"
@@ -23,7 +23,7 @@
   {
    "url": "https://commons.wikimedia.org/w/api.php?action=query&format=json&titles=File%3ATwo-toed_sloth_rail_walking_%E4%BA%8C%E8%B6%BE%E6%A8%B9%E7%8D%BA%E7%88%AC%E8%A1%8C_%28HD%29.webm&prop=videoinfo&viprop=timestamp%7Cuser%7Curl%7Csize%7Cderivatives%7Ctimedtext%7Cextmetadata",
    "request_headers": {
-    "User-Agent": "yt-dlp/2026.10.26 (https://github.com/yt-dlp/yt-dlp)"
+    "User-Agent": "yt-dlp/2026.11.23 (https://github.com/yt-dlp/yt-dlp)"
    },
    "headers": {
     "Content-Type": "application/json; charset=utf-8"
@@ -33,7 +33,7 @@
   {
    "url": "https://commons.wikimedia.org/w/api.php?action=query&format=json&titles=File%3AMissing.webm&prop=videoinfo&viprop=timestamp%7Cuser%7Curl%7Csize%7Cderivatives%7Ctimedtext%7Cextmetadata",
    "request_headers": {
-    "User-Agent": "yt-dlp/2026.10.26 (https://github.com/yt-dlp/yt-dlp)"
+    "User-Agent": "yt-dlp/2026.11.23 (https://github.com/yt-dlp/yt-dlp)"
    },
    "headers": {
     "Content-Type": "application/json; charset=utf-8"
@@ -43,7 +43,7 @@
   {
    "url": "https://commons.wikimedia.org/w/api.php?action=timedtext&title=File%3ADie_Temperaturkurve_der_Erde_%28ZDF%2C_Terra_X%29_720p_HD_50FPS.webm&lang=de&trackformat=vtt&origin=%2A",
    "request_headers": {
-    "User-Agent": "yt-dlp/2026.10.26 (https://github.com/yt-dlp/yt-dlp)"
+    "User-Agent": "yt-dlp/2026.11.23 (https://github.com/yt-dlp/yt-dlp)"
    },
    "headers": {
     "Content-Type": "text/vtt; charset=utf-8"

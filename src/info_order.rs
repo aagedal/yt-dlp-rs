@@ -1809,14 +1809,6 @@ pub(crate) fn video(mut map: Map<String, Value>) -> Map<String, Value> {
             ("uploader_id", Assign),
             ("formats", Take),
         ],
-        // `ScreenRecIE._real_extract`'s dict.
-        "screenrec" => &[
-            ("id", Take),
-            ("title", Take),
-            ("description", Assign),
-            ("thumbnail", Assign),
-            ("formats", Take),
-        ],
         // `Ku6IE._real_extract`'s dict (its own format).
         "ku6" => &[("id", Take), ("title", Take), ("url", Take)],
         // `FuyinTVIE._real_extract`'s dict (its own format).

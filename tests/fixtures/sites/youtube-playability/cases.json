@@ -6,5 +6,6 @@
  {"url": "https://www.youtube.com/watch?v=PrivateVid2", "args": ["--no-js-runtimes", "-s"]},
  {"url": "https://www.youtube.com/watch?v=ServerErr01", "args": ["--no-js-runtimes", "-s"]},
  {"url": "https://www.youtube.com/watch?v=Interstit01", "args": ["--no-js-runtimes", "-s"]},
- {"url": "https://www.youtube.com/watch?v=Interstit02", "args": ["--no-js-runtimes", "-s"]}
+ {"url": "https://www.youtube.com/watch?v=Interstit02", "args": ["--no-js-runtimes", "-s"]},
+ {"url": "https://www.youtube.com/watch?v=MadeForKid1", "args": ["--no-js-runtimes", "--print", "%(id)s|%(title)s|%(format_id)s|%(formats.0.url)s"]}
 ]

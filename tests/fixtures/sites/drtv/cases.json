@@ -1,6 +1,6 @@
 [
  {"url": "https://www.dr.dk/drtv/se/spise-med-price_-pasta-selv_397445", "args": ["-j"]},
- {"url": "https://www.dr.dk/drtv/se/spise-med-price_-pasta-selv_397445", "args": ["--print", "%(id)s|%(title)s|%(alt_title)s|%(release_date)s|%(release_timestamp)s|%(duration)s|%(series)s|%(season)s|%(season_number)s|%(season_id)s|%(episode)s|%(episode_number)s|%(release_year)s|%(format_id)s|%(ext)s"]},
+ {"url": "https://www.dr.dk/drtv/se/spise-med-price_-pasta-selv_397445", "args": ["--print", "%(id)s|%(title)s|%(alt_title)s|%(upload_date)s|%(timestamp)s|%(duration)s|%(series)s|%(season)s|%(season_number)s|%(season_id)s|%(episode)s|%(episode_number)s|%(release_year)s|%(format_id)s|%(ext)s"]},
  {"url": "https://www.dr.dk/drtv/se/spise-med-price_-pasta-selv_397445", "args": ["-F"]},
  {"url": "https://www.dr.dk/drtv/se/spise-med-price_-pasta-selv_397445", "args": ["--list-subs"]},
  {"url": "https://www.dr.dk/drtv/se/spise-med-price_-pasta-selv_397445", "args": ["--write-subs", "--all-subs", "--skip-download", "--no-progress", "-o", "%(id)s.%(ext)s"]},

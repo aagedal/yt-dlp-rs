@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "repository": "https://github.com/yt-dlp/yt-dlp.git",
-  "baseline": "f264a6cbd1f630894da0f368df00f8aae50140e0",
-  "upstream_version": "2026.10.26",
+  "baseline": "6f73a8d1664a58cdef8c25f01ffb5ab9cf730408",
+  "upstream_version": "2026.11.23",
   "components": [
     {
       "name": "abcotvs",
@@ -1665,7 +1665,7 @@
         "src/extractor/drtv.rs",
         "tests/fixtures/sites/drtv/"
       ],
-      "scope": "DRTVIE (dr.dk/tv/se and dr.dk|dr-massive.com/drtv/se|episode|program URLs: the anonymous-sso token POST once per run with the Unable to get anonymous token error, the window.__data page item (each cache.page value's item, else its first entry's item) or the backup items API with the data warning, the customId video ID, the bearer-authorized account videos API for the item path's numeric _ID suffix (else its id) and the season path's suffix (else seasonId) as season_id ahead of the traverse_obj fields (unmerged upstream PR #17980, ported ahead of the baseline; the fixture's upstream.patch), each stream with a URL as a non-fatal master-only HLS extraction with access-service format IDs, preferences and subtitle suffixes, API subtitle tracks with SUBTITLE_LANGS names and mimetype2ext extensions or else the manifests' deduplicated subtitles, the Denmark geo error (no bypass) and traverse_obj metadata), DRTVLiveIE (mu-online channel API HLS streaming servers as live master-only formats with the b= query, the Title KeyError) and DRTVSeasonIE/DRTVSeriesIE (dr-massive page API episodes/seasons as raw url results with their fields, the path KeyError and upstream's drtvNone URL for a missing season path). non-string IDs/titles/paths and Python TypeError paths are explicit native errors; a malformed window.__data JSON warns with upstream's JSONDecodeError text. None of the four is marked _WORKING = False upstream. Compared with pinned upstream output through the fixture proxy"
+      "scope": "DRTVIE (dr.dk/tv/se and dr.dk|dr-massive.com/drtv/se|episode|program URLs: the anonymous-sso token POST once per run with the Unable to get anonymous token error, the window.__data page item (each cache.page value's item, else its first entry's item) or the backup items API with the data warning, the customId video ID, the bearer-authorized account videos API for the item path's numeric _ID suffix (required) and the season path's suffix (else string seasonId) as season_id, each stream with a URL as a non-fatal master-only HLS extraction with access-service format IDs, preferences and subtitle suffixes, API subtitle tracks with SUBTITLE_LANGS names and mimetype2ext extensions or else the manifests' deduplicated subtitles, the Denmark geo error (no bypass) and traverse_obj metadata including AvailableFrom timestamp), DRTVLiveIE (mu-online channel API HLS streaming servers as live master-only formats with the b= query, the Title KeyError) and DRTVSeasonIE/DRTVSeriesIE (dr-massive page API episodes/seasons as raw url results with their fields, the path KeyError and upstream's drtvNone URL for a missing season path). non-string IDs/titles/paths and Python TypeError paths are explicit native errors; a malformed window.__data JSON warns with upstream's JSONDecodeError text. None of the four is marked _WORKING = False upstream. Compared with pinned upstream output through the fixture proxy"
     },
     {
       "name": "duoplay",
@@ -1677,7 +1677,7 @@
         "src/extractor/duoplay.rs",
         "tests/fixtures/sites/duoplay/"
       ],
-      "scope": "DuoplayIE video-player manifest with a registered session token and episode/movie metadata, compared with pinned upstream output through the fixture proxy"
+      "scope": "DuoplayIE video-player manifest with a registered session token (sts.euddn.net), audio quality and _vo.m3u8 video-only acodec workarounds, and episode/movie metadata, compared with pinned upstream output through the fixture proxy"
     },
     {
       "name": "dumpert",
@@ -1995,7 +1995,7 @@
         "src/extractor/html5.rs",
         "tests/fixtures/sites/facebook-embeds/"
       ],
-      "scope": "FacebookIE server JS (handleServerJS/s.handle) and bigPipe pagelet VideoConfig instances (src formats, inline DASH, subtitles_src, multi-video url playlists), relay prefetched data (parse_graphql_video legacy/delivery formats, inline DASH, progressive/HLS URLs, captions), watch party livingRoom recaps (GraphQL POST with lsd/RelayAPIConfigDefaults) and the tahoe POST fallback, merged with extract_metadata including JSON-LD, login/interstitial/Cannot parse data errors; FacebookReelIE, FacebookPluginsVideoIE and FacebookRedirectURLIE redirects; FacebookAdsIE snapshots (current and old paths, markup descriptions, videos/cards as formats or playlists) without the 403 client-challenge retry; SegmentBase DASH representations are refused and BaseURL-only ones shaped as one-fragment DASH by the shared parser (upstream: unfragmented https); FacebookIE _EMBED_REGEX iframes and fb-video/fb-post embeds on generic pages; compared with pinned upstream output through the fixture proxy"
+      "scope": "FacebookIE server JS (handleServerJS/s.handle) and bigPipe pagelet VideoConfig instances (src formats, inline DASH, subtitles_src, multi-video url playlists), relay prefetched data (parse_graphql_video legacy/delivery formats, inline DASH, progressive/HLS URLs, captions), watch party livingRoom recaps (GraphQL POST with lsd/RelayAPIConfigDefaults) and the tahoe POST fallback, merged with extract_metadata including JSON-LD, login/interstitial/age-restricted/No video found errors; FacebookReelIE, FacebookPluginsVideoIE and FacebookRedirectURLIE redirects; FacebookAdsIE snapshots (current and old paths, markup descriptions, videos/cards as formats or playlists) without the 403 client-challenge retry; SegmentBase DASH representations are refused and BaseURL-only ones shaped as one-fragment DASH by the shared parser (upstream: unfragmented https); FacebookIE _EMBED_REGEX iframes and fb-video/fb-post embeds on generic pages; compared with pinned upstream output through the fixture proxy"
     },
     {
       "name": "fathom",
@@ -3963,7 +3963,7 @@
         "src/extractor/screenrec.rs",
         "tests/fixtures/sites/screenrec/"
       ],
-      "scope": "ScreenRecIE customUrl HLS formats, OpenGraph/<title> fallback and warnings compared with pinned upstream output through the fixture proxy"
+      "scope": "ScreenRecIE var vars (clip_id) / var params (live_id), WebVideoCore xmlClipPath XML HLS formats and metadata, and OpenGraph thumbnail fallback compared with pinned upstream output through the fixture proxy"
     },
     {
       "name": "screencast",
@@ -4011,7 +4011,7 @@
         "src/extractor/servus.rs",
         "tests/fixtures/sites/servus/"
       ],
-      "scope": "ServusIE playnet API HLS, playability errors and Next.js metadata overlay, compared with pinned upstream output through the fixture proxy"
+      "scope": "ServusIE Red Bull tv API HLS, redirect ID matching, playability errors and Next.js v13 featuredCollectionCards metadata overlay, compared with pinned upstream output through the fixture proxy"
     },
     {
       "name": "simplecast",
@@ -4739,15 +4739,13 @@
       "name": "twitter",
       "status": "partial",
       "upstream": [
-        "yt_dlp/extractor/twitter.py",
-        "yt_dlp/extractor/periscope.py"
+        "yt_dlp/extractor/twitter.py"
       ],
       "rust": [
         "src/extractor/twitter.rs",
-        "src/extractor/periscope.rs",
         "tests/fixtures/sites/twitter/"
       ],
-      "scope": "TwitterIE GraphQL (guest token or auth cookies), legacy and syndication APIs selected with the api extractor argument, the HTTP 429 syndication fallback, _graphql_to_legacy errors, HLS/MP4 variants, thumbnails, metadata, multi-video playlists, /video/N with --no-playlist, unified/VMAP cards and followed player/summary/broadcast/audiospace/periscope cards and links; TwitterCardIE redirects; TwitterShortenerIE (t.co, tco:); TwitterAmplifyIE; TwitterBroadcastIE broadcasts and live events; TwitterSpacesIE; PeriscopeBaseIE/PeriscopeIE HLS broadcasts (no RTMP, PeriscopeUserIE or embeds); compared with pinned upstream output through the fixture proxy"
+      "scope": "TwitterIE GraphQL (guest token or auth cookies), legacy and syndication APIs selected with the api extractor argument, the HTTP 429 syndication fallback, _graphql_to_legacy errors, HLS/MP4 variants, thumbnails, metadata, multi-video playlists, /video/N with --no-playlist, unified/VMAP cards and followed player/summary/broadcast/audiospace cards and links; TwitterCardIE redirects; TwitterShortenerIE (t.co, tco:); TwitterAmplifyIE; TwitterBroadcastIE GraphQL BroadcastQuery broadcasts; TwitterEventIE live events (tweet playlists and smuggled broadcast redirects); TwitterSpacesIE; compared with pinned upstream output through the fixture proxy"
     },
     {
       "name": "udn",
@@ -5497,7 +5495,7 @@
         "tests/fixtures/sites/youtube-watch-404/",
         "src/json.rs"
       ],
-      "scope": "Upstream YoutubeIE._real_extract over the InnerTube client flow (watch page, ytcfg, per-client player API requests, default tv_samsung/visionos/web clients with a JS runtime, visionos only without, age-gate and authenticated cookie clients), _extract_formats_and_subtitles (https, HLS/DASH manifests, dashy, multi-audio/DRC, storyboards with MhtmlFD), JS challenge solving through the vendored EJS solver under Deno/Node, captions/automatic captions, live chat (YoutubeLiveChatFD), live, upcoming, post-live and --live-from-start (DashSegmentsFD generator) streams, multifeed, --mark-watched, the documented youtube/youtubetab extractor arguments including configured PO tokens (no PO token provider plugins), title/duration/geo/trailer fallbacks and the full info dict in upstream key order; YoutubeTabIE playlists, mixes, channel tabs (nested multi-tab channels), feeds, hashtags, posts and shelves with browse API continuations; the redirect, feed-keyword, truncated, consent, playlist, YtBe, user, notification and music search extractors and the full YoutubeIE._VALID_URL; YoutubeSearchIE and YoutubeSearchURLIE; YoutubeIE._EMBED_REGEX embeds on generic pages; saved site fixtures tests/fixtures/sites/youtube*/ compared against pinned upstream output. SABR streaming is not supported; YoutubeBaseInfoExtractor._perform_login once per extractor (password logins warn, oauth usernames are the no-longer-supported error), compared with pinned upstream through tests/fixtures/sites/youtube-login/"
+      "scope": "Upstream YoutubeIE._real_extract over the InnerTube client flow (watch page, ytcfg, per-client player API requests, default tv_samsung/visionos clients with a JS runtime, visionos only without, ios_producer and web_embedded fallbacks, tv default player_js_variant and temporary STS workaround, age-gate and authenticated cookie clients), _extract_formats_and_subtitles (https, HLS/DASH manifests, dashy, multi-audio/DRC, storyboards with MhtmlFD), JS challenge solving through the vendored EJS solver under Deno/Node, captions/automatic captions, live chat (YoutubeLiveChatFD), live, upcoming, post-live and --live-from-start (DashSegmentsFD generator) streams, multifeed, --mark-watched, the documented youtube/youtubetab extractor arguments including configured PO tokens (no PO token provider plugins), title/duration/geo/trailer fallbacks and the full info dict in upstream key order; YoutubeTabIE playlists, mixes, channel tabs (nested multi-tab channels), feeds, hashtags, posts and shelves with browse API continuations; the redirect, feed-keyword, truncated, consent, playlist, YtBe, user, notification and music search extractors and the full YoutubeIE._VALID_URL; YoutubeSearchIE and YoutubeSearchURLIE; YoutubeIE._EMBED_REGEX embeds on generic pages; saved site fixtures tests/fixtures/sites/youtube*/ compared against pinned upstream output. SABR streaming is not supported; YoutubeBaseInfoExtractor._perform_login once per extractor (password logins warn, oauth usernames are the no-longer-supported error), compared with pinned upstream through tests/fixtures/sites/youtube-login/"
     },
     {
       "name": "youtube-challenge-runtime",

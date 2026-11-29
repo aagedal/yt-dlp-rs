@@ -54,7 +54,22 @@
    "body_file": "137-2.bin"
   },
   {
+   "url": "https://rr1.googlevideo.test/videoplayback?itag=137&v=pl&sq=3",
+   "headers": {
+    "Content-Type": "video/mp4"
+   },
+   "body_file": "137-2.bin"
+  },
+  {
+   "url": "https://rr1.googlevideo.test/videoplayback?itag=137&v=pl&sq=4",
+   "headers": {
+    "Content-Type": "video/mp4"
+   },
+   "body_file": "137-2.bin"
+  },
+  {
    "url": "https://rr1.googlevideo.test/videoplayback?itag=140&v=pl",
+   "status": 500,
    "headers": {
     "Content-Type": "video/mp4",
     "X-Head-Seqnum": "4"
@@ -77,6 +92,20 @@
   },
   {
    "url": "https://rr1.googlevideo.test/videoplayback?itag=140&v=pl&sq=2",
+   "headers": {
+    "Content-Type": "video/mp4"
+   },
+   "body_file": "140-2.bin"
+  },
+  {
+   "url": "https://rr1.googlevideo.test/videoplayback?itag=140&v=pl&sq=3",
+   "headers": {
+    "Content-Type": "video/mp4"
+   },
+   "body_file": "140-2.bin"
+  },
+  {
+   "url": "https://rr1.googlevideo.test/videoplayback?itag=140&v=pl&sq=4",
    "headers": {
     "Content-Type": "video/mp4"
    },

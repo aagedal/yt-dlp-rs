@@ -1,15 +1,16 @@
 //! Upstream `ServusIE` (`yt_dlp/extractor/servus.py`): ServusTV, Servus and
-//! P.M. Wissen videos from the Red Bull `servus-tv-playnet` player API (HLS,
-//! playability errors) overlaid with the page's Next.js title, date,
-//! duration, descriptions and categories.
+//! P.M. Wissen videos from the Red Bull `tv` player API (HLS, playability
+//! errors) overlaid with the page's Next.js v13 flight data
+//! (`featuredCollectionCards`) title, description and duration.
 use super::{
-    Extractor, dict_info, download_json_note, download_webpage, extract_m3u8_fatal_master,
+    Extractor, dict_info, download_json_note, download_webpage_handle, extract_m3u8_fatal_master,
+    search_warning,
 };
 use crate::extractor::UrlRegex;
 use crate::{Error, Result, VideoInfo};
 use regex::Regex;
 use reqwest::blocking::Client;
-use serde_json::{Value, json};
+use serde_json::{Map, Value, json};
 use std::sync::LazyLock;
 use url::Url;
 
@@ -19,7 +20,7 @@ const NAME: &str = "Servus";
 
 static VALID_URL: LazyLock<UrlRegex> = LazyLock::new(|| {
     UrlRegex::ascii(
-        r"^https?://(?:www\.)?(?:servus\.com/(?:(?:at|de)/p/[^/]+|tv/videos)|(?:servustv|pm-wissen)\.com/(?:[^/]+/)?v(?:ideos)?)/(?P<id>[aA]{2}-?\w+|\d+-\d+)",
+        r"^https?://(?:www\.)?(?:servus(?:tv)?\.com/(?:(?:at|de)/p(?:age)?/?[^/]+|tv/videos)?|(?:servustv|pm-wissen)\.com/(?:[^/]+/)?v(?:ideos)?)/(?P<id>[aA]{2}-?\w+|\d+-\d+)",
     )
 });
 static SEASON: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"Season (\d+)").unwrap());
@@ -133,17 +134,48 @@ fn report_errors(video: &Value, video_id: &str) -> Error {
     Error::Reported(format!("[{NAME}] {video_id}: {message}"))
 }
 
-/// `_get_description`: the short then long description, `\n\n` collapsed
-/// and HTML-unescaped, joined by blank lines.
-fn description(next_data: &Value) -> Option<String> {
-    let data = next_data.pointer("/props/pageProps/data")?;
-    let parts: Vec<String> = ["stv_short_description", "stv_long_description"]
-        .iter()
-        .filter_map(|key| data.get(*key).and_then(Value::as_str))
-        .map(|text| crate::html::unescape_html(&text.replace("\n\n", "\n")))
-        .filter(|text| !text.is_empty())
-        .collect();
-    (!parts.is_empty()).then(|| parts.join("\n\n"))
+/// `int_or_none(value, scale=1000)`.
+fn int_or_none_ms(value: Option<&Value>) -> Option<i64> {
+    let number = match value? {
+        Value::Number(number) => number
+            .as_i64()
+            .or_else(|| number.as_f64().map(|value| value.trunc() as i64))?,
+        Value::String(text) => text.trim().parse::<i64>().ok()?,
+        Value::Bool(value) => i64::from(*value),
+        _ => return None,
+    };
+    Some(number.div_euclid(1000))
+}
+
+/// `merge_dicts(*dicts)` of matching `featuredCollectionCards` objects.
+fn featured_card(data: &Map<String, Value>, video_id: &str) -> Map<String, Value> {
+    let mut merged = Map::new();
+    for entry in data.values() {
+        let Some(cards) = entry.get("featuredCollectionCards") else {
+            continue;
+        };
+        let items: Vec<&Value> = match cards {
+            Value::Array(items) => items.iter().collect(),
+            Value::Object(map) => map.values().collect(),
+            _ => Vec::new(),
+        };
+        for card in items {
+            let Some(object) = card.as_object() else {
+                continue;
+            };
+            if object.get("id").and_then(Value::as_str) != Some(video_id) {
+                continue;
+            }
+            for (key, value) in object {
+                if (!value.is_null() && !merged.contains_key(key))
+                    || (value.is_string() && merged.get(key).and_then(Value::as_str) == Some(""))
+                {
+                    merged.insert(key.clone(), value.clone());
+                }
+            }
+        }
+    }
+    merged
 }
 
 impl Extractor for Servus {
@@ -155,36 +187,35 @@ impl Extractor for Servus {
         let Some(found) = VALID_URL.captures(url.as_str()) else {
             return Ok(None);
         };
-        let video_id = found["id"].to_uppercase();
+        let raw_id = found["id"].to_owned();
+        let video_id = raw_id.to_uppercase();
         crate::screen::set_extractor(NAME);
         crate::screen::screen(&format!(
             "[{NAME}] Extracting URL: {}",
             crate::screen::extracting_url(url.as_str())
         ));
-        let webpage = download_webpage(client, url, NAME, &video_id)?;
-        // `_search_nextjs_data(..., fatal=False)`.
-        let next_data = match super::search_nextjs_data(&webpage, NAME, &video_id) {
-            Ok(data) => data,
-            Err(Error::Reported(message))
-                if message.contains("Unable to extract next.js data;") =>
-            {
-                crate::screen::warning(&format!(
-                    "[{NAME}] unable to extract next.js data; {}",
-                    crate::BUG_REPORTS_MESSAGE
-                ));
-                Value::Null
-            }
-            Err(Error::Reported(message)) if message.contains("Failed to parse JSON") => {
-                return Err(unsupported("Next.js data that does not parse"));
+        let (webpage, final_url) = download_webpage_handle(client, url, NAME, &video_id)?;
+        let video_id = VALID_URL
+            .captures(final_url.as_str())
+            .map(|found| found["id"].to_uppercase())
+            .unwrap_or(video_id);
+        let next_data = match super::search_nextjs_v13_data(&webpage, NAME, &video_id) {
+            Ok(data) => featured_card(&data, &video_id),
+            Err(Error::Reported(message)) => {
+                crate::screen::warning(&message);
+                Map::new()
             }
             Err(error) => return Err(error),
         };
-        let mut api = Url::parse("https://api-player.redbull.com/stv/servus-tv-playnet")?;
-        api.query_pairs_mut().append_pair("videoId", &video_id);
+        let mut api = Url::parse("https://api-player.redbull.com/tv")?;
+        api.query_pairs_mut()
+            .append_pair("videoId", &video_id)
+            .append_pair("tenant", "stv")
+            .append_pair("locale", "de");
         let video = download_json_note(client, &api, NAME, &video_id, "Downloading video JSON")?;
         if !truthy(video.get("videoUrl")) {
             // Errors carry `get_temp_id`'s ID: the match before `upper()`.
-            return Err(report_errors(&video, &found["id"]));
+            return Err(report_errors(&video, &raw_id));
         }
         let video_url = video["videoUrl"]
             .as_str()
@@ -214,15 +245,29 @@ impl Extractor for Servus {
             .and_then(|found| found[1].parse::<i64>().ok());
         let get = |key: &str| video.get(key).cloned().unwrap_or(Value::Null);
         let opt = |value: Option<String>| value.map_or(Value::Null, Value::from);
-        let description = description(&next_data)
+        let description = next_data
+            .get("long_description")
+            .and_then(Value::as_str)
+            .map(crate::html::clean_html)
+            .filter(|text| !text.is_empty())
             .map(Value::from)
-            .filter(super::nuxt::truthy)
             .unwrap_or_else(|| get("description"));
+        let thumbnail = video
+            .get("poster")
+            .and_then(Value::as_str)
+            .and_then(super::json_ld::url_or_none)
+            .or_else(|| {
+                let value = crate::html::og_search_property(&webpage, "image");
+                if value.is_none() {
+                    search_warning(NAME, "thumbnail URL");
+                }
+                value
+            });
         let mut fields = vec![
             ("id", Value::from(video_id.clone())),
             ("title", get("title")),
             ("description", description),
-            ("thumbnail", get("poster")),
+            ("thumbnail", opt(thumbnail)),
             (
                 "duration",
                 float_or_none(video.get("duration")).map_or(Value::Null, |value| json!(value)),
@@ -249,37 +294,28 @@ impl Extractor for Servus {
             ("formats", Value::Null),
             ("subtitles", Value::Null),
         ];
-        // `**traverse_obj(next_data, ('props', 'pageProps', 'data', {...}))`:
-        // present keys keep their position, new ones follow.
-        if let Some(data) = next_data.pointer("/props/pageProps/data") {
-            let mut set = |key: &'static str, value: Value| match fields
-                .iter_mut()
-                .find(|(name, _)| *name == key)
-            {
-                Some((_, old)) => *old = value,
-                None => fields.push((key, value)),
-            };
-            if let Some(title) = data.pointer("/title/rendered").and_then(Value::as_str) {
+        let mut set = |key: &'static str, value: Value| match fields
+            .iter_mut()
+            .find(|(name, _)| *name == key)
+        {
+            Some((_, old)) => *old = value,
+            None => fields.push((key, value)),
+        };
+        if let Some(title) = next_data.get("title").and_then(Value::as_str) {
+            set("title", title.into());
+        }
+        if let Some(duration) = int_or_none_ms(next_data.get("duration")) {
+            set("duration", Value::from(duration));
+        }
+        if let Some(product) = next_data.get("product").and_then(Value::as_object) {
+            if let Some(title) = product.get("title").and_then(Value::as_str) {
                 set("title", title.into());
             }
-            if let Some(timestamp) = data
-                .pointer("/stv_date/raw")
-                .filter(|value| value.is_i64() || value.is_u64())
-            {
-                set("timestamp", timestamp.clone());
+            if let Some(description) = product.get("long_description").and_then(Value::as_str) {
+                set("description", description.into());
             }
-            if let Some(duration) = float_or_none(data.get("stv_duration")) {
-                set("duration", json!(duration));
-            }
-            if let Some(Value::Array(names)) = data.get("category_names") {
-                let names: Vec<Value> = names
-                    .iter()
-                    .filter(|name| name.is_string())
-                    .cloned()
-                    .collect();
-                if !names.is_empty() {
-                    set("categories", Value::Array(names));
-                }
+            if let Some(duration) = int_or_none_ms(product.get("duration")) {
+                set("duration", Value::from(duration));
             }
         }
         let mut info = dict_info(url, (NAME, NAME), fields, stream.formats);

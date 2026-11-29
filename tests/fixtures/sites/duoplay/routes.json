@@ -8,7 +8,7 @@
    "body": "<video-player manifest-url=\"https://duo-hls.test/4312/master.m3u8\" :episode=\"{&quot;title&quot;: &quot;Zoo&quot;, &quot;synopsis&quot;: &quot;S\\u00fcnopsis&quot;, &quot;images&quot;: {&quot;original&quot;: &quot;https://duo.test/zoo.jpg&quot;}, &quot;airtime&quot;: &quot;2024-01-05 20:00:00&quot;, &quot;cast&quot;: &quot;A, B&quot;, &quot;year&quot;: &quot;2023&quot;, &quot;subtitle&quot;: &quot;&quot;, &quot;telecast_id&quot;: 4312, &quot;season_id&quot;: &quot;1&quot;, &quot;episode_nr&quot;: 3, &quot;episode_id&quot;: 77, &quot;category&quot;: &quot;series&quot;}\"></video-player>"
   },
   {
-   "url": "https://sts.postimees.ee/session/register",
+   "url": "https://sts.euddn.net/session/register",
    "request_headers": {
     "X-Original-URI": "https://duo-hls.test/4312/master.m3u8"
    },
@@ -32,7 +32,7 @@
    "body": "<video-player manifest-url=\"https://duo-hls.test/17/master.m3u8\" :episode=\"{&quot;title&quot;: &quot;Film&quot;, &quot;category&quot;: &quot;movies&quot;, &quot;cast&quot;: &quot;&quot;, &quot;year&quot;: 2001}\"></video-player>"
   },
   {
-   "url": "https://sts.postimees.ee/session/register",
+   "url": "https://sts.euddn.net/session/register",
    "request_headers": {
     "X-Original-URI": "https://duo-hls.test/17/master.m3u8"
    },
@@ -56,7 +56,7 @@
    "body": "<video-player manifest-url=\"https://duo-hls.test/18/master.m3u8\"></video-player>"
   },
   {
-   "url": "https://sts.postimees.ee/session/register",
+   "url": "https://sts.euddn.net/session/register",
    "request_headers": {
     "X-Original-URI": "https://duo-hls.test/18/master.m3u8"
    },

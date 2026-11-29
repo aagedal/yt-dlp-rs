@@ -1,6 +1,6 @@
 # Saved YouTube WEB caption references
 
-Official pinned source: `f264a6cbd1f630894da0f368df00f8aae50140e0`.
+Official pinned source: `6f73a8d1664a58cdef8c25f01ffb5ab9cf730408`.
 Run `python3 tools/compare_youtube_captions.py --upstream /path/to/pinned/yt-dlp`.
 
 Twenty shared extraction cases reference saved `player-*.json` responses, plus

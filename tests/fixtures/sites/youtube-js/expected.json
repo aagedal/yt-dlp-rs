@@ -1,5 +1,5 @@
 {
- "upstream_commit": "f264a6cbd1f630894da0f368df00f8aae50140e0",
+ "upstream_commit": "6f73a8d1664a58cdef8c25f01ffb5ab9cf730408",
  "cases": [
   {
    "url": "https://www.youtube.com/watch?v=BaW_jenozKc",
@@ -15,7 +15,7 @@
     "[youtube] BaW_jenozKc: Downloading webpage",
     "[youtube] BaW_jenozKc: Downloading tv samsung player API JSON",
     "[youtube] BaW_jenozKc: Downloading visionos player API JSON",
-    "[youtube] BaW_jenozKc: Downloading player 74edf1a3-main",
+    "[youtube] BaW_jenozKc: Downloading player 74edf1a3-tv",
     "[youtube] [jsc:deno] Solving JS challenges using deno",
     "[info] Available formats for BaW_jenozKc:",
     "ID      EXT  RESOLUTION FPS CH | FILESIZE  TBR PROTO | VCODEC       VBR ACODEC      ABR ASR MORE INFO",
@@ -67,7 +67,7 @@
     "[youtube] BaW_jenozKc: Downloading webpage",
     "[youtube] BaW_jenozKc: Downloading tv samsung player API JSON",
     "[youtube] BaW_jenozKc: Downloading visionos player API JSON",
-    "[youtube] BaW_jenozKc: Downloading player 74edf1a3-main",
+    "[youtube] BaW_jenozKc: Downloading player 74edf1a3-tv",
     "[youtube] [jsc:deno] Solving JS challenges using deno",
     "[info] BaW_jenozKc: Downloading 1 format(s): 136",
     "[download] Destination: BaW_jenozKc.mp4",
@@ -100,7 +100,7 @@
     "[youtube] BaW_jenozKc: Downloading webpage",
     "[youtube] BaW_jenozKc: Downloading tv samsung player API JSON",
     "[youtube] BaW_jenozKc: Downloading visionos player API JSON",
-    "[youtube] BaW_jenozKc: Downloading player 74edf1a3-main",
+    "[youtube] BaW_jenozKc: Downloading player 74edf1a3-tv",
     "[youtube] [jsc:deno] Solving JS challenges using deno",
     "[info] BaW_jenozKc: Downloading 1 format(s): 140",
     "[download] Destination: BaW_jenozKc.m4a",

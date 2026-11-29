@@ -5,10 +5,10 @@
    "headers": {
     "Content-Type": "text/html; charset=utf-8"
    },
-   "body": "<html><body><script id=\"__NEXT_DATA__\" type=\"application/json\">{\"props\": {\"pageProps\": {\"data\": {\"title\": {\"rendered\": \"Vie Ferrate - Klettersteige in den Alpen\"}, \"stv_date\": {\"raw\": 1655752333}, \"stv_duration\": 2823, \"stv_short_description\": \"Kurz &amp; gut.\\n\\nZweite Zeile\", \"stv_long_description\": \"Lang.\", \"category_names\": [\"Bergwelten\", 7, \"Natur\"]}}}}</script></body></html>"
+   "body": "<html><head><meta property=\"og:image\" content=\"https://servus.test/og.jpg\"></head><body><script>self.__next_f.push([1,\"1:{\\\"featuredCollectionCards\\\":[{\\\"id\\\":\\\"AA-28BYCQNH92111\\\",\\\"title\\\":\\\"Klettersteige in den Alpen\\\",\\\"long_description\\\":\\\"<p>Kurz &amp; gut.</p>\\\",\\\"duration\\\":2823280,\\\"product\\\":{\\\"title\\\":\\\"Klettersteige in den Alpen\\\",\\\"long_description\\\":\\\"Produkt Beschreibung\\\",\\\"duration\\\":2823000}}]}\\n\"])</script></body></html>"
   },
   {
-   "url": "https://api-player.redbull.com/stv/servus-tv-playnet?videoId=AA-28BYCQNH92111",
+   "url": "https://api-player.redbull.com/tv?videoId=AA-28BYCQNH92111&tenant=stv&locale=de",
    "headers": {
     "Content-Type": "application/json"
    },
@@ -26,10 +26,10 @@
    "headers": {
     "Content-Type": "text/html; charset=utf-8"
    },
-   "body": "<html>kein next</html>"
+   "body": "<html><head><meta property=\"og:image\" content=\"https://servus.test/og-fallback.jpg\"></head><body>kein next</body></html>"
   },
   {
-   "url": "https://api-player.redbull.com/stv/servus-tv-playnet?videoId=1380889096408-1235196658",
+   "url": "https://api-player.redbull.com/tv?videoId=1380889096408-1235196658&tenant=stv&locale=de",
    "headers": {
     "Content-Type": "application/json"
    },
@@ -40,10 +40,10 @@
    "headers": {
     "Content-Type": "text/html; charset=utf-8"
    },
-   "body": "<html><body><script id=\"__NEXT_DATA__\" type=\"application/json\">{\"props\": {\"pageProps\": {\"data\": {}}}}</script></body></html>"
+   "body": "<html><body></body></html>"
   },
   {
-   "url": "https://api-player.redbull.com/stv/servus-tv-playnet?videoId=AA-FSK1",
+   "url": "https://api-player.redbull.com/tv?videoId=AA-FSK1&tenant=stv&locale=de",
    "headers": {
     "Content-Type": "application/json"
    },
@@ -54,10 +54,10 @@
    "headers": {
     "Content-Type": "text/html; charset=utf-8"
    },
-   "body": "<html><body><script id=\"__NEXT_DATA__\" type=\"application/json\">{\"props\": {\"pageProps\": {\"data\": {}}}}</script></body></html>"
+   "body": "<html><body></body></html>"
   },
   {
-   "url": "https://api-player.redbull.com/stv/servus-tv-playnet?videoId=AA-FSK2",
+   "url": "https://api-player.redbull.com/tv?videoId=AA-FSK2&tenant=stv&locale=de",
    "headers": {
     "Content-Type": "application/json"
    },
@@ -68,10 +68,10 @@
    "headers": {
     "Content-Type": "text/html; charset=utf-8"
    },
-   "body": "<html><body><script id=\"__NEXT_DATA__\" type=\"application/json\">{\"props\": {\"pageProps\": {\"data\": {}}}}</script></body></html>"
+   "body": "<html><body></body></html>"
   },
   {
-   "url": "https://api-player.redbull.com/stv/servus-tv-playnet?videoId=AA-NYA1",
+   "url": "https://api-player.redbull.com/tv?videoId=AA-NYA1&tenant=stv&locale=de",
    "headers": {
     "Content-Type": "application/json"
    },
@@ -82,10 +82,10 @@
    "headers": {
     "Content-Type": "text/html; charset=utf-8"
    },
-   "body": "<html><body><script id=\"__NEXT_DATA__\" type=\"application/json\">{\"props\": {\"pageProps\": {\"data\": {}}}}</script></body></html>"
+   "body": "<html><body></body></html>"
   },
   {
-   "url": "https://api-player.redbull.com/stv/servus-tv-playnet?videoId=AA-NYA2",
+   "url": "https://api-player.redbull.com/tv?videoId=AA-NYA2&tenant=stv&locale=de",
    "headers": {
     "Content-Type": "application/json"
    },
@@ -96,10 +96,10 @@
    "headers": {
     "Content-Type": "text/html; charset=utf-8"
    },
-   "body": "<html><body><script id=\"__NEXT_DATA__\" type=\"application/json\">{\"props\": {\"pageProps\": {\"data\": {}}}}</script></body></html>"
+   "body": "<html><body></body></html>"
   },
   {
-   "url": "https://api-player.redbull.com/stv/servus-tv-playnet?videoId=AA-GEO1",
+   "url": "https://api-player.redbull.com/tv?videoId=AA-GEO1&tenant=stv&locale=de",
    "headers": {
     "Content-Type": "application/json"
    },
@@ -110,10 +110,10 @@
    "headers": {
     "Content-Type": "text/html; charset=utf-8"
    },
-   "body": "<html><body><script id=\"__NEXT_DATA__\" type=\"application/json\">{\"props\": {\"pageProps\": {\"data\": {}}}}</script></body></html>"
+   "body": "<html><body></body></html>"
   },
   {
-   "url": "https://api-player.redbull.com/stv/servus-tv-playnet?videoId=AA-NONE1",
+   "url": "https://api-player.redbull.com/tv?videoId=AA-NONE1&tenant=stv&locale=de",
    "headers": {
     "Content-Type": "application/json"
    },

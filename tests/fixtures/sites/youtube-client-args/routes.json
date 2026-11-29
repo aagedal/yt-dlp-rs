@@ -151,6 +151,27 @@
     "Content-Type": "text/javascript"
    },
    "body": "var a={signatureTimestamp:19999};"
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=LongStsVid1&bpctr=9999999999&has_verified=1",
+   "headers": {
+    "Content-Type": "text/html; charset=utf-8"
+   },
+   "body_file": "watch-LongStsVid1.html"
+  },
+  {
+   "url": "https://www.youtube.com/youtubei/v1/player?prettyPrint=false",
+   "request_headers": {
+    "X-YouTube-Client-Name": "2"
+   },
+   "request_body": [
+    "\"signatureTimestamp\": 20554",
+    "\"videoId\": \"LongStsVid1\""
+   ],
+   "headers": {
+    "Content-Type": "application/json"
+   },
+   "body": "{\"responseContext\": {\"visitorData\": \"VISITOR2\"}, \"playabilityStatus\": {\"status\": \"OK\", \"playableInEmbed\": true}, \"streamingData\": {\"expiresInSeconds\": \"21540\", \"formats\": [{\"itag\": 18, \"url\": \"https://rr1.googlevideo.test/videoplayback?itag=18&client=mweb&sts=20554\", \"mimeType\": \"video/mp4; codecs=\\\"avc1.42001E, mp4a.40.2\\\"\", \"bitrate\": 100018, \"lastModified\": \"1\", \"approxDurationMs\": \"10000\", \"contentLength\": \"792\", \"width\": 640, \"height\": 360, \"quality\": \"medium\", \"qualityLabel\": \"360p\", \"fps\": 30, \"audioQuality\": \"AUDIO_QUALITY_LOW\", \"audioSampleRate\": \"44100\", \"audioChannels\": 2}]}, \"videoDetails\": {\"videoId\": \"LongStsVid1\", \"title\": \"Long STS test\", \"lengthSeconds\": \"10\", \"channelId\": \"UCLqxVugv74EIW3VWh2NOa3Q\", \"author\": \"Philipp Hagemeister\", \"isPrivate\": false, \"isLiveContent\": false}}"
   }
  ]
 }

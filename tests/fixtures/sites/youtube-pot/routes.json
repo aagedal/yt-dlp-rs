@@ -17,6 +17,46 @@
   {
    "url": "https://www.youtube.com/youtubei/v1/player?prettyPrint=false",
    "request_headers": {
+    "X-YouTube-Client-Name": "1"
+   },
+   "request_body": [
+    "\"NoVisitor01\""
+   ],
+   "headers": {
+    "Content-Type": "application/json"
+   },
+   "body_file": "web-NoVisitor01.json"
+  },
+  {
+   "url": "https://www.youtube.com/youtubei/v1/player?prettyPrint=false",
+   "request_headers": {
+    "X-YouTube-Client-Name": "1"
+   },
+   "headers": {
+    "Content-Type": "application/json"
+   },
+   "body_file": "web.json"
+  },
+  {
+   "url": "https://www.youtube.com/embed/BaW_jenozKc?html5=1",
+   "headers": {
+    "Content-Type": "text/html; charset=utf-8"
+   },
+   "body": "<!DOCTYPE html><html><script>ytcfg.set({\"INNERTUBE_API_KEY\": \"KEY\", \"INNERTUBE_CONTEXT\": {\"client\": {\"hl\": \"en\", \"gl\": \"US\", \"visitorData\": \"VISITOR\", \"clientName\": \"WEB_EMBEDDED_PLAYER\", \"clientVersion\": \"1.20260708.00.00\"}}, \"INNERTUBE_CONTEXT_CLIENT_NAME\": 56, \"STS\": 20000});</script></html>"
+  },
+  {
+   "url": "https://www.youtube.com/youtubei/v1/player?prettyPrint=false",
+   "request_headers": {
+    "X-YouTube-Client-Name": "56"
+   },
+   "headers": {
+    "Content-Type": "application/json"
+   },
+   "body_file": "web.json"
+  },
+  {
+   "url": "https://www.youtube.com/youtubei/v1/player?prettyPrint=false",
+   "request_headers": {
     "X-YouTube-Client-Name": "3"
    },
    "request_body": [

@@ -1385,7 +1385,9 @@ fn extract_clients(
         }
     }
     if live_status == Some("post_live") {
-        crate::screen::extractor_debug(&format!("{id}: Video is in Post-Live Manifestless mode"));
+        crate::screen::screen(&format!(
+            "[youtube] {id}: Video is in Post-Live Manifestless mode\nLivestream has ended and is being processed by YouTube (live_status=post_live). Some formats may not be available until processing is complete"
+        ));
     }
     // `_needs_live_processing`, then `adjust_incomplete_format` for the
     // live and post-live formats.

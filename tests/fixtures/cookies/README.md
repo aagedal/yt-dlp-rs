@@ -1,6 +1,6 @@
 # Saved cookie interoperability references
 
-Official pinned yt-dlp: `f264a6cbd1f630894da0f368df00f8aae50140e0`.
+Official pinned yt-dlp: `6f73a8d1664a58cdef8c25f01ffb5ab9cf730408`.
 Run `python3 tools/compare_cookies.py --upstream /path/to/pinned/yt-dlp`.
 The worker uses actual `YoutubeDLCookieJar.load`, `save`, `get_cookie_header`
 and inherited `extract_cookies` with an email Message and urllib Request.

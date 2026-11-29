@@ -20,5 +20,7 @@
  {"url": "https://www.youtube.com/watch?v=NoVisitor01", "args": ["--no-js-runtimes", "--extractor-args", "youtube:player_client=web;player_skip=js", "--print", "format_id"]},
  {"url": "https://www.youtube.com/watch?v=BaW_jenozKc", "copy": ["cookies.txt"], "args": ["--no-js-runtimes", "--cookies", "cookies.txt", "--extractor-args", "youtube:player_client=web", "--print", "format_id"]},
  {"url": "https://www.youtube.com/watch?v=BaW_jenozKc", "copy": ["cookies.txt"], "args": ["--no-js-runtimes", "--cookies", "cookies.txt", "--extractor-args", "youtube:player_client=web;po_token=web+V0VCR1ZT", "--print", "%(formats.:.url)j"]},
- {"url": "https://www.youtube.com/watch?v=BaW_jenozKc", "copy": ["cookies.txt"], "args": ["--no-js-runtimes", "--cookies", "cookies.txt", "--extractor-args", "youtube:player_client=web;po_token=web+V0VCR1ZT;data_sync_id=USER||", "--print", "%(formats.:.url)j"]}
+ {"url": "https://www.youtube.com/watch?v=BaW_jenozKc", "copy": ["cookies.txt"], "args": ["--no-js-runtimes", "--cookies", "cookies.txt", "--extractor-args", "youtube:player_client=web;po_token=web+V0VCR1ZT;data_sync_id=USER||", "--print", "%(formats.:.url)j"]},
+ {"url": "https://www.youtube.com/watch?v=BaW_jenozKc", "args": ["--no-js-runtimes", "--extractor-args", "youtube:player_client=web_embedded", "-F"]},
+ {"url": "https://www.youtube.com/watch?v=BaW_jenozKc", "args": ["--no-js-runtimes", "--extractor-args", "youtube:player_client=web_embedded;po_token=web_embedded.gvs+V0VCR1ZT", "--print", "%(formats.:.url)j"]}
 ]
