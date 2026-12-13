@@ -695,7 +695,12 @@ fn lockup_view_model(model: &Value) -> Option<Map<String, Value>> {
                 format!("https://www.youtube.com/watch?v={content_id}"),
                 &["contentImage", "thumbnailViewModel", "image"],
             ),
-            Some("LOCKUP_CONTENT_TYPE_PLAYLIST" | "LOCKUP_CONTENT_TYPE_PODCAST") => (
+            Some(
+                "LOCKUP_CONTENT_TYPE_PLAYLIST"
+                | "LOCKUP_CONTENT_TYPE_PODCAST"
+                | "LOCKUP_CONTENT_TYPE_SHOW"
+                | "LOCKUP_CONTENT_TYPE_COURSE",
+            ) => (
                 KEY,
                 format!("https://www.youtube.com/playlist?list={content_id}"),
                 &[

@@ -7,19 +7,21 @@ use crate::{Error, Result};
 use regex::Regex;
 use reqwest::blocking::Client;
 use serde_json::{Map, Value, json};
+use std::collections::HashMap;
 use std::sync::LazyLock;
 use url::Url;
 
-/// `_DEFAULT_CLIENTS`, `_DEFAULT_JSLESS_CLIENTS` and `_DEFAULT_AUTHED_CLIENTS`.
+/// `_DEFAULT_CLIENTS`, `_DEFAULT_JSLESS_CLIENTS`, `_DEFAULT_AUTHED_CLIENTS` and
+/// `_DEFAULT_PREMIUM_CLIENTS`.
 const DEFAULT_CLIENTS: [&str; 2] = ["tv_samsung", "visionos"];
 const DEFAULT_JSLESS_CLIENTS: [&str; 1] = ["visionos"];
-const DEFAULT_AUTHED_CLIENTS: [&str; 3] = ["tv_samsung", "web_embedded", "web"];
-const DEFAULT_PREMIUM_CLIENTS: [&str; 3] = ["web_creator", "tv_samsung", "web"];
+const DEFAULT_AUTHED_CLIENTS: [&str; 2] = ["tv_downgraded", "web"];
+const DEFAULT_PREMIUM_CLIENTS: [&str; 2] = ["tv_downgraded", "web"];
 const WEBPAGE_CLIENT: &str = "web";
 const EJS_WIKI_URL: &str = "https://github.com/yt-dlp/yt-dlp/wiki/EJS";
-/// `_DEFAULT_PLAYER_JS_VARIANT` and `_PLAYER_JS_VARIANT_MAP['main']`.
-const DEFAULT_PLAYER_JS_VARIANT: &str = "tv";
-const MAIN_PLAYER_VARIANT: &str = "player_ias.vflset/en_US/base.js";
+/// `_DEFAULT_PLAYER_JS_VARIANT_BY_STS_SUFFIX` and `_DEFAULT_PLAYER_JS_VARIANT_OVERRIDES`.
+const DEFAULT_PLAYER_JS_VARIANT_BY_STS_SUFFIX: [(&str, &str); 2] = [("", "tv"), ("001", "tcl")];
+const DEFAULT_PLAYER_JS_VARIANT_OVERRIDES: [&str; 1] = ["75013312.001>tv_tcl"];
 
 /// `_youtube_login_hint`.
 pub(super) const LOGIN_HINT: &str = "Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies  for tips on effectively exporting YouTube cookies";
@@ -67,6 +69,19 @@ fn is_agegated(response: &Value) -> bool {
     })
 }
 
+/// `_is_gated_community`.
+fn is_gated_community(response: &Value) -> bool {
+    let status = response.get("playabilityStatus");
+    status
+        .and_then(|status| status.get("status"))
+        .and_then(Value::as_str)
+        == Some("LOGIN_REQUIRED")
+        && status
+            .and_then(|status| status.get("reason"))
+            .and_then(Value::as_str)
+            == Some("Please sign in")
+}
+
 /// `_download_ytcfg`: the `ytcfg` of a client's own page, for the clients
 /// that have one (`{}` otherwise or when the page fails).
 fn download_ytcfg(
@@ -80,7 +95,7 @@ fn download_ytcfg(
         "web_music" => "https://music.youtube.com".to_owned(),
         "web_creator" => "https://studio.youtube.com".to_owned(),
         "web_embedded" => format!("https://www.youtube.com/embed/{video_id}?html5=1"),
-        "tv" => "https://www.youtube.com/tv".to_owned(),
+        "tv" | "tv_downgraded" | "tv_samsung" => "https://www.youtube.com/tv".to_owned(),
         _ => return Map::new(),
     };
     if config.require_auth && !super::has_auth_cookies() {
@@ -161,40 +176,71 @@ pub(super) fn load_player(client: &Client, video_id: &str, player_url: &str) -> 
             }
             Some(code)
         }
-        Err(_) => {
-            crate::screen::warning(&format!("[youtube] {video_id}: Download of {key} failed"));
+        Err(error) => {
+            crate::screen::warning(&format!(
+                "[youtube] {video_id}: Download of {key} failed: {}",
+                crate::upstream_error_text(&error)
+            ));
             None
         }
     }
 }
 
 /// `_extract_signature_timestamp(fatal=False)`: `player_js_version`'s STS,
-/// else the `ytcfg`'s `STS`, else the player JS's.
+/// else the `ytcfg`'s `STS`, else the player JS's (cached in memory per player).
 fn signature_timestamp(
     client: &Client,
     video_id: &str,
-    player_url: &str,
-    ytcfg: &Map<String, Value>,
+    player_url: Option<&str>,
+    ytcfg: Option<&Map<String, Value>>,
 ) -> Option<i64> {
+    static STS_CACHE: LazyLock<std::sync::Mutex<HashMap<String, i64>>> =
+        LazyLock::new(Default::default);
     if let (Some(sts), _) = player_js_version() {
         return Some(sts);
     }
     if let Some(sts) = ytcfg
-        .get("STS")
+        .and_then(|map| map.get("STS"))
         .and_then(|sts| sts.as_i64().or_else(|| sts.as_str()?.parse().ok()))
         .filter(|sts| *sts != 0)
     {
-        // Temporary upstream STS workaround (#18126): `int(str(sts)[:5])`.
-        let text = sts.to_string();
-        let truncated = &text[..text.len().min(5)];
-        return truncated.parse().ok();
+        return Some(sts);
+    }
+    let Some(player_url) = player_url.filter(|u| !u.is_empty()) else {
+        crate::screen::warning("[youtube] Cannot extract signature timestamp without player url");
+        return None;
+    };
+    let cache_key = player_js_cache_key(player_url);
+    if let Some(key) = &cache_key
+        && let Some(&cached) = STS_CACHE.lock().ok()?.get(key)
+    {
+        return Some(cached);
     }
     static STS: LazyLock<Regex> = LazyLock::new(|| {
-        Regex::new(r"(?:signatureTimestamp|sts)\s*:\s*(?P<sts>[0-9]{5})").unwrap()
+        Regex::new(r"(?:signatureTimestamp|sts)\s*:\s*(?P<sts>[0-9]{5,8})").unwrap()
     });
     let code = load_player(client, video_id, player_url)?;
     match STS.captures(&code) {
-        Some(found) => found["sts"].parse().ok(),
+        Some(found) => {
+            let sts: i64 = found["sts"].parse().ok()?;
+            let text = sts.to_string();
+            let suffix = text.get(5..).unwrap_or("");
+            if !KNOWN_STS_SUFFIXES.contains(&suffix) {
+                let path = Url::parse("https://www.youtube.com")
+                    .and_then(|base| base.join(player_url))
+                    .map(|u| u.path().to_owned())
+                    .unwrap_or_else(|_| player_url.to_owned());
+                crate::screen::warning_once(&format!(
+                    "[youtube] {video_id}: Unknown STS suffix \"{suffix}\" detected ({sts})\n        player = {path}"
+                ));
+            }
+            if let Some(key) = cache_key
+                && let Ok(mut cache) = STS_CACHE.lock()
+            {
+                cache.entry(key).or_insert(sts);
+            }
+            Some(sts)
+        }
         None => {
             super::super::search_warning("youtube", "JS player signature timestamp");
             None
@@ -271,10 +317,9 @@ fn ytcfg_value<'a>(
     get(ytcfg).or_else(|| get(default))
 }
 
-/// `_extract_player_url`: `PLAYER_JS_URL` (else a `jsUrl`) under
-/// `_construct_player_url`'s `main` variant.
-fn player_url(ytcfgs: &[&Map<String, Value>]) -> Option<String> {
-    let found = ytcfgs
+/// `_extract_player_url(..., raw=True)`: `PLAYER_JS_URL` (else a `jsUrl`).
+fn raw_player_url<'a>(ytcfgs: &[&'a Map<String, Value>]) -> Option<&'a str> {
+    ytcfgs
         .iter()
         .find_map(|ytcfg| ytcfg.get("PLAYER_JS_URL").and_then(Value::as_str))
         .or_else(|| {
@@ -285,30 +330,206 @@ fn player_url(ytcfgs: &[&Map<String, Value>]) -> Option<String> {
                     .values()
                     .find_map(|config| config.get("jsUrl")?.as_str())
             })
-        })?;
-    construct_player_url(None, Some(found))
+        })
+        .filter(|url| !url.is_empty())
 }
 
-/// `_PLAYER_JS_VARIANT_MAP`.
-const PLAYER_JS_VARIANTS: [(&str, &str); 11] = [
-    ("main", MAIN_PLAYER_VARIANT),
+/// `_extract_player_url`: `PLAYER_JS_URL` (else a `jsUrl`) through `_construct_player_url`.
+fn extract_player_url(
+    client: &Client,
+    video_id: &str,
+    ytcfgs: &[&Map<String, Value>],
+    client_name: Option<&str>,
+) -> Result<Option<String>> {
+    let Some(found) = raw_player_url(ytcfgs) else {
+        return Ok(None);
+    };
+    construct_player_url(client, video_id, None, None, Some(found), client_name).map(Some)
+}
+
+const KNOWN_STS_SUFFIXES: [&str; 2] = ["", "001"];
+
+/// 5-digit STS variants (`''`).
+const PLAYER_JS_VARIANTS_NO_SUFFIX: [(&str, &str); 26] = [
+    ("main", "player_ias.vflset/en_US/base.js"),
     ("tcc", "player_ias_tcc.vflset/en_US/base.js"),
     ("tce", "player_ias_tce.vflset/en_US/base.js"),
-    ("es5", "player_es5.vflset/en_US/base.js"),
     ("es6", "player_es6.vflset/en_US/base.js"),
     ("es6_tcc", "player_es6_tcc.vflset/en_US/base.js"),
     ("es6_tce", "player_es6_tce.vflset/en_US/base.js"),
     ("tv", "tv-player-ias.vflset/tv-player-ias.js"),
+    ("tv_tcc", "tv-player-ias-tcc.vflset/tv-player-ias-tcc.js"),
+    ("tv_tce", "tv-player-ias-tce.vflset/tv-player-ias-tce.js"),
     ("tv_es6", "tv-player-es6.vflset/tv-player-es6.js"),
+    (
+        "tv_es6_tcc",
+        "tv-player-es6-tcc.vflset/tv-player-es6-tcc.js",
+    ),
+    (
+        "tv_es6_tce",
+        "tv-player-es6-tce.vflset/tv-player-es6-tce.js",
+    ),
     ("phone", "player-plasma-ias-phone-en_US.vflset/base.js"),
+    (
+        "phone_tcc",
+        "player-plasma-ias-phone-tcc-en_US.vflset/base.js",
+    ),
+    (
+        "phone_tce",
+        "player-plasma-ias-phone-tce-en_US.vflset/base.js",
+    ),
+    ("plasma_es6", "player-plasma-es6-en_US.vflset/base.js"),
+    (
+        "plasma_es6_tcc",
+        "player-plasma-es6-tcc-en_US.vflset/base.js",
+    ),
+    (
+        "plasma_es6_tce",
+        "player-plasma-es6-tce-en_US.vflset/base.js",
+    ),
+    ("embed", "player_embed.vflset/en_US/base.js"),
+    ("embed_tcc", "player_embed_tcc.vflset/en_US/base.js"),
+    ("embed_tce", "player_embed_tce.vflset/en_US/base.js"),
+    ("embed_es6", "player_embed_es6.vflset/en_US/base.js"),
+    ("embed_es6_tcc", "player_embed_es6_tcc.vflset/en_US/base.js"),
+    ("embed_es6_tce", "player_embed_es6_tce.vflset/en_US/base.js"),
     ("house", "house_brand_player.vflset/en_US/base.js"),
+    ("house_es6", "house_brand_player_es6.vflset/en_US/base.js"),
 ];
 
-fn variant_path(variant: &str) -> &'static str {
-    PLAYER_JS_VARIANTS
+/// 8-digit STS variants (`'001'`).
+const PLAYER_JS_VARIANTS_001: [(&str, &str); 8] = [
+    ("tcl", "player_ias_tcl.vflset/en_US/base.js"),
+    ("es6_tcl", "player_es6_tcl.vflset/en_US/base.js"),
+    ("tv_tcl", "tv-player-ias-tcl.vflset/tv-player-ias-tcl.js"),
+    (
+        "tv_es6_tcl",
+        "tv-player-es6-tcl.vflset/tv-player-es6-tcl.js",
+    ),
+    (
+        "phone_tcl",
+        "player-plasma-ias-phone-tcl-en_US.vflset/base.js",
+    ),
+    (
+        "plasma_es6_tcl",
+        "player-plasma-es6-tcl-en_US.vflset/base.js",
+    ),
+    ("embed_tcl", "player_embed_tcl.vflset/en_US/base.js"),
+    ("embed_es6_tcl", "player_embed_es6_tcl.vflset/en_US/base.js"),
+];
+
+fn variants_for_suffix(sts_suffix: &str) -> Option<&'static [(&'static str, &'static str)]> {
+    match sts_suffix {
+        "" => Some(&PLAYER_JS_VARIANTS_NO_SUFFIX),
+        "001" => Some(&PLAYER_JS_VARIANTS_001),
+        _ => None,
+    }
+}
+
+fn all_player_js_variants() -> impl Iterator<Item = (&'static str, &'static str)> {
+    PLAYER_JS_VARIANTS_NO_SUFFIX
+        .iter()
+        .chain(PLAYER_JS_VARIANTS_001.iter())
+        .copied()
+}
+
+fn variant_sts_suffix(variant: &str) -> Option<&'static str> {
+    for suffix in KNOWN_STS_SUFFIXES {
+        if let Some(map) = variants_for_suffix(suffix)
+            && map.iter().any(|(name, _)| *name == variant)
+        {
+            return Some(suffix);
+        }
+    }
+    None
+}
+
+fn variant_path_in(sts_suffix: &str, variant: &str) -> Option<&'static str> {
+    variants_for_suffix(sts_suffix)?
         .iter()
         .find(|(name, _)| *name == variant)
-        .map_or(MAIN_PLAYER_VARIANT, |(_, path)| path)
+        .map(|(_, path)| *path)
+}
+
+fn variant_path_any(variant: &str) -> Option<&'static str> {
+    all_player_js_variants()
+        .find(|(name, _)| *name == variant)
+        .map(|(_, path)| path)
+}
+
+fn default_variant_for_suffix(sts_suffix: &str) -> Option<&'static str> {
+    DEFAULT_PLAYER_JS_VARIANT_BY_STS_SUFFIX
+        .iter()
+        .find(|(suffix, _)| *suffix == sts_suffix)
+        .map(|(_, variant)| *variant)
+}
+
+/// `_player_js_variant_override_map`.
+fn player_js_variant_override_map() -> HashMap<&'static str, HashMap<String, &'static str>> {
+    let input_values =
+        crate::manifest_args::configuration_arg("youtube", "player_js_variant", false)
+            .unwrap_or_else(|| vec!["default".into()]);
+    if input_values.iter().any(|value| value == "actual") {
+        return HashMap::new();
+    }
+    let mut overrides: Vec<String> = Vec::new();
+    for inp in input_values {
+        if inp == "default" {
+            for (suffix, variant) in DEFAULT_PLAYER_JS_VARIANT_BY_STS_SUFFIX {
+                if suffix.is_empty() {
+                    overrides.push(variant.to_owned());
+                } else {
+                    overrides.push(format!("{suffix}>{variant}"));
+                }
+            }
+            for item in DEFAULT_PLAYER_JS_VARIANT_OVERRIDES {
+                overrides.push(item.to_owned());
+            }
+        } else {
+            overrides.push(inp);
+        }
+    }
+    let mut map: HashMap<&'static str, HashMap<String, &'static str>> = HashMap::new();
+    for override_str in overrides {
+        let (rem, variant) = override_str.rsplit_once('>').unwrap_or(("", &override_str));
+        let (mut player_id, sep, mut sts_suffix) = match rem.rsplit_once('.') {
+            Some((p, s)) => (p, true, s),
+            None => ("", false, rem),
+        };
+        if !sep && sts_suffix.chars().count() == 8 {
+            player_id = sts_suffix;
+            sts_suffix = "";
+        }
+        let Some(&known_suffix) = KNOWN_STS_SUFFIXES.iter().find(|&&s| s == sts_suffix) else {
+            let known: Vec<String> = KNOWN_STS_SUFFIXES
+                .iter()
+                .map(|s| crate::batch::py_repr(s))
+                .collect();
+            crate::screen::warning_once(&format!(
+                "[youtube] Unknown STS suffix \"{sts_suffix}\" specified in player_js_variant extractor-arg. Known STS suffixes are: {}",
+                known.join(", ")
+            ));
+            continue;
+        };
+        let choices = variants_for_suffix(known_suffix).unwrap();
+        let Some((known_variant, _)) = choices.iter().find(|(name, _)| *name == variant) else {
+            let sts_note = if known_suffix.is_empty() {
+                "non-suffixed STS".to_owned()
+            } else {
+                format!("STS suffix \"{known_suffix}\"")
+            };
+            let names: Vec<&str> = choices.iter().map(|(name, _)| *name).collect();
+            crate::screen::warning_once(&format!(
+                "[youtube] Invalid player JS variant \"{variant}\" requested for {sts_note}. Valid choices are: {}",
+                names.join(", ")
+            ));
+            continue;
+        };
+        map.entry(known_suffix)
+            .or_default()
+            .insert(player_id.to_owned(), *known_variant);
+    }
+    map
 }
 
 /// `_player_js_version` (`player_js_version`, else `actual`).
@@ -342,31 +563,47 @@ fn player_id_of(player_url: &str) -> Option<String> {
     Some(PLAYER_ID.captures(player_url)?["id"].to_owned())
 }
 
+/// `_extract_player_info` returning upstream's `ExtractorError` on missing or unrecognizable URL.
+fn extract_player_info(player_url: Option<&str>, video_id: &str) -> Result<String> {
+    let Some(player_url) = player_url.filter(|u| !u.is_empty()) else {
+        return Err(Error::Reported(format!(
+            "[youtube] {video_id}: No player URL available; {}",
+            crate::BUG_REPORTS_MESSAGE
+        )));
+    };
+    player_id_of(player_url).ok_or_else(|| {
+        Error::Reported(format!(
+            "[youtube] {video_id}: Cannot identify player {}; {}",
+            crate::batch::py_repr(player_url),
+            crate::BUG_REPORTS_MESSAGE
+        ))
+    })
+}
+
 /// `_get_player_id_variant_and_path`.
 fn player_variant_and_path(player_url: &str) -> Option<(String, Option<&'static str>, String)> {
     let id = player_id_of(player_url)?;
-    let path = Url::parse("https://www.youtube.com")
+    let full_path = Url::parse("https://www.youtube.com")
         .ok()?
         .join(player_url)
         .ok()?
         .path()
         .to_owned();
-    let path = path
+    let path = full_path
         .strip_prefix(&format!("/s/player/{id}/"))
-        .map_or(path.clone(), str::to_owned);
-    let variant = PLAYER_JS_VARIANTS
-        .iter()
+        .map_or(full_path.clone(), str::to_owned);
+    let variant = all_player_js_variants()
         .find(|(_, known)| *known == path)
         .or_else(|| {
-            PLAYER_JS_VARIANTS.iter().find(|(_, known)| {
+            all_player_js_variants().find(|(_, known)| {
                 let pattern = regex::escape(known).replace("en_US", "[a-zA-Z0-9_]+");
                 Regex::new(&format!("^(?:{pattern})$")).is_ok_and(|regex| regex.is_match(&path))
             })
         })
-        .map(|(name, _)| *name);
+        .map(|(name, _)| name);
     if variant.is_none() {
         crate::screen::extractor_debug_once(&format!(
-            "Unable to determine player JS variant\n        player = {player_url}"
+            "Unable to determine player JS variant\n        player = {full_path}"
         ));
     }
     Some((id, variant, path))
@@ -387,58 +624,99 @@ pub(super) fn player_js_cache_key(player_url: &str) -> Option<String> {
     Some(format!("{id}-{variant}"))
 }
 
-/// `_construct_player_url`: the player of `player_js_variant` (`main` by
-/// default, `actual` keeps the page's), with `player_js_version`'s ID.
-fn construct_player_url(player_id: Option<&str>, player_url: Option<&str>) -> Option<String> {
-    let mut id = match player_id {
-        Some(id) => id.to_owned(),
-        None => player_id_of(player_url?)?,
+/// `_construct_player_url`: applies `player_js_version` and `player_js_variant`
+/// overrides, ensuring `https://www.youtube.com` scheme/host on unmodified URLs.
+fn construct_player_url(
+    client: &Client,
+    video_id: &str,
+    player_id: Option<&str>,
+    variant: Option<&str>,
+    player_url: Option<&str>,
+    client_name: Option<&str>,
+) -> Result<String> {
+    let (mut id, variant, mut player_path, original_url) = if let Some(url) = player_url {
+        let _ = extract_player_info(Some(url), video_id)?;
+        let (id, var, path) = player_variant_and_path(url).ok_or_else(|| {
+            Error::Reported(format!(
+                "[youtube] {video_id}: Cannot identify player {}; {}",
+                crate::batch::py_repr(url),
+                crate::BUG_REPORTS_MESSAGE
+            ))
+        })?;
+        (id, var.unwrap_or("unknown"), path, url.to_owned())
+    } else {
+        let id = player_id
+            .expect("player_id required without player_url")
+            .to_owned();
+        let var = variant.expect("variant required without player_url");
+        let path = variant_path_any(var).expect("known variant").to_owned();
+        let url = format!("/s/player/{id}/{path}");
+        (id, var, path, url)
     };
-    let mut force = None;
-    if let (_, Some(forced)) = player_js_version()
-        && forced != id
+    let prefix = client_name.map(|c| format!("{c}: ")).unwrap_or_default();
+
+    let mut force_player_id: Option<String> = None;
+    if let (_, Some(override_id)) = player_js_version()
+        && override_id != id
     {
-        force = Some(format!("Forcing player {forced} in place of player {id}"));
-        id = forced;
-    }
-    let mut variant = super::args::non_empty("player_js_variant")
-        .unwrap_or_else(|| DEFAULT_PLAYER_JS_VARIANT.into());
-    if variant != "actual" && !PLAYER_JS_VARIANTS.iter().any(|(name, _)| *name == variant) {
-        let names: Vec<&str> = PLAYER_JS_VARIANTS.iter().map(|(name, _)| *name).collect();
-        crate::screen::warning_once(&format!(
-            "[youtube] Invalid player JS variant name \"{variant}\" requested. Valid choices are: {}",
-            names.join(", ")
+        force_player_id = Some(format!(
+            "{prefix}Forcing player {override_id} in place of player {id}"
         ));
-        variant = DEFAULT_PLAYER_JS_VARIANT.into();
+        id = override_id;
     }
-    let base = Url::parse("https://www.youtube.com").ok()?;
-    let Some(player_url) = player_url else {
-        if let Some(force) = &force {
-            crate::screen::extractor_debug_once(force);
+
+    let override_map = player_js_variant_override_map();
+    let mut sts_suffix: Option<String> = variant_sts_suffix(variant).map(str::to_owned);
+    if sts_suffix.is_none() && !override_map.is_empty() {
+        let probe_url = format!("https://www.youtube.com/s/player/{id}/{player_path}");
+        if let Some(sts) = signature_timestamp(client, video_id, Some(&probe_url), None) {
+            let text = sts.to_string();
+            sts_suffix = Some(text.get(5..).unwrap_or("").to_owned());
         }
-        return base
-            .join(&format!("/s/player/{id}/{}", variant_path(&variant)))
-            .ok()
-            .map(String::from);
-    };
-    let actual = player_variant_and_path(player_url).and_then(|(_, variant, _)| variant);
-    if force.is_none() && (variant == "actual" || Some(variant.as_str()) == actual) {
-        return base.join(player_url).ok().map(String::from);
     }
-    if variant == "actual" {
-        variant = actual.unwrap_or("main").to_owned();
+
+    let mut force_variant: Option<String> = None;
+    if let Some(suffix) = sts_suffix.as_deref()
+        && let Some(override_lookup) = override_map.get(suffix)
+    {
+        let new_variant = override_lookup
+            .get(&id)
+            .or_else(|| override_lookup.get(""))
+            .copied();
+        if let Some(new_variant) = new_variant
+            && new_variant != variant
+            && let Some(new_path) = variant_path_in(suffix, new_variant)
+        {
+            force_variant = Some(format!(
+                "{prefix}Forcing \"{new_variant}\" variant for player {id}"
+            ));
+            player_path = new_path.to_owned();
+        }
     }
-    let mut lines: Vec<String> = force.into_iter().collect();
-    if Some(variant.as_str()) != actual {
-        lines.push(format!(
-            "Forcing \"{variant}\" player JS variant for player {id}"
-        ));
+
+    if force_player_id.is_none() && force_variant.is_none() {
+        let base = Url::parse("https://www.youtube.com")?;
+        let parsed = base.join(&original_url)?;
+        let mut safe = base;
+        safe.set_path(parsed.path());
+        safe.set_query(parsed.query());
+        safe.set_fragment(parsed.fragment());
+        return Ok(safe.to_string());
     }
-    lines.push(format!("original url = {player_url}"));
+
+    let mut lines: Vec<String> = Vec::new();
+    if let Some(line) = force_player_id {
+        lines.push(line);
+    }
+    if let Some(line) = force_variant {
+        lines.push(line);
+    }
+    lines.push(format!("original url = {original_url}"));
     crate::screen::extractor_debug_once(&lines.join("\n        "));
-    base.join(&format!("/s/player/{id}/{}", variant_path(&variant)))
-        .ok()
-        .map(String::from)
+
+    Ok(format!(
+        "https://www.youtube.com/s/player/{id}/{player_path}"
+    ))
 }
 
 /// `_extract_response(ep=ENDPOINT)` for the web client (tab pages).
@@ -597,7 +875,8 @@ fn player_response(
             json!({"poToken": token}),
         );
     }
-    let sts = player_url.and_then(|url| signature_timestamp(client, video_id, url, webpage_ytcfg));
+    let sts = player_url
+        .and_then(|url| signature_timestamp(client, video_id, Some(url), Some(player_ytcfg)));
     let mut playback = Map::new();
     playback.insert("html5Preference".into(), "HTML5_PREF_WANTS".into());
     if let Some(sts) = sts {
@@ -941,7 +1220,10 @@ impl<'a> ApiRequest<'a> {
             }
         };
         if let Err(source) = response.error_for_status_ref() {
+            let url = response.url().clone();
             let body = response.bytes().unwrap_or_default();
+            crate::screen::expect_page(item_id, None, None);
+            let _ = crate::screen::page_read(&url, &body);
             if !is_html(&body[..body.len().min(512)]) {
                 // `_parse_json(content or '{}', item_id, fatal=False)`.
                 let text = String::from_utf8_lossy(&body);
@@ -1172,35 +1454,6 @@ fn report_alerts(data: &Value, extractor: &str) -> std::result::Result<(), Strin
     Ok(())
 }
 
-/// `_download_player_url`: the player version in the iframe API JS.
-fn iframe_player_url(client: &Client, video_id: &str) -> Option<String> {
-    static VERSION: LazyLock<Regex> =
-        LazyLock::new(|| Regex::new(r"player\\?/([0-9a-fA-F]{8})\\?/").unwrap());
-    if let (_, Some(forced)) = player_js_version() {
-        crate::screen::extractor_debug_once(&format!("Forcing player {forced}"));
-        return construct_player_url(Some(&forced), None);
-    }
-    crate::screen::screen(&format!("[youtube] {video_id}: Downloading iframe API JS"));
-    let url = Url::parse("https://www.youtube.com/iframe_api").ok()?;
-    let page = match super::super::direct::request(client, &url, None)
-        .and_then(|response| read_page(response, video_id, None))
-    {
-        Ok(page) => page,
-        Err(error) => {
-            crate::screen::warning(&format!(
-                "[youtube] {video_id}: Unable to download webpage: {}",
-                crate::upstream_error_text(&error)
-            ));
-            return None;
-        }
-    };
-    let Some(found) = VERSION.captures(&page) else {
-        super::super::search_warning("youtube", "player version");
-        return None;
-    };
-    construct_player_url(Some(&found[1]), None)
-}
-
 /// The session `_get_requested_clients` chooses clients for.
 struct ClientSelection<'a> {
     js_available: bool,
@@ -1424,8 +1677,6 @@ fn skipped_webpage_data() -> Vec<String> {
     if player_js_version_arg() != "actual" {
         skipped.push("player_response".into());
     }
-    // Temporary upstream workaround (#18129) until player JS variant `tcl` is supported.
-    skipped.push("player_response".into());
     skipped
 }
 
@@ -1585,7 +1836,7 @@ pub(super) struct Acquired {
     /// Every player response in upstream's order (the stripped initial one
     /// first), for metadata.
     pub player_responses: Vec<Value>,
-    pub player_url: Option<String>,
+    pub player_url_map: HashMap<&'static str, String>,
     /// `is_premium_subscriber`.
     pub premium: bool,
     /// The webpage's `ytcfg` (`master_ytcfg`).
@@ -1661,15 +1912,19 @@ pub(super) fn acquire(
         }
         player_responses.push(stripped);
     }
-    let mut player_url_found: Option<String> = None;
-    let mut tried_iframe_fallback = false;
+    let mut player_url_map: HashMap<&'static str, String> = HashMap::new();
     let mut visitor: Option<String> = None;
     let mut data_sync: Option<String> = None;
     let mut skipped: Vec<(&'static str, String)> = Vec::new();
     let webpage_ytcfg_value = Value::Object(webpage_ytcfg.clone());
     let skip_configs = super::args::contains("player_skip", "configs");
     let skip_js = super::args::contains("player_skip", "js");
-    // `append_client` adds the first named client not yet requested.
+    let is_jsc_enabled = runtime.is_some();
+    let excluded_clients: Vec<String> = super::args::list("player_client")
+        .into_iter()
+        .filter_map(|c| c.strip_prefix('-').map(str::to_owned))
+        .collect();
+    // `append_client` adds the first named client not yet requested and not excluded.
     let mut all_clients: Vec<&str> = clients.clone();
     let mut pending: Vec<String> = clients
         .iter()
@@ -1680,11 +1935,14 @@ pub(super) fn acquire(
         for name in names {
             let actual = split_client(name).0;
             if let Some(config) = innertube::client(actual) {
+                if excluded_clients.iter().any(|e| e == config.name) {
+                    continue;
+                }
                 if !all_clients.contains(&config.name) {
                     pending.push(name.clone());
                     all_clients.push(config.name);
+                    return;
                 }
-                return;
             }
         }
     };
@@ -1695,26 +1953,43 @@ pub(super) fn acquire(
         };
         let mut player_ytcfg = if config.name == webpage_client_name {
             webpage_ytcfg.clone()
+        } else if !skip_configs {
+            download_ytcfg(client, config, video_id)
         } else {
             Map::new()
         };
-        if !skip_configs && config.name != webpage_client_name {
-            let downloaded = download_ytcfg(client, config, video_id);
-            if !downloaded.is_empty() {
-                player_ytcfg = downloaded;
-            }
+        let require_js_player = config.require_js_player && !skip_js;
+        let player_url = if !require_js_player {
+            None
+        } else if let Some(forced_suffix) = config.force_sts_suffix {
+            let raw = raw_player_url(&[&player_ytcfg, &webpage_ytcfg]);
+            let player_id = extract_player_info(raw, video_id)?;
+            let forced_variant =
+                default_variant_for_suffix(forced_suffix).expect("known forced sts suffix");
+            Some(construct_player_url(
+                client,
+                video_id,
+                Some(&player_id),
+                Some(forced_variant),
+                None,
+                Some(config.name),
+            )?)
+        } else {
+            extract_player_url(
+                client,
+                video_id,
+                &[&player_ytcfg, &webpage_ytcfg],
+                Some(config.name),
+            )?
+        };
+        if let Some(url) = &player_url {
+            player_url_map
+                .entry(config.name)
+                .or_insert_with(|| url.clone());
         }
-        if player_url_found.is_none() {
-            player_url_found = player_url(&[&webpage_ytcfg, &player_ytcfg]);
-        }
-        let mut require_js_player = config.require_js_player;
-        if skip_js {
-            require_js_player = false;
-            player_url_found = None;
-        }
-        if player_url_found.is_none() && !tried_iframe_fallback && require_js_player {
-            player_url_found = iframe_player_url(client, video_id);
-            tried_iframe_fallback = true;
+        // Downgraded clients request config only for the player_url and discard the rest.
+        if config.discard_fetched_config {
+            player_ytcfg.clear();
         }
         let reused = (config.name == webpage_client_name
             && !skipped_webpage.iter().any(|skip| skip == "player_response"))
@@ -1739,7 +2014,7 @@ pub(super) fn acquire(
             video_id: video_id.to_owned(),
             visitor_data: visitor.clone(),
             data_sync_id: data_sync.clone().filter(|_| authenticated),
-            player_url: player_url_found.clone().filter(|_| require_js_player),
+            player_url: player_url.clone().filter(|_| require_js_player),
             authenticated,
             bind_to_video_id: super::pot::binds_to_video_id(&client_ytcfg),
         };
@@ -1763,7 +2038,7 @@ pub(super) fn acquire(
                     &player_ytcfg
                 },
                 &player_ytcfg,
-                player_url_found.as_deref(),
+                player_url.as_deref(),
                 visitor.as_deref(),
                 &initial_value,
                 data_sync.as_deref(),
@@ -1808,18 +2083,39 @@ pub(super) fn acquire(
                 innertube_client_name,
             });
         }
+        // Try to get live muxed m3u8 formats when possible.
+        let is_live = player_responses.iter().any(|pr| {
+            super::tab::truthy(pr.pointer("/videoDetails/isLive"))
+                || super::tab::truthy(pr.pointer(
+                    "/microformat/playerMicroformatRenderer/liveBroadcastDetails/isLiveNow",
+                ))
+        });
+        if is_live {
+            if !authenticated {
+                append_client(&mut pending, &["android".into()]);
+            } else if is_jsc_enabled {
+                append_client(&mut pending, &["mweb".into()]);
+            }
+        }
         // A "made for kids" video android_vr/visionos cannot play may play
-        // through web_embedded (given a JS runtime) or ios_producer (unauthenticated).
+        // through web_embedded (given a JS runtime) or ios_producer.
         if matches!(config.name, "android_vr" | "visionos")
             && matches!(status.as_deref(), Some("UNPLAYABLE" | "ERROR"))
             && webpage.contains("made for kids")
         {
-            if runtime.is_some() {
+            append_client(&mut pending, &["ios_producer".into()]);
+            if is_jsc_enabled {
                 append_client(&mut pending, &["web_embedded".into()]);
             }
-            if !authenticated {
-                append_client(&mut pending, &["ios_producer".into()]);
+        }
+        // web_embedded can work around sign-in request present on some non-agegated videos.
+        if is_gated_community(&response) && !config.require_auth {
+            if is_jsc_enabled {
+                append_client(&mut pending, &["web_embedded".into()]);
             }
+            crate::screen::warning_once(&format!(
+                "[youtube] {video_id}: One or more player clients are being asked to sign in; some (or all) formats may be missing without authentication. {LOGIN_HINT}"
+            ));
         }
         // web_embedded can work around the age gate of embeddable videos.
         let agegated = is_agegated(&response);
@@ -1827,16 +2123,16 @@ pub(super) fn acquire(
             append_client(&mut pending, &[format!("web_embedded.{base}")]);
         }
         if agegated && !authenticated {
-            crate::screen::screen_once(&format!(
-                "[youtube] {video_id}: This video is age-restricted; some formats may be missing without authentication. {LOGIN_HINT}"
+            crate::screen::warning_once(&format!(
+                "[youtube] {video_id}: This video is age-restricted; some (or all) formats may be missing without authentication. {LOGIN_HINT}"
             ));
         }
         // EU accounts need age verification; web_creator may work around it.
         let embedding_disabled =
             variant == Some("web_embedded") && status.as_deref() == Some("UNPLAYABLE");
         if authenticated && (agegated || embedding_disabled) {
-            crate::screen::screen_once(&format!(
-                "[youtube] {video_id}: This video is age-restricted and YouTube is requiring account age-verification; some formats may be missing"
+            crate::screen::warning_once(&format!(
+                "[youtube] {video_id}: This video is age-restricted and YouTube is requiring account age-verification; some (or all) formats may be missing"
             ));
             append_client(&mut pending, &["web_creator".into()]);
         }
@@ -1875,7 +2171,7 @@ pub(super) fn acquire(
         initial_data,
         responses,
         player_responses,
-        player_url: player_url_found,
+        player_url_map,
         premium,
         webpage_ytcfg,
     })

@@ -25,6 +25,7 @@ INPUTS = [
     "{title: 'Unicode: café ☃', image: \"//i.invalid/p.jpg\"}",
     "[1, 2, 3,]",
     "{a: {b: {c: 'd'}}, $x: 1, _y: 2, Infinity: NaN}",
+    "{a: 1, // cr\rb: 2, // crlf\r\nc: 3, // ls\u2028d: 4, // ps\u2029e: 5} // eof",
 ]
 
 

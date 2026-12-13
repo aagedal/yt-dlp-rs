@@ -98,10 +98,11 @@ fn url_basename(text: &str) -> String {
 }
 
 /// `_remove_duplicate_formats`: the first format of each URL, or of each
-/// set of fragment URLs for fragmented formats.
+/// set of fragment (URL, byte_range) pairs for fragmented formats.
 pub(crate) fn remove_duplicate_formats(formats: &mut Vec<crate::VideoFormat>) {
+    type FragmentKey = (String, Option<(u64, u64)>);
     let mut seen_urls: Vec<Url> = Vec::new();
-    let mut seen_fragments: Vec<Vec<String>> = Vec::new();
+    let mut seen_fragments: Vec<Vec<FragmentKey>> = Vec::new();
     formats.retain(|format| {
         if format.fragments.is_empty() {
             if seen_urls.contains(&format.url) {
@@ -110,17 +111,25 @@ pub(crate) fn remove_duplicate_formats(formats: &mut Vec<crate::VideoFormat>) {
             seen_urls.push(format.url.clone());
             return true;
         }
-        let mut urls: Vec<String> = format
+        let mut keys: Vec<FragmentKey> = format
             .fragments
             .iter()
-            .map(|fragment| fragment.url.to_string())
+            .map(|fragment| {
+                (
+                    fragment.url.to_string(),
+                    fragment
+                        .byte_range
+                        .as_ref()
+                        .map(|range| (range.offset, range.length)),
+                )
+            })
             .collect();
-        urls.sort();
-        urls.dedup();
-        if seen_fragments.contains(&urls) {
+        keys.sort();
+        keys.dedup();
+        if seen_fragments.contains(&keys) {
             return false;
         }
-        seen_fragments.push(urls);
+        seen_fragments.push(keys);
         true
     });
 }

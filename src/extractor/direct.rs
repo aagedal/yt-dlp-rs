@@ -82,6 +82,9 @@ fn decoded(mut response: Response) -> Result<Response> {
         .status(response.status())
         .version(response.version())
         .url(response.url().clone());
+    if let Some(reason) = response.extensions().get::<hyper::ext::ReasonPhrase>() {
+        builder = builder.extension(reason.clone());
+    }
     if let Some(parts) = builder.headers_mut() {
         *parts = headers;
     }

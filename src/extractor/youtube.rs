@@ -871,13 +871,13 @@ fn no_formats(id: &str) -> Error {
 struct JsSolver<'a> {
     client: &'a Client,
     runtime: Option<&'a challenge::Runtime>,
-    player_url: Option<String>,
     video_id: &'a str,
 }
 
 impl streams::Solver for JsSolver<'_> {
     fn solve(
         &mut self,
+        player_url: Option<&str>,
         n: &std::collections::BTreeSet<String>,
         sig: &std::collections::BTreeSet<usize>,
     ) -> (
@@ -888,10 +888,7 @@ impl streams::Solver for JsSolver<'_> {
         let mut sig_results = std::collections::HashMap::new();
         // `_load_player_data_from_cache('sigfuncs', ..., use_disk_cache=True)`
         // before solving: cached specs are not requested again.
-        let cache_key = self
-            .player_url
-            .as_deref()
-            .and_then(watch::player_js_cache_key);
+        let cache_key = player_url.and_then(watch::player_js_cache_key);
         let mut unsolved = std::collections::BTreeSet::new();
         for length in sig {
             match cache_key
@@ -906,7 +903,7 @@ impl streams::Solver for JsSolver<'_> {
                 }
             }
         }
-        let (Some(runtime), Some(player_url)) = (self.runtime, self.player_url.as_deref()) else {
+        let (Some(runtime), Some(player_url)) = (self.runtime, player_url) else {
             return (n_results, sig_results);
         };
         let Ok(runtime) = runtime.checked() else {
@@ -1083,7 +1080,7 @@ pub(crate) fn refetch_live_formats(
     let context = streams::Context {
         client,
         video_id: id,
-        player_url: acquired.player_url.as_deref(),
+        player_url_map: &acquired.player_url_map,
         live_status,
         duration: None,
         verbose: crate::screen::verbose(),
@@ -1100,7 +1097,6 @@ pub(crate) fn refetch_live_formats(
     let mut solver = JsSolver {
         client,
         runtime: runtime.as_ref(),
-        player_url: acquired.player_url.clone(),
         video_id: id,
     };
     let streams = streams::extract(&context, &acquired.responses, &mut solver)?;
@@ -1342,7 +1338,7 @@ fn extract_clients(
     let context = streams::Context {
         client,
         video_id: id,
-        player_url: acquired.player_url.as_deref(),
+        player_url_map: &acquired.player_url_map,
         live_status,
         duration,
         verbose: crate::screen::verbose(),
@@ -1358,7 +1354,6 @@ fn extract_clients(
     let mut solver = JsSolver {
         client,
         runtime,
-        player_url: acquired.player_url.clone(),
         video_id: id,
     };
     let streams = streams::extract(&context, &acquired.responses, &mut solver)?;

@@ -1374,12 +1374,12 @@ fn single_json(
 }
 
 /// Upstream `std_headers`, with `random_user_agent()`'s Chrome major
-/// version drawn from 151..=157.
+/// version drawn from 153..=159.
 fn std_headers() -> Vec<(String, String)> {
     use std::hash::{BuildHasher, Hasher};
     let mut hasher = std::collections::hash_map::RandomState::new().build_hasher();
     hasher.write_u64(epoch());
-    let version = 151 + hasher.finish() % 7;
+    let version = 153 + hasher.finish() % 7;
     [
         (
             "User-Agent",

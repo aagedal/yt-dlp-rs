@@ -1,6 +1,6 @@
 # Saved info JSON reference cases
 
-Pinned official yt-dlp: `6f73a8d1664a58cdef8c25f01ffb5ab9cf730408`.
+Pinned official yt-dlp: `86991dfea6bcfd83eb25c29579026f60460aed13`.
 
 `cases.json` was generated from actual pinned upstream helpers and is checked by
 `python3 tools/compare_info_json.py --upstream /path/to/pinned/yt-dlp`:

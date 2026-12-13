@@ -30,6 +30,13 @@
     "Content-Type": "application/json"
    },
    "body_file": "reports-continuation.json"
+  },
+  {
+   "url": "https://www.youtube.com/feed/lockupsfixture",
+   "headers": {
+    "Content-Type": "text/html; charset=utf-8"
+   },
+   "body_file": "lockups.html"
   }
  ]
 }

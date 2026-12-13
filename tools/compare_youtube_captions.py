@@ -13,7 +13,7 @@ from pathlib import Path
 import subprocess
 import sys
 
-PINNED_UPSTREAM = '6f73a8d1664a58cdef8c25f01ffb5ab9cf730408'
+PINNED_UPSTREAM = '86991dfea6bcfd83eb25c29579026f60460aed13'
 FIXTURE = Path(__file__).resolve().parents[1] / 'tests/fixtures/youtube/captions/cases.json'
 UPSTREAM_WORKER = r'''
 import copy, json, socket, subprocess, sys
@@ -52,7 +52,7 @@ for key in result:
                     _video.STREAMING_DATA_PLAYER_TOKEN_PROVIDED:False,
                     _video.STREAMING_DATA_IS_PREMIUM_SUBSCRIBER:False,
                 })
-                return '', {}, {}, False, [player], None
+                return '', {}, {}, False, [player], {}
             def _extract_formats_and_subtitles(self, *args):
                 # Caption-only reference: no video policy, decipher or transport claim.
                 yield {'format_id':'18', 'url':'https://example.test/media.mp4', 'ext':'mp4',

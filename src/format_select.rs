@@ -526,6 +526,55 @@ fn parse_filesize(text: &str) -> Option<f64> {
     )
 }
 
+/// Upstream `YoutubeDL._NUMERIC_FIELDS` (numeric format and info fields).
+const NUMERIC_FIELDS: &[&str] = &[
+    // _numeric_format_fields
+    "manifest_stream_number",
+    "width",
+    "height",
+    "aspect_ratio",
+    "tbr",
+    "abr",
+    "asr",
+    "audio_channels",
+    "vbr",
+    "fps",
+    "filesize",
+    "filesize_approx",
+    "preference",
+    "language_preference",
+    "quality",
+    "source_preference",
+    "stretched_ratio",
+    "available_at",
+    "rows",
+    "columns",
+    // other numeric info fields
+    "timestamp",
+    "release_timestamp",
+    "modified_timestamp",
+    "duration",
+    "view_count",
+    "like_count",
+    "dislike_count",
+    "repost_count",
+    "save_count",
+    "average_rating",
+    "comment_count",
+    "age_limit",
+    "channel_follower_count",
+    "start_time",
+    "end_time",
+    "section_start",
+    "section_end",
+    "chapter_number",
+    "season_number",
+    "episode_number",
+    "track_number",
+    "disc_number",
+    "release_year",
+];
+
 fn compile_filter(spec: &str) -> Result<Filter, SelectorError> {
     static NUMERIC: std::sync::LazyLock<regex::Regex> = std::sync::LazyLock::new(|| {
         regex::Regex::new(
@@ -533,7 +582,9 @@ fn compile_filter(spec: &str) -> Result<Filter, SelectorError> {
         )
         .unwrap()
     });
-    if let Some(found) = NUMERIC.captures(spec) {
+    if let Some(found) = NUMERIC.captures(spec)
+        && NUMERIC_FIELDS.contains(&&found["key"])
+    {
         let text = &found["value"];
         let value = match text.parse::<f64>() {
             Ok(value) if !text.is_empty() && text != "." => value,

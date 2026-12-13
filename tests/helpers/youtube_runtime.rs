@@ -37,7 +37,7 @@ fn main() {
     let mut input = String::new();
     std::io::stdin().read_to_string(&mut input).unwrap();
     let payload = input
-        .rsplit_once("console.log(JSON.stringify(jsc(")
+        .rsplit_once("console.log(JSON.stringify(jsc.default(")
         .unwrap()
         .1;
     if mode == "malformed" {

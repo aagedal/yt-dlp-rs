@@ -159,22 +159,7 @@ impl Extractor for ScreenRec {
         let metadata = info_node.and_then(|info| child_by_tag(info, "meta"));
 
         let manifest = Url::parse(&m3u8_url)?;
-        let mut stream = extract_m3u8_fatal_master(client, &manifest, NAME, &id, None, false)?;
-        // Upstream calls `_extract_m3u8_formats(m3u8_url, video_id)` with
-        // `ext=None`, so a media-only playlist keeps `determine_ext(m3u8_url)`.
-        if let Some(ext) = super::direct::determine_ext(&m3u8_url) {
-            for format in &mut stream.formats {
-                if format
-                    .extra
-                    .get(crate::info_order::FORMAT_SHAPE)
-                    .and_then(Value::as_str)
-                    == Some("hls-media")
-                    && format.ext == "mp4"
-                {
-                    format.ext = ext.clone();
-                }
-            }
-        }
+        let stream = extract_m3u8_fatal_master(client, &manifest, NAME, &id, None, false)?;
         let thumbnail = metadata
             .and_then(|meta| child_text(meta, "clip_image"))
             .or_else(|| {

@@ -1,5 +1,5 @@
 //! Upstream `PeerTubeIE._INSTANCES_RE` (`yt_dlp/extractor/peertube.py`),
-//! generated from the pinned upstream checkout (6f73a8d1664a58cdef8c25f01ffb5ab9cf730408)
+//! generated from the pinned upstream checkout (86991dfea6bcfd83eb25c29579026f60460aed13)
 //! by `tools/generate_peertube_instances.py`; do not edit by hand.
 
 /// The instance host patterns (regex escaped), in upstream order.

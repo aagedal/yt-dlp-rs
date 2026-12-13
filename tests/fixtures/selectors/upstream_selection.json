@@ -2681,7 +2681,21 @@
   {
    "formats": "adaptive",
    "spec": "b[format_id=18]",
-   "selected": []
+   "selected": [
+    {
+     "format_id": "18",
+     "ext": "mp4",
+     "protocol": "https",
+     "language": "en",
+     "format_note": "360p",
+     "tbr": 500,
+     "width": 640,
+     "height": 360,
+     "vcodec": "avc1.42001E",
+     "acodec": "mp4a.40.2",
+     "requested": []
+    }
+   ]
   },
   {
    "formats": "adaptive",
@@ -2724,7 +2738,21 @@
   {
    "formats": "adaptive",
    "spec": "b[format_note=360p]",
-   "selected": []
+   "selected": [
+    {
+     "format_id": "18",
+     "ext": "mp4",
+     "protocol": "https",
+     "language": "en",
+     "format_note": "360p",
+     "tbr": 500,
+     "width": 640,
+     "height": 360,
+     "vcodec": "avc1.42001E",
+     "acodec": "mp4a.40.2",
+     "requested": []
+    }
+   ]
   },
   {
    "formats": "adaptive",
@@ -2832,26 +2860,14 @@
   {
    "formats": "adaptive",
    "spec": "bv[unknown_field>1]",
-   "selected": []
+   "error": "SyntaxError",
+   "message": "Invalid filter specification 'unknown_field>1'"
   },
   {
    "formats": "adaptive",
    "spec": "bv[unknown_field>?1]",
-   "selected": [
-    {
-     "format_id": "399",
-     "ext": "mp4",
-     "protocol": "https",
-     "format_note": "1080p",
-     "tbr": 2000,
-     "width": 1920,
-     "height": 1080,
-     "vcodec": "av01.0.08M.08",
-     "acodec": "none",
-     "vbr": 2000,
-     "requested": []
-    }
-   ]
+   "error": "SyntaxError",
+   "message": "Invalid filter specification 'unknown_field>?1'"
   },
   {
    "formats": "adaptive",
@@ -5116,23 +5132,14 @@
   {
    "formats": "groups",
    "spec": "bv[unknown_field>1]",
-   "selected": []
+   "error": "SyntaxError",
+   "message": "Invalid filter specification 'unknown_field>1'"
   },
   {
    "formats": "groups",
    "spec": "bv[unknown_field>?1]",
-   "selected": [
-    {
-     "format_id": "hls-1500",
-     "ext": "mp4",
-     "protocol": "m3u8_native",
-     "tbr": 1500,
-     "height": 720,
-     "vcodec": "avc1.64001f",
-     "acodec": "none",
-     "requested": []
-    }
-   ]
+   "error": "SyntaxError",
+   "message": "Invalid filter specification 'unknown_field>?1'"
   },
   {
    "formats": "groups",
@@ -6766,12 +6773,14 @@
   {
    "formats": "unknown",
    "spec": "bv[unknown_field>1]",
-   "selected": []
+   "error": "SyntaxError",
+   "message": "Invalid filter specification 'unknown_field>1'"
   },
   {
    "formats": "unknown",
    "spec": "bv[unknown_field>?1]",
-   "selected": []
+   "error": "SyntaxError",
+   "message": "Invalid filter specification 'unknown_field>?1'"
   },
   {
    "formats": "unknown",
@@ -8534,21 +8543,14 @@
   {
    "formats": "video_only",
    "spec": "bv[unknown_field>1]",
-   "selected": []
+   "error": "SyntaxError",
+   "message": "Invalid filter specification 'unknown_field>1'"
   },
   {
    "formats": "video_only",
    "spec": "bv[unknown_field>?1]",
-   "selected": [
-    {
-     "format_id": "v3",
-     "ext": "mp4",
-     "height": 1080,
-     "vcodec": "avc1",
-     "acodec": "none",
-     "requested": []
-    }
-   ]
+   "error": "SyntaxError",
+   "message": "Invalid filter specification 'unknown_field>?1'"
   },
   {
    "formats": "video_only",
@@ -10059,12 +10061,14 @@
   {
    "formats": "audio_only",
    "spec": "bv[unknown_field>1]",
-   "selected": []
+   "error": "SyntaxError",
+   "message": "Invalid filter specification 'unknown_field>1'"
   },
   {
    "formats": "audio_only",
    "spec": "bv[unknown_field>?1]",
-   "selected": []
+   "error": "SyntaxError",
+   "message": "Invalid filter specification 'unknown_field>?1'"
   },
   {
    "formats": "audio_only",
@@ -11352,12 +11356,14 @@
   {
    "formats": "single",
    "spec": "bv[unknown_field>1]",
-   "selected": []
+   "error": "SyntaxError",
+   "message": "Invalid filter specification 'unknown_field>1'"
   },
   {
    "formats": "single",
    "spec": "bv[unknown_field>?1]",
-   "selected": []
+   "error": "SyntaxError",
+   "message": "Invalid filter specification 'unknown_field>?1'"
   },
   {
    "formats": "single",

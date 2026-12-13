@@ -1,22 +1,22 @@
 {
   "schema_version": 1,
   "project": "https://github.com/yt-dlp/ejs",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "license": "Unlicense; bundled dependency notices retained in yt.solver.lib.js",
-  "upstream_commit": "6f73a8d1664a58cdef8c25f01ffb5ab9cf730408",
-  "verification_source": "https://github.com/yt-dlp/yt-dlp/blob/6f73a8d1664a58cdef8c25f01ffb5ab9cf730408/yt_dlp/extractor/youtube/jsc/_builtin/vendor/_info.py",
+  "upstream_commit": "86991dfea6bcfd83eb25c29579026f60460aed13",
+  "verification_source": "https://github.com/yt-dlp/yt-dlp/blob/86991dfea6bcfd83eb25c29579026f60460aed13/yt_dlp/extractor/youtube/jsc/_builtin/vendor/_info.py",
   "files": {
     "yt.solver.lib.js": {
-      "sha3_512": "1ee3753a8222fc855f5c39db30a9ccbb7967dbe1fb810e86dc9a89aa073a0907f294c720e9b65427d560a35aa1ce6af19ef854d9126a05ca00afe03f72047733",
-      "url": "https://github.com/yt-dlp/ejs/releases/download/0.8.0/yt.solver.lib.js"
+      "sha3_512": "9ccec489b15a286808491568d23cce0c78c311116acd53bcff6494fa3e504b93252a5b6befb7dfebaa2e28034a0aed6a5bf6ba20c9443f433f71e3e72d352aee",
+      "url": "https://github.com/yt-dlp/ejs/releases/download/0.9.0/yt.solver.lib.js"
     },
     "yt.solver.core.js": {
-      "sha3_512": "c163a6f376db6ce3da47d516a28a8f2a0554ae95c58dc766f0a6e2b3894f2cef1ee07fa84beb442fa471aac4f300985added1657c7c94c4d1cfefe68920ab599",
-      "url": "https://github.com/yt-dlp/ejs/releases/download/0.8.0/yt.solver.core.js"
+      "sha3_512": "740a88b77021cba4cedc1f165bed01975a6a4697708aca26f1e53ccb4a109b5880411d519947545e36fde2c44e8d038c2d301168786aadedbfc95b63d1471320",
+      "url": "https://github.com/yt-dlp/ejs/releases/download/0.9.0/yt.solver.core.js"
     },
     "LICENSE": {
       "sha3_512": "587f68bd56153fa2ce8d41a2a1936d1bd3ecd520519c0e5f069f596ecee01d13198e5b970a219579efbd058f4af5bfe62bfb4be1b48be73dd512a6069c87cf57",
-      "url": "https://github.com/yt-dlp/ejs/blob/0.8.0/LICENSE"
+      "url": "https://github.com/yt-dlp/ejs/blob/0.9.0/LICENSE"
     }
   }
 }

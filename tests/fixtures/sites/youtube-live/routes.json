@@ -21,6 +21,19 @@
    ]
   },
   {
+   "url": "https://www.youtube.com/youtubei/v1/player?prettyPrint=false",
+   "request_headers": {
+    "X-YouTube-Client-Name": "3"
+   },
+   "headers": {
+    "Content-Type": "application/json"
+   },
+   "body": "{\"responseContext\": {}, \"playabilityStatus\": {\"status\": \"OK\"}, \"streamingData\": {\"expiresInSeconds\": \"21540\", \"hlsManifestUrl\": \"https://manifest.googlevideo.test/api/manifest/hls_variant/id/LiveStream1.1/file/index.m3u8\"}, \"videoDetails\": {\"videoId\": \"LiveStream1\", \"title\": \"Live radio\", \"lengthSeconds\": \"0\", \"channelId\": \"UCLqxVugv74EIW3VWh2NOa3Q\", \"author\": \"Philipp Hagemeister\", \"isLiveContent\": true, \"isLive\": true}}",
+   "request_body": [
+    "LiveStream1"
+   ]
+  },
+  {
    "url": "https://manifest.googlevideo.test/api/manifest/hls_variant/id/LiveStream1.1/file/index.m3u8",
    "headers": {
     "Content-Type": "application/vnd.apple.mpegurl"

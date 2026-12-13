@@ -234,7 +234,7 @@ another extractor.
 | Expressen | 2 | 3 |  |
 | facebook | 1 | 17 | canary: Facebook |
 | facebook:ads | 2 | 3 |  |
-| facebook:reel | 2 | 2 |  |
+| facebook:reel | 2 | 3 |  |
 | FacebookPluginsVideo | 2 | 1 |  |
 | FacebookRedirectURL | 2 | 2 |  |
 | Fathom | 2 | 5 |  |
@@ -421,7 +421,7 @@ another extractor.
 | MainStreaming | 2 | 6 |  |
 | mangomolo:live | 2 | 4 |  |
 | mangomolo:video | 2 | 2 |  |
-| MangoTV | 2 | 3 |  |
+| MangoTV | 2 | 4 |  |
 | MaoriTV | 2 | 2 |  |
 | massengeschmack.tv | 2 | 3 |  |
 | Masters | 2 | 7 |  |
@@ -494,7 +494,7 @@ another extractor.
 | nfl.com:article | 2 | 2 |  |
 | NhkVod | 2 | 5 |  |
 | NhkVodProgram | 2 | 2 |  |
-| niconico | 2 | 24 |  |
+| niconico | 2 | 25 |  |
 | niconico:history | 2 | 3 |  |
 | niconico:playlist | 2 | 4 |  |
 | niconico:series | 2 | 8 |  |
@@ -637,7 +637,7 @@ another extractor.
 | RudoVideo | 2 | 6 |  |
 | Rumble | 2 | 1 |  |
 | RumbleEmbed | 2 | 4 |  |
-| rutube | 2 | 4 |  |
+| rutube | 2 | 5 |  |
 | rutube:channel | 2 | 2 |  |
 | rutube:embed | 2 | 1 |  |
 | rutube:person | 2 | 1 |  |
@@ -654,7 +654,7 @@ another extractor.
 | Screencastify | 2 | 4 |  |
 | ScreenRec | 2 | 4 |  |
 | Sen | 2 | 6 |  |
-| Servus | 2 | 9 |  |
+| Servus | 2 | 11 |  |
 | SharePoint | 2 | 3 |  |
 | ShemarooMe | 2 | 4 |  |
 | showroom:live | 2 | 2 |  |
@@ -774,7 +774,7 @@ another extractor.
 | TV2DKBornholmPlay | 2 | 2 |  |
 | tv2play.hu | 2 | 3 |  |
 | tv2playseries.hu | 2 | 1 |  |
-| TV4 | 2 | 10 |  |
+| TV4 | 2 | 11 |  |
 | TV5MONDE | 2 | 6 |  |
 | tv5unis | 2 | 2 |  |
 | tv5unis:video | 2 | 1 |  |
@@ -816,7 +816,7 @@ another extractor.
 | Unistra | 2 | 7 |  |
 | UnitedNationsWebTv | 2 | 3 |  |
 | uol.com.br | 2 | 7 |  |
-| URPlay | 2 | 7 |  |
+| URPlay | 2 | 5 |  |
 | USAToday | 2 | 5 |  |
 | ustudio | 2 | 5 |  |
 | ustudio:embed | 2 | 3 |  |
@@ -896,7 +896,7 @@ another extractor.
 | YouJizz | 2 | 4 |  |
 | youku | 2 | 2 |  |
 | YouPorn | 2 | 1 |  |
-| youtube | 1 | 175 | canary: YouTube |
+| youtube | 1 | 178 | canary: YouTube |
 | youtube:clip | 2 | 2 |  |
 | youtube:consent | 2 | 3 |  |
 | youtube:favorites | 2 | 1 |  |
@@ -909,7 +909,7 @@ another extractor.
 | youtube:search_url | 2 | 1 |  |
 | youtube:shorts:pivot:audio | 2 | 1 |  |
 | youtube:subscriptions | 2 | 2 |  |
-| youtube:tab | 2 | 83 |  |
+| youtube:tab | 2 | 84 |  |
 | youtube:truncated_id | 2 | 1 |  |
 | youtube:truncated_url | 2 | 2 |  |
 | youtube:user | 2 | 1 |  |

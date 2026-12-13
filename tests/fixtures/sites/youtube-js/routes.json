@@ -8,6 +8,13 @@
    "body_file": "watch.html"
   },
   {
+   "url": "https://www.youtube.com/tv",
+   "headers": {
+    "Content-Type": "text/html; charset=utf-8"
+   },
+   "body": "<!DOCTYPE html><html><script>ytcfg.set({\"STS\": 20000, \"PLAYER_JS_URL\": \"/s/player/74edf1a3/tv-player-ias.vflset/tv-player-ias.js\"});</script></html>"
+  },
+  {
    "url": "https://www.youtube.com/youtubei/v1/player?prettyPrint=false",
    "request_headers": {
     "X-YouTube-Client-Name": "7"

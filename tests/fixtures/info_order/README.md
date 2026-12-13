@@ -1,6 +1,6 @@
 # Saved upstream `-j` lines (info dict key order)
 
-Pinned official yt-dlp: `6f73a8d1664a58cdef8c25f01ffb5ab9cf730408`.
+Pinned official yt-dlp: `86991dfea6bcfd83eb25c29579026f60460aed13`.
 
 `site/` holds the served files; `cases.json` the exact `-j --user-agent fixture`
 lines (`lines`) and `-J` lines (`single`) pinned upstream printed for each, with the `Content-Type` and

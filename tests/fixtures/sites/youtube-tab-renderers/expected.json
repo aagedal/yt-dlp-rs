@@ -1,5 +1,5 @@
 {
- "upstream_commit": "6f73a8d1664a58cdef8c25f01ffb5ab9cf730408",
+ "upstream_commit": "86991dfea6bcfd83eb25c29579026f60460aed13",
  "cases": [
   {
    "url": "https://www.youtube.com/feed/musicfixture",
@@ -88,6 +88,21 @@
     "3|REPORT00003|NA|Youtube|https://www.youtube.com/shorts/REPORT00003|youtube",
     "4|REPORT00004|NA|Youtube|https://www.youtube.com/watch?v=REPORT00004|youtube",
     "5|REPORT00005|NA|Youtube|https://www.youtube.com/watch?v=REPORT00005|youtube"
+   ],
+   "stderr": [],
+   "files": {}
+  },
+  {
+   "url": "https://www.youtube.com/feed/lockupsfixture",
+   "args": [
+    "--flat-playlist",
+    "--print",
+    "%(playlist_index)s|%(id)s|%(title)s|%(ie_key)s|%(url)s|%(extractor)s"
+   ],
+   "exit": 0,
+   "stdout": [
+    "1|PLshow00000001|Fixture Show|YoutubeTab|https://www.youtube.com/playlist?list=PLshow00000001|youtube:tab",
+    "2|PLcourse000001|Fixture Course|YoutubeTab|https://www.youtube.com/playlist?list=PLcourse000001|youtube:tab"
    ],
    "stderr": [],
    "files": {}

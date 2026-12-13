@@ -61,8 +61,11 @@ with YoutubeDL({'quiet': True, 'no_warnings': True, 'cachedir': False}) as ydl:
 
 
 def compare(native, upstream, origin):
-    return compare_formats(normalize(native, origin), normalize(upstream, origin, upstream=True),
-                           "external-audio format")
+    return compare_formats(
+        normalize(native, origin, strip_aspect_ratio=True),
+        normalize(upstream, origin, upstream=True),
+        "external-audio format",
+    )
 
 
 def main():

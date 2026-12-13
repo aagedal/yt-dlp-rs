@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "repository": "https://github.com/yt-dlp/yt-dlp.git",
-  "baseline": "6f73a8d1664a58cdef8c25f01ffb5ab9cf730408",
-  "upstream_version": "2026.11.23",
+  "baseline": "86991dfea6bcfd83eb25c29579026f60460aed13",
+  "upstream_version": "2026.12.12",
   "components": [
     {
       "name": "abcotvs",
@@ -1241,7 +1241,7 @@
         "src/extractor/canalalpha.rs",
         "tests/fixtures/sites/canalalpha/"
       ],
-      "scope": "CanalAlphaIE server state MP4, HLS and DASH formats with metadata, compared with pinned upstream output through the fixture proxy"
+      "scope": "CanalAlphaIE v1 media API MP4, HLS and DASH formats with metadata, compared with pinned upstream output through the fixture proxy"
     },
     {
       "name": "cellebrite",
@@ -3218,7 +3218,7 @@
         "tests/fixtures/sites/niconico/",
         "tests/fixtures/sites/niconico-login/"
       ],
-      "scope": "NiconicoIE watch API with its errors, domand access-rights HLS formats, thumbnails and metadata; NiconicoBaseIE login (session cookies, mail_tel/password form, notice errors, MFA one-time password with formError/error-code messages, unexpected-login error) with a user_session cookie switching to the v3 API; NiconicoPlaylistBaseIE mylists, series and history/likes (NiconicoHistoryIE cookies only, its 401 login-required error) as random-access OnDemandPagedList pages (src/extractor/paged.rs), NiconicoUserIE's totalCount generator, NicovideoSearchBaseIE page generators for nicosearch/nicosearchdate prefixes (SearchInfoExtractor counts; the date search's last-page check and interval bisection from the local date), search and tag URLs (non-ASCII input text is matched percent-encoded); no comment subtitles, live or channel pages; compared with pinned upstream output through the fixture proxy"
+      "scope": "NiconicoIE watch API with its errors, domand access-rights HLS formats, comment API heatmap/metadata, thumbnails and metadata; NiconicoBaseIE login (session cookies, mail_tel/password form, notice errors, MFA one-time password with formError/error-code messages, unexpected-login error) with a user_session cookie switching to the v3 API; NiconicoPlaylistBaseIE mylists, series and history/likes (NiconicoHistoryIE cookies only, its 401 login-required error) as random-access OnDemandPagedList pages (src/extractor/paged.rs), NiconicoUserIE's totalCount generator, NicovideoSearchBaseIE page generators for nicosearch/nicosearchdate prefixes (SearchInfoExtractor counts; the date search's last-page check and interval bisection from the local date), search and tag URLs (non-ASCII input text is matched percent-encoded); inline comment subtitle downloads are explicit errors, and live or channel pages are not ported; compared with pinned upstream output through the fixture proxy"
     },
     {
       "name": "nobelprize",
@@ -4011,7 +4011,7 @@
         "src/extractor/servus.rs",
         "tests/fixtures/sites/servus/"
       ],
-      "scope": "ServusIE Red Bull tv API HLS, redirect ID matching, playability errors and Next.js v13 featuredCollectionCards metadata overlay, compared with pinned upstream output through the fixture proxy"
+      "scope": "ServusIE Red Bull tv API HLS and DASH formats, redirect ID matching, playability errors and Next.js v13 featuredCollectionCards metadata overlay, compared with pinned upstream output through the fixture proxy"
     },
     {
       "name": "simplecast",
@@ -4817,7 +4817,7 @@
         "src/extractor/urplay.rs",
         "tests/fixtures/sites/urplay/"
       ],
-      "scope": "URPlayIE Next.js product data (legacy React props fallback), media API HLS, streaming-info subtitles with ISO 639 codes, series/episode metadata, thumbnails and age limit, compared with pinned upstream output through the fixture proxy"
+      "scope": "URPlayIE non-fatal webpage JSON-LD VideoObject metadata, media-api.urplay.se HLS formats and 403 Sweden geo-restriction detection, compared with pinned upstream output through the fixture proxy"
     },
     {
       "name": "usatoday",

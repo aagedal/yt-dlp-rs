@@ -132,18 +132,10 @@ pub(crate) fn python_raw_decode_error_text(text: &str) -> Option<String> {
 fn error_text(text: &str, raw: bool) -> Option<String> {
     let (message, pos) = decode_error(text, raw)?;
     let chars: Vec<char> = text.chars().collect();
-    // `s[pos - 10:pos + 10]` with Python's negative-index slicing.
-    let len = chars.len() as isize;
-    let clamp = |index: isize| -> usize {
-        let index = if index < 0 { index + len } else { index };
-        index.clamp(0, len) as usize
-    };
-    let (from, to) = (clamp(pos as isize - 10), clamp(pos as isize + 10));
-    let snippet: String = if from < to {
-        chars[from..to].iter().collect()
-    } else {
-        String::new()
-    };
+    // `e.doc[max(e.pos - 10, 0):e.pos + 10]`.
+    let from = pos.saturating_sub(10).min(chars.len());
+    let to = pos.saturating_add(10).min(chars.len());
+    let snippet: String = chars[from..to].iter().collect();
     let before = &chars[..pos.min(chars.len())];
     let line = before.iter().filter(|c| **c == '\n').count() + 1;
     let column = match before.iter().rposition(|c| *c == '\n') {
@@ -418,7 +410,7 @@ mod python_decode_tests {
             (
                 "{\"a\":1,}",
                 Some(
-                    "Illegal trailing comma before end of object in ':1,}': line 1 column 7 (char 6)",
+                    "Illegal trailing comma before end of object in '{\"a\":1,}': line 1 column 7 (char 6)",
                 ),
             ),
             (
@@ -429,7 +421,7 @@ mod python_decode_tests {
             ),
             (
                 "{\"a\" \"b\"}",
-                Some("Expecting ':' delimiter in ' \"b\"}': line 1 column 6 (char 5)"),
+                Some("Expecting ':' delimiter in '{\"a\" \"b\"}': line 1 column 6 (char 5)"),
             ),
             (
                 "[1 2]",
@@ -437,11 +429,11 @@ mod python_decode_tests {
             ),
             (
                 "{\"a\": \"\\q\"}",
-                Some("Invalid \\escape in 'q\"}': line 1 column 8 (char 7)"),
+                Some("Invalid \\escape in '{\"a\": \"\\\\q\"}': line 1 column 8 (char 7)"),
             ),
             (
                 "{\"\\u12g4\": 1}",
-                Some("Invalid \\uXXXX escape in 'g4\": 1}': line 1 column 4 (char 3)"),
+                Some("Invalid \\uXXXX escape in '{\"\\\\u12g4\": 1}': line 1 column 4 (char 3)"),
             ),
             (
                 "\"abc",
@@ -453,7 +445,7 @@ mod python_decode_tests {
             ),
             (
                 "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
-                Some("Expecting value in '': line 1 column 1 (char 0)"),
+                Some("Expecting value in 'xxxxxxxxxx': line 1 column 1 (char 0)"),
             ),
             (
                 "[1] x",
@@ -466,7 +458,7 @@ mod python_decode_tests {
             ),
             (
                 "é{\"ü\": [1,,2]}\n\n",
-                Some("Expecting value in ' [1,': line 1 column 1 (char 0)"),
+                Some("Expecting value in 'é{\"ü\": [1,': line 1 column 1 (char 0)"),
             ),
         ] {
             assert_eq!(

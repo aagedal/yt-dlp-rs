@@ -35,10 +35,6 @@ fn unsupported(what: &str) -> Error {
     Error::UnsupportedHtml5(format!("Servus {what} are not supported natively"))
 }
 
-fn truthy(value: Option<&Value>) -> bool {
-    value.is_some_and(super::nuxt::truthy)
-}
-
 /// `float_or_none(value)`.
 fn float_or_none(value: Option<&Value>) -> Option<f64> {
     match value? {
@@ -213,21 +209,54 @@ impl Extractor for Servus {
             .append_pair("tenant", "stv")
             .append_pair("locale", "de");
         let video = download_json_note(client, &api, NAME, &video_id, "Downloading video JSON")?;
-        if !truthy(video.get("videoUrl")) {
+        let video_url = video
+            .get("videoUrl")
+            .and_then(Value::as_str)
+            .and_then(super::json_ld::url_or_none);
+        let Some(video_url) = video_url else {
             // Errors carry `get_temp_id`'s ID: the match before `upper()`.
             return Err(report_errors(&video, &raw_id));
-        }
-        let video_url = video["videoUrl"]
-            .as_str()
-            .ok_or_else(|| unsupported("video URLs that are not strings"))?;
-        let stream = extract_m3u8_fatal_master(
-            client,
-            &Url::parse(video_url).map_err(|_| unsupported("video URLs that are not URLs"))?,
-            NAME,
-            &video_id,
-            Some("hls"),
-            true,
-        )?;
+        };
+        let ext =
+            super::direct::determine_ext(&video_url).unwrap_or_else(|| "unknown_video".to_owned());
+        let parsed_url =
+            Url::parse(&video_url).map_err(|_| unsupported("video URLs that are not URLs"))?;
+        let (formats, subtitles) = match ext.as_str() {
+            "m3u8" => {
+                let s = extract_m3u8_fatal_master(
+                    client,
+                    &parsed_url,
+                    NAME,
+                    &video_id,
+                    Some("hls"),
+                    true,
+                )?;
+                (s.formats, s.subtitles)
+            }
+            "mpd" => {
+                let s = super::extract_mpd_fatal_id(
+                    client,
+                    &parsed_url,
+                    NAME,
+                    &video_id,
+                    "dash",
+                    true,
+                )?;
+                (s.formats, s.subtitles)
+            }
+            _ => {
+                let message = format!("Unsupported video URL extension \"{ext}\"");
+                if crate::no_formats::ignore() {
+                    crate::screen::warning(&format!("[{NAME}] {video_id}: {message}"));
+                    (Vec::new(), crate::Subtitles::default())
+                } else {
+                    return Err(Error::Reported(format!(
+                        "[{NAME}] {video_id}: {message}; {}",
+                        crate::BUG_REPORTS_MESSAGE
+                    )));
+                }
+            }
+        };
         let text = |key: &str| match video.get(key) {
             None | Some(Value::Null) => Ok(None),
             Some(Value::String(text)) => Ok(Some(text.clone())),
@@ -318,8 +347,8 @@ impl Extractor for Servus {
                 set("duration", Value::from(duration));
             }
         }
-        let mut info = dict_info(url, (NAME, NAME), fields, stream.formats);
-        info.subtitles = stream.subtitles;
+        let mut info = dict_info(url, (NAME, NAME), fields, formats);
+        info.subtitles = subtitles;
         Ok(Some(info))
     }
 }

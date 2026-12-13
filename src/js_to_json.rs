@@ -34,7 +34,7 @@ fn string_at(bytes: &[u8], index: usize) -> Option<usize> {
     None
 }
 
-/// `/\*(?:(?!\*/).)*?\*/|//[^\n]*\n` at `index`.
+/// `/\*(?:(?!\*/).)*?\*/|//[^\r\n\u2028\u2029]*(?:\r\n|[\r\n\u2028\u2029]|$)` at `index`.
 fn comment_at(bytes: &[u8], index: usize) -> Option<usize> {
     let rest = &bytes[index..];
     if rest.starts_with(b"/*") {
@@ -42,8 +42,26 @@ fn comment_at(bytes: &[u8], index: usize) -> Option<usize> {
         return Some(end + 4);
     }
     if rest.starts_with(b"//") {
-        let end = rest.iter().position(|byte| *byte == b'\n')?;
-        return Some(end + 1);
+        let mut pos = 2;
+        while pos < rest.len() {
+            match rest[pos] {
+                b'\r' => {
+                    return Some(if rest.get(pos + 1) == Some(&b'\n') {
+                        pos + 2
+                    } else {
+                        pos + 1
+                    });
+                }
+                b'\n' => return Some(pos + 1),
+                0xE2 if rest.get(pos + 1) == Some(&0x80)
+                    && matches!(rest.get(pos + 2), Some(&0xA8 | &0xA9)) =>
+                {
+                    return Some(pos + 3);
+                }
+                _ => pos += 1,
+            }
+        }
+        return Some(rest.len());
     }
     None
 }

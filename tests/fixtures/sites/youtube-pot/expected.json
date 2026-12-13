@@ -1,5 +1,5 @@
 {
- "upstream_commit": "6f73a8d1664a58cdef8c25f01ffb5ab9cf730408",
+ "upstream_commit": "86991dfea6bcfd83eb25c29579026f60460aed13",
  "cases": [
   {
    "url": "https://www.youtube.com/watch?v=BaW_jenozKc",
@@ -13,7 +13,6 @@
    "stdout": [
     "[youtube] Extracting URL: https://www.youtube.com/watch?v=BaW_jenozKc",
     "[youtube] BaW_jenozKc: Downloading webpage",
-    "[youtube] BaW_jenozKc: Downloading web player API JSON",
     "[youtube] BaW_jenozKc: Downloading m3u8 information",
     "[info] Available formats for BaW_jenozKc:",
     "ID EXT RESOLUTION FPS CH | FILESIZE  TBR PROTO | VCODEC      ACODEC    ASR MORE INFO",
@@ -36,7 +35,6 @@
    "stdout": [
     "[youtube] Extracting URL: https://www.youtube.com/watch?v=BaW_jenozKc",
     "[youtube] BaW_jenozKc: Downloading webpage",
-    "[youtube] BaW_jenozKc: Downloading web player API JSON",
     "[youtube] BaW_jenozKc: Downloading m3u8 information",
     "[youtube] BaW_jenozKc: Downloading MPD manifest",
     "[info] Available formats for BaW_jenozKc:",
@@ -79,7 +77,6 @@
    "stdout": [
     "[youtube] Extracting URL: https://www.youtube.com/watch?v=BaW_jenozKc",
     "[youtube] BaW_jenozKc: Downloading webpage",
-    "[youtube] BaW_jenozKc: Downloading web player API JSON",
     "[youtube] BaW_jenozKc: Downloading m3u8 information",
     "[youtube] BaW_jenozKc: Downloading MPD manifest",
     "[info] Available formats for BaW_jenozKc:",
@@ -122,6 +119,7 @@
    "stdout": [
     "[youtube] Extracting URL: https://www.youtube.com/watch?v=BaW_jenozKc",
     "[youtube] BaW_jenozKc: Downloading webpage",
+    "[youtube] BaW_jenozKc: Downloading player abcd1234-tv",
     "[youtube] BaW_jenozKc: Downloading mweb player API JSON",
     "[youtube] BaW_jenozKc: Downloading m3u8 information",
     "[info] Available formats for BaW_jenozKc:",
@@ -131,6 +129,7 @@
     "18 mp4 640x360     30  2 |  792.00B 100k https | avc1.42001E mp4a.40.2 44k 360p"
    ],
    "stderr": [
+    "WARNING: [youtube] BaW_jenozKc: Download of abcd1234-tv failed: HTTP Error 404: Not Found",
     "WARNING: [youtube] BaW_jenozKc: mweb client https formats require a GVS PO Token which was not provided. They will be skipped as they may yield HTTP Error 403. You can manually pass a GVS PO Token for this client with --extractor-args \"youtube:po_token=mweb.gvs+XXX\". For more information, refer to  https://github.com/yt-dlp/yt-dlp/wiki/PO-Token-Guide",
     "WARNING: [youtube] BaW_jenozKc: mweb client dash formats require a GVS PO Token which was not provided. They will be skipped as they may yield HTTP Error 403. You can manually pass a GVS PO Token for this client with --extractor-args \"youtube:po_token=mweb.gvs+XXX\". For more information, refer to  https://github.com/yt-dlp/yt-dlp/wiki/PO-Token-Guide"
    ],
@@ -149,7 +148,9 @@
    "stdout": [
     "[\"https://rr1.googlevideo.test/videoplayback?client=mweb&itag=140&pot=TVdFQg%3D%3D\", \"https://manifest.googlevideo.test/api/manifest/dash/id/BaW_jenozKc/c/mweb/pot/TVdFQg==\", \"https://manifest.googlevideo.test/api/manifest/hls_playlist/itag/93/playlist/index.m3u8\", \"https://rr1.googlevideo.test/videoplayback?client=mweb&itag=18&pot=TVdFQg%3D%3D\", \"https://rr1.googlevideo.test/videoplayback?client=mweb&itag=137&pot=TVdFQg%3D%3D\"]"
    ],
-   "stderr": [],
+   "stderr": [
+    "WARNING: [youtube] BaW_jenozKc: Download of abcd1234-tv failed: HTTP Error 404: Not Found"
+   ],
    "files": {}
   },
   {
@@ -165,7 +166,9 @@
    "stdout": [
     "[\"https://rr1.googlevideo.test/videoplayback?client=mweb&itag=140&pot=TVdFQg%3D%3D\", \"https://manifest.googlevideo.test/api/manifest/dash/id/BaW_jenozKc/c/mweb/pot/TVdFQg==\", \"https://manifest.googlevideo.test/api/manifest/hls_playlist/itag/93/playlist/index.m3u8\", \"https://rr1.googlevideo.test/videoplayback?client=mweb&itag=18&visitor=override&pot=TVdFQg%3D%3D\", \"https://rr1.googlevideo.test/videoplayback?client=mweb&itag=137&pot=TVdFQg%3D%3D\"]"
    ],
-   "stderr": [],
+   "stderr": [
+    "WARNING: [youtube] BaW_jenozKc: Download of abcd1234-tv failed: HTTP Error 404: Not Found"
+   ],
    "files": {}
   },
   {
@@ -273,7 +276,6 @@
    "stdout": [
     "[youtube] Extracting URL: https://www.youtube.com/watch?v=BaW_jenozKc",
     "[youtube] BaW_jenozKc: Downloading webpage",
-    "[youtube] BaW_jenozKc: Downloading web player API JSON",
     "[youtube] BaW_jenozKc: Downloading m3u8 information",
     "[info] Available automatic captions for BaW_jenozKc:",
     "Language Name   Formats",
@@ -299,6 +301,7 @@
    "stdout": [
     "[youtube] Extracting URL: https://www.youtube.com/watch?v=BaW_jenozKc",
     "[youtube] BaW_jenozKc: Downloading webpage",
+    "[youtube] BaW_jenozKc: Downloading player abcd1234-tv",
     "[youtube] BaW_jenozKc: Downloading mweb player API JSON",
     "[youtube] BaW_jenozKc: Downloading m3u8 information",
     "[info] Available automatic captions for BaW_jenozKc:",
@@ -309,6 +312,7 @@
     "de       German vtt, srt, ttml, srv3, srv2, srv1, json3"
    ],
    "stderr": [
+    "WARNING: [youtube] BaW_jenozKc: Download of abcd1234-tv failed: HTTP Error 404: Not Found",
     "WARNING: [youtube] BaW_jenozKc: mweb client https formats require a GVS PO Token which was not provided. They will be skipped as they may yield HTTP Error 403. You can manually pass a GVS PO Token for this client with --extractor-args \"youtube:po_token=mweb.gvs+XXX\". For more information, refer to  https://github.com/yt-dlp/yt-dlp/wiki/PO-Token-Guide",
     "WARNING: [youtube] BaW_jenozKc: mweb client dash formats require a GVS PO Token which was not provided. They will be skipped as they may yield HTTP Error 403. You can manually pass a GVS PO Token for this client with --extractor-args \"youtube:po_token=mweb.gvs+XXX\". For more information, refer to  https://github.com/yt-dlp/yt-dlp/wiki/PO-Token-Guide",
     "WARNING: [youtube] BaW_jenozKc: Some mweb client subtitles require a PO Token which was not provided. They will be discarded since they are not downloadable as-is. You can manually pass a Subtitles PO Token for this client with --extractor-args \"youtube:po_token=mweb.subs+XXX\" . For more information, refer to  https://github.com/yt-dlp/yt-dlp/wiki/PO-Token-Guide",
@@ -333,6 +337,7 @@
     "NA"
    ],
    "stderr": [
+    "WARNING: [youtube] BaW_jenozKc: Download of abcd1234-tv failed: HTTP Error 404: Not Found",
     "WARNING: [youtube] BaW_jenozKc: mweb client https formats require a GVS PO Token which was not provided. They will be skipped as they may yield HTTP Error 403. You can manually pass a GVS PO Token for this client with --extractor-args \"youtube:po_token=mweb.gvs+XXX\". For more information, refer to  https://github.com/yt-dlp/yt-dlp/wiki/PO-Token-Guide",
     "WARNING: [youtube] BaW_jenozKc: mweb client dash formats require a GVS PO Token which was not provided. They will be skipped as they may yield HTTP Error 403. You can manually pass a GVS PO Token for this client with --extractor-args \"youtube:po_token=mweb.gvs+XXX\". For more information, refer to  https://github.com/yt-dlp/yt-dlp/wiki/PO-Token-Guide"
    ],
@@ -355,6 +360,7 @@
     "https://www.youtube.com/api/timedtext?v=BaW_jenozKc&c=MWEB&exp=xpe&lang=en&kind=asr&pot=U1VCUw%3D%3D&potc=1&fmt=json3"
    ],
    "stderr": [
+    "WARNING: [youtube] BaW_jenozKc: Download of abcd1234-tv failed: HTTP Error 404: Not Found",
     "WARNING: [youtube] BaW_jenozKc: mweb client https formats require a GVS PO Token which was not provided. They will be skipped as they may yield HTTP Error 403. You can manually pass a GVS PO Token for this client with --extractor-args \"youtube:po_token=mweb.gvs+XXX\". For more information, refer to  https://github.com/yt-dlp/yt-dlp/wiki/PO-Token-Guide",
     "WARNING: [youtube] BaW_jenozKc: mweb client dash formats require a GVS PO Token which was not provided. They will be skipped as they may yield HTTP Error 403. You can manually pass a GVS PO Token for this client with --extractor-args \"youtube:po_token=mweb.gvs+XXX\". For more information, refer to  https://github.com/yt-dlp/yt-dlp/wiki/PO-Token-Guide"
    ],
@@ -484,7 +490,10 @@
     "93 mp4 640x360     30    | ~1.15MiB 962k m3u8  | avc1.4D401E mp4a.40.2",
     "18 mp4 640x360     30  2 |  792.00B 100k https | avc1.42001E mp4a.40.2 44k 360p"
    ],
-   "stderr": [],
+   "stderr": [
+    "WARNING: [youtube] BaW_jenozKc: web_embedded client https formats require a GVS PO Token which was not provided. They will be skipped as they may yield HTTP Error 403. You can manually pass a GVS PO Token for this client with --extractor-args \"youtube:po_token=web_embedded.gvs+XXX\". For more information, refer to  https://github.com/yt-dlp/yt-dlp/wiki/PO-Token-Guide",
+    "WARNING: [youtube] BaW_jenozKc: web_embedded client dash formats require a GVS PO Token which was not provided. They will be skipped as they may yield HTTP Error 403. You can manually pass a GVS PO Token for this client with --extractor-args \"youtube:po_token=web_embedded.gvs+XXX\". For more information, refer to  https://github.com/yt-dlp/yt-dlp/wiki/PO-Token-Guide"
+   ],
    "files": {}
   },
   {

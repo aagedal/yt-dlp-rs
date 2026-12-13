@@ -26,7 +26,7 @@ import subprocess
 import sys
 from urllib.parse import urlsplit
 
-PINNED_UPSTREAM = "6f73a8d1664a58cdef8c25f01ffb5ab9cf730408"
+PINNED_UPSTREAM = "86991dfea6bcfd83eb25c29579026f60460aed13"
 ORIGIN = "http://127.0.0.1:43210"
 FIELDS = ("id", "title", "extractor", "extractor_key", "webpage_url")
 FORMAT_FIELDS = ("format_id", "stream_kind", "url", "width", "height", "tbr", "language")
@@ -80,7 +80,7 @@ class FixtureYoutubeIE(YoutubeIE):
             _video.STREAMING_DATA_IS_PREMIUM_SUBSCRIBER: False,
             _video.STREAMING_DATA_AVAILABLE_AT_TIMESTAMP: None,
         })
-        return '', {}, {}, False, [response], player_url if is_n else None
+        return '', {}, {}, False, [response], {'web': player_url} if is_n else {}
     def _extract_m3u8_formats_and_subtitles(self, url, video_id, ext=None, **kwargs):
         expected = origin + ('/hls/n/9nRTxrbM1f0yHg/file/index.m3u8' if is_n else '/hls/master.m3u8')
         assert url == expected, (url, expected)

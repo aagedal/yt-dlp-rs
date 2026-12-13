@@ -45,14 +45,14 @@ import sys
 import threading
 from urllib.parse import urlsplit
 
-PINNED_UPSTREAM = "6f73a8d1664a58cdef8c25f01ffb5ab9cf730408"
+PINNED_UPSTREAM = "86991dfea6bcfd83eb25c29579026f60460aed13"
 # plan-list.mpd in FormatSorter order: audio, then video. Exclusive end offsets.
 NATIVE_LIST_RANGES = [
     [{"start": 0, "end": 8}, {"start": 8, "end": 24}, {"start": 24, "end": 48}],
     [{"start": 0, "end": 16}, {"start": 16, "end": 32}, {"start": 32, "end": 64}],
 ]
 # Added by YoutubeDL.process_video_result after extraction; not parser output.
-PROCESSED_FIELDS = ("format", "resolution", "aspect_ratio", "http_headers")
+PROCESSED_FIELDS = ("format", "resolution", "http_headers")
 URL_FIELDS = ("url", "manifest_url", "fragment_base_url")
 UPSTREAM_WORKER = r'''
 import json, socket, sys, xml.etree.ElementTree as ET
@@ -96,10 +96,12 @@ def normalize_url(url, origin):
     return url
 
 
-def normalize_format(source, origin, *, upstream=False):
+def normalize_format(source, origin, *, upstream=False, strip_aspect_ratio=False):
     """Normalize one native or upstream format dict without mutating it."""
     result = {key: value for key, value in source.items()
               if upstream or key not in PROCESSED_FIELDS}
+    if not upstream and (strip_aspect_ratio or result.get("aspect_ratio") is None):
+        result.pop("aspect_ratio", None)
     if upstream and result.get("dynamic_range") is None and result.get("vcodec") != "none":
         result["dynamic_range"] = "SDR"  # YoutubeDL.process_video_result
     for key in URL_FIELDS:
@@ -112,8 +114,9 @@ def normalize_format(source, origin, *, upstream=False):
     return result
 
 
-def normalize(formats, origin, *, upstream=False):
-    return [normalize_format(source, origin, upstream=upstream) for source in formats]
+def normalize(formats, origin, *, upstream=False, strip_aspect_ratio=False):
+    return [normalize_format(source, origin, upstream=upstream,
+                             strip_aspect_ratio=strip_aspect_ratio) for source in formats]
 
 
 def compare_formats(actual, expected, label):

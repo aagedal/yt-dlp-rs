@@ -30,7 +30,7 @@ from urllib.parse import urlsplit
 
 
 ORIGIN = "http://127.0.0.1:43210"
-PINNED_UPSTREAM = "6f73a8d1664a58cdef8c25f01ffb5ab9cf730408"
+PINNED_UPSTREAM = "86991dfea6bcfd83eb25c29579026f60460aed13"
 FIELDS = ("id", "title", "extractor", "extractor_key", "webpage_url")
 # Descriptive fields derived from the player response alone (no ytInitialData,
 # meta tags or thumbnails); missing values compare as null.
@@ -163,7 +163,7 @@ class FixtureYoutubeIE(YoutubeIE):
         })
         # Saved watch pages may embed ytInitialData (chapters).
         initial_data = {} if is_json else (self.extract_yt_initial_data(video_id, page, fatal=False) or {})
-        return '' if is_json else page, {}, initial_data, False, [response], player_url if has_player else None
+        return '' if is_json else page, {}, initial_data, False, [response], {'web': player_url} if has_player else {}
 
 with YoutubeDL({'quiet': True, 'no_warnings': True, 'cachedir': False,
                 'skip_download': True, 'extractor_args': {'youtube': {

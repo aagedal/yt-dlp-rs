@@ -1,5 +1,5 @@
 {
- "upstream_commit": "6f73a8d1664a58cdef8c25f01ffb5ab9cf730408",
+ "upstream_commit": "86991dfea6bcfd83eb25c29579026f60460aed13",
  "cases": [
   {
    "url": "https://www.ivideon.com/tv/map/22.9/-31.8/16/camera/100-916ca13b5c4ad9f564266424a026386d/0",
@@ -23,7 +23,7 @@
    "exit": 1,
    "stdout": [],
    "stderr": [
-    "WARNING: [ivideon] 100-aaaa: Failed to parse JSON: Expecting property name enclosed in double quotes in 'bad json}': line 1 column 2 (char 1)",
+    "WARNING: [ivideon] 100-aaaa: Failed to parse JSON: Expecting property name enclosed in double quotes in '{bad json}': line 1 column 2 (char 1)",
     "ERROR: 'NoneType' object has no attribute 'get'"
    ],
    "files": {}

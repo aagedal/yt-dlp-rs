@@ -1,5 +1,5 @@
 {
- "upstream_commit": "6f73a8d1664a58cdef8c25f01ffb5ab9cf730408",
+ "upstream_commit": "86991dfea6bcfd83eb25c29579026f60460aed13",
  "cases": [
   {
    "url": "https://www.youtube.com/watch?v=LiveStart01",
@@ -13,6 +13,7 @@
     "[youtube] Extracting URL: https://www.youtube.com/watch?v=LiveStart01",
     "[youtube] LiveStart01: Downloading webpage",
     "[youtube] LiveStart01: Downloading visionos player API JSON",
+    "[youtube] LiveStart01: Downloading android player API JSON",
     "[info] Available formats for LiveStart01:",
     "ID  EXT RESOLUTION FPS CH |  TBR PROTO | VCODEC       VBR ACODEC      ABR ASR MORE INFO",
     "----------------------------------------------------------------------------------------------",
@@ -52,6 +53,8 @@
     "[youtube] Extracting URL: https://www.youtube.com/watch?v=LiveStart01",
     "[youtube] LiveStart01: Downloading webpage",
     "[youtube] LiveStart01: Downloading visionos player API JSON",
+    "[youtube] LiveStart01: Downloading android player API JSON",
+    "[youtube] LiveStart01: Downloading m3u8 information",
     "[youtube] LiveStart01: Downloading m3u8 information",
     "[info] Available formats for LiveStart01:",
     "ID  EXT RESOLUTION FPS CH | FILESIZE   TBR PROTO | VCODEC        VBR ACODEC     ASR MORE INFO",
@@ -96,6 +99,7 @@
     "[youtube] Extracting URL: https://www.youtube.com/watch?v=LiveStart01",
     "[youtube] LiveStart01: Downloading webpage",
     "[youtube] LiveStart01: Downloading visionos player API JSON",
+    "[youtube] LiveStart01: Downloading android player API JSON",
     "[info] Available formats for LiveStart01:",
     "ID  EXT RESOLUTION FPS CH |  TBR PROTO | VCODEC       VBR ACODEC      ABR ASR MORE INFO",
     "----------------------------------------------------------------------------------------------",

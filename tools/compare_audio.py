@@ -12,7 +12,7 @@ from pathlib import Path
 import subprocess
 import sys
 
-PINNED_UPSTREAM='6f73a8d1664a58cdef8c25f01ffb5ab9cf730408'
+PINNED_UPSTREAM='86991dfea6bcfd83eb25c29579026f60460aed13'
 FIXTURE=Path(__file__).resolve().parents[1]/'tests/fixtures/audio/cases.json'
 UPSTREAM_WORKER=r'''
 import copy,json,math,os,socket,subprocess,sys

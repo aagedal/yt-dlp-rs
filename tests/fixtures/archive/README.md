@@ -13,7 +13,7 @@ The append fixture starts from a file ending in a newline; logical records are
 compared rather than platform-specific newline bytes.
 
 Reference: official yt-dlp commit
-`6f73a8d1664a58cdef8c25f01ffb5ab9cf730408`:
+`86991dfea6bcfd83eb25c29579026f60460aed13`:
 
 - `yt_dlp/YoutubeDL.py:842`: preload with `locked_file` and `line.strip()`.
 - `yt_dlp/YoutubeDL.py:1649`: archive check in entry matching before selection.

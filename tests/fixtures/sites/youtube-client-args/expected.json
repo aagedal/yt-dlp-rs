@@ -1,5 +1,5 @@
 {
- "upstream_commit": "6f73a8d1664a58cdef8c25f01ffb5ab9cf730408",
+ "upstream_commit": "86991dfea6bcfd83eb25c29579026f60460aed13",
  "cases": [
   {
    "url": "https://www.youtube.com/watch?v=BaW_jenozKc",
@@ -82,26 +82,16 @@
     "youtube:player_client=web_safari;webpage_client=web_safari",
     "-F"
    ],
-   "exit": 1,
+   "exit": 0,
    "stdout": [
     "[youtube] Extracting URL: https://www.youtube.com/watch?v=BaW_jenozKc",
     "[youtube] BaW_jenozKc: Downloading webpage",
-    "[youtube] BaW_jenozKc: Downloading web safari player API JSON",
-    "[youtube] BaW_jenozKc: Downloading web safari player API JSON",
-    "[youtube] BaW_jenozKc: Downloading web safari player API JSON",
-    "[youtube] BaW_jenozKc: Downloading web safari player API JSON"
+    "[info] Available formats for BaW_jenozKc:",
+    "ID EXT RESOLUTION | PROTO | VCODEC      ACODEC    MORE INFO",
+    "-----------------------------------------------------------",
+    "18 mp4 640x360    | https | avc1.42001E mp4a.40.2 360p"
    ],
-   "stderr": [
-    "WARNING: [youtube] BaW_jenozKc: Failed to parse JSON: Expecting value in 'not found': line 1 column 1 (char 0)",
-    "WARNING: [youtube] HTTP Error 404: Not Found. Retrying (1/3)...",
-    "WARNING: [youtube] BaW_jenozKc: Failed to parse JSON: Expecting value in 'not found': line 1 column 1 (char 0)",
-    "WARNING: [youtube] HTTP Error 404: Not Found. Retrying (2/3)...",
-    "WARNING: [youtube] BaW_jenozKc: Failed to parse JSON: Expecting value in 'not found': line 1 column 1 (char 0)",
-    "WARNING: [youtube] HTTP Error 404: Not Found. Retrying (3/3)...",
-    "WARNING: [youtube] BaW_jenozKc: Failed to parse JSON: Expecting value in 'not found': line 1 column 1 (char 0)",
-    "WARNING: [youtube] BaW_jenozKc: Unable to download API page: HTTP Error 404: Not Found (caused by <HTTPError 404: Not Found>)",
-    "ERROR: [youtube] BaW_jenozKc: No video formats found!; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U"
-   ],
+   "stderr": [],
    "files": {}
   },
   {
@@ -290,7 +280,7 @@
     "https://rr1.googlevideo.test/videoplayback?itag=18&client=mweb&sts=player"
    ],
    "stderr": [
-    "WARNING: [youtube] Invalid player JS variant name \"bogus\" requested. Valid choices are: main, tcc, tce, es5, es6, es6_tcc, es6_tce, tv, tv_es6, phone, house",
+    "WARNING: [youtube] Invalid player JS variant \"bogus\" requested for non-suffixed STS. Valid choices are: main, tcc, tce, es6, es6_tcc, es6_tce, tv, tv_tcc, tv_tce, tv_es6, tv_es6_tcc, tv_es6_tce, phone, phone_tcc, phone_tce, plasma_es6, plasma_es6_tcc, plasma_es6_tce, embed, embed_tcc, embed_tce, embed_es6, embed_es6_tcc, embed_es6_tce, house, house_es6",
     "WARNING: [youtube] NoStsVideo1: mweb client https formats require a GVS PO Token which was not provided. They will be skipped as they may yield HTTP Error 403. You can manually pass a GVS PO Token for this client with --extractor-args \"youtube:po_token=mweb.gvs+XXX\". For more information, refer to  https://github.com/yt-dlp/yt-dlp/wiki/PO-Token-Guide"
    ],
    "files": {}
@@ -342,10 +332,29 @@
    ],
    "exit": 0,
    "stdout": [
-    "https://rr1.googlevideo.test/videoplayback?itag=18&client=mweb&sts=20554"
+    "https://rr1.googlevideo.test/videoplayback?itag=18&client=mweb&sts=19999"
    ],
    "stderr": [
     "WARNING: [youtube] unable to extract web client initial player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U"
+   ],
+   "files": {}
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=LongStsVid1",
+   "args": [
+    "--no-js-runtimes",
+    "--extractor-args",
+    "youtube:player_client=mweb;player_skip=configs;player_js_variant=>tv_tcl",
+    "--print",
+    "%(formats.0.url)s"
+   ],
+   "exit": 0,
+   "stdout": [
+    "https://rr1.googlevideo.test/videoplayback?itag=18&client=mweb&sts=19999"
+   ],
+   "stderr": [
+    "WARNING: [youtube] unable to extract web client initial player response; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U",
+    "WARNING: [youtube] Invalid player JS variant \"tv_tcl\" requested for non-suffixed STS. Valid choices are: main, tcc, tce, es6, es6_tcc, es6_tce, tv, tv_tcc, tv_tce, tv_es6, tv_es6_tcc, tv_es6_tce, phone, phone_tcc, phone_tce, plasma_es6, plasma_es6_tcc, plasma_es6_tce, embed, embed_tcc, embed_tce, embed_es6, embed_es6_tcc, embed_es6_tce, house, house_es6"
    ],
    "files": {}
   }

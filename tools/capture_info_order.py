@@ -22,7 +22,7 @@ import subprocess
 import sys
 import threading
 
-PINNED_UPSTREAM = '6f73a8d1664a58cdef8c25f01ffb5ab9cf730408'
+PINNED_UPSTREAM = '86991dfea6bcfd83eb25c29579026f60460aed13'
 ROOT = Path(__file__).resolve().parents[1] / 'tests/fixtures/info_order'
 LAST_MODIFIED = 'Mon, 01 Jan 2024 00:00:00 GMT'
 CONTENT_TYPES = {

@@ -13,9 +13,9 @@ Regex and unsupported fields are excluded. Exact-byte filesize inputs and
 integer comparison literals are <= 2^53; upstream converts numeric literals to
 float, so larger integer precision parity is explicitly outside this comparison.
 The pinned legacy suffix distinction is preserved: k/kB use 1024 while K/KB
-use 1000; Mi/MiB use 1024 squared and M/MB use 1000 squared. Numeric-looking
-unquoted text comparisons take upstream's numeric-first branch even for string
-fields; quotes force text comparison. JSON positive/negative zero rates are kept.
+use 1000; Mi/MiB use 1024 squared and M/MB use 1000 squared. Numeric-looking unquoted comparisons take upstream's numeric branch only for
+known numeric fields (_NUMERIC_FIELDS); string fields take text comparison.
+JSON positive/negative zero rates are kept.
 No values, ordering, matching IDs or predicates are normalized away.
 """
 import argparse
@@ -24,7 +24,7 @@ from pathlib import Path
 import subprocess
 import sys
 
-PINNED_UPSTREAM = "6f73a8d1664a58cdef8c25f01ffb5ab9cf730408"
+PINNED_UPSTREAM = "86991dfea6bcfd83eb25c29579026f60460aed13"
 FIXTURE = Path(__file__).resolve().parents[1] / "tests/fixtures/selectors/filters.json"
 UPSTREAM_WORKER = r'''
 import json, socket, sys

@@ -1,5 +1,5 @@
 {
- "upstream_commit": "6f73a8d1664a58cdef8c25f01ffb5ab9cf730408",
+ "upstream_commit": "86991dfea6bcfd83eb25c29579026f60460aed13",
  "cases": [
   {
    "url": "https://rutube.ru/video/3eac3b4561676c17df9132a9a1e62e3e/",
@@ -80,6 +80,18 @@
    "files": {
     "3eac3b4561676c17df9132a9a1e62e3e.mp4": 19
    }
+  },
+  {
+   "url": "https://rutube.ru/video/11111111111111111111111111111111/",
+   "args": [
+    "-j"
+   ],
+   "exit": 1,
+   "stdout": [],
+   "stderr": [
+    "ERROR: [rutube] 11111111111111111111111111111111: Unavailable in your region"
+   ],
+   "files": {}
   }
  ]
 }

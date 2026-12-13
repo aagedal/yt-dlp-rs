@@ -397,6 +397,41 @@ fn start(extractor: &'static str, page: &Url) {
     ));
 }
 
+fn download_api_options(
+    client: &Client,
+    extractor: &'static str,
+    id: &str,
+    query: &mut Vec<(String, String)>,
+) -> Result<Value> {
+    query.retain(|(key, _)| key != "no_404");
+    query.push(("no_404".into(), "true".into()));
+    let resp = api_json(
+        &super::geo_verification_client(client),
+        extractor,
+        "play/options",
+        id,
+        "Downloading options JSON",
+        "options JSON",
+        query,
+    )?;
+    if resp.pointer("/detail/type").and_then(Value::as_str) == Some("blocking_rule") {
+        let message = resp
+            .pointer("/detail/languages")
+            .and_then(|languages| match languages {
+                Value::Object(map) => map
+                    .values()
+                    .find_map(|entry| entry.get("title").and_then(Value::as_str)),
+                Value::Array(list) => list
+                    .iter()
+                    .find_map(|entry| entry.get("title").and_then(Value::as_str)),
+                _ => None,
+            })
+            .unwrap_or("Request is blocked for unknown reasons");
+        return Err(Error::Reported(format!("[{extractor}] {id}: {message}")));
+    }
+    Ok(resp)
+}
+
 impl Extractor for Rutube {
     fn key(&self) -> &'static str {
         NAME
@@ -412,7 +447,7 @@ impl Extractor for Rutube {
         };
         let video_id = found["id"].to_owned();
         start(NAME, page);
-        let query = api_query(page);
+        let mut query = api_query(page);
         let api = api_json(
             client,
             NAME,
@@ -424,15 +459,7 @@ impl Extractor for Rutube {
         )?;
         let dict = extract_info(NAME, &api, &video_id)?;
         // `headers=self.geo_verification_headers()`.
-        let options = api_json(
-            &super::geo_verification_client(client),
-            NAME,
-            "play/options",
-            &video_id,
-            "Downloading options JSON",
-            "options JSON",
-            &query,
-        )?;
+        let options = download_api_options(client, NAME, &video_id, &mut query)?;
         let (formats, subtitles) = formats_and_subtitles(client, NAME, &options, &video_id)?;
         Ok(Some(ExtractResult::Video(video(
             page,
@@ -461,17 +488,9 @@ impl Extractor for RutubeEmbed {
         };
         let embed_id = found["id"].to_owned();
         start(EMBED_NAME, page);
-        let query = api_query(page);
+        let mut query = api_query(page);
         // `headers=self.geo_verification_headers()`.
-        let options = api_json(
-            &super::geo_verification_client(client),
-            EMBED_NAME,
-            "play/options",
-            &embed_id,
-            "Downloading options JSON",
-            "options JSON",
-            &query,
-        )?;
+        let options = download_api_options(client, EMBED_NAME, &embed_id, &mut query)?;
         let Some(video_id) = options.get("effective_video") else {
             return Err(bug(EMBED_NAME, &embed_id, "effective_video"));
         };
