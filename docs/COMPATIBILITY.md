@@ -3138,7 +3138,7 @@ upstream output.
 Wikimedia Commons files (`commons.wikimedia.org/wiki/File:NAME`) follow
 upstream `WikimediaIE`: the MediaWiki API's `videoinfo` for the unquoted
 title (fatal `Unable to extract video info` without one), requested with
-upstream's robot-policy User-Agent (`yt-dlp/2026.11.23
+upstream's robot-policy User-Agent (`yt-dlp/2026.12.12
 (https://github.com/yt-dlp/yt-dlp)`, the tracked release), which every
 format and subtitle track also carries in its `http_headers` and HTTP
 downloads send: the `source` file (quality 10, size, dimensions), the
@@ -7588,7 +7588,7 @@ hyphen; arbitrary option abbreviations and Unicode field names are unsupported.
 `--user-agent` and `--referer` use their last supplied values and override matching
 custom headers regardless of argument order, preserving pinned normalization.
 The CLI sends upstream's `std_headers` before custom headers (which override
-them): `random_user_agent()`'s Chrome User-Agent (major version 151–157, drawn per
+them): `random_user_agent()`'s Chrome User-Agent (major version 153–159, drawn per
 run), `Accept`, `Accept-Language: en-us,en;q=0.5` and `Sec-Fetch-Mode: navigate`.
 The library's default User-Agent remains `yt-dlp-rs/VERSION`. FFmpegFD's
 `-headers` lines use upstream's title-cased header names.

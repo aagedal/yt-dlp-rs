@@ -1,5 +1,5 @@
 {
-  "upstream_commit": "6f73a8d1664a58cdef8c25f01ffb5ab9cf730408",
+  "upstream_commit": "86991dfea6bcfd83eb25c29579026f60460aed13",
   "normalization": "Exact predicate results in input declaration order. Only typed supported fields are present; missing and explicit null share upstream None semantics. Filesize values and comparison integers are at most 2^53; no sorting, format ranking, selection grammar, regular expression, or larger integer float precision parity is claimed.",
   "formats": [
     {
@@ -755,12 +755,16 @@
     {
       "name": "numeric-string-format_id-=-False-False",
       "predicate": "format_id=1",
-      "expected_ids": []
+      "expected_ids": [
+        "1"
+      ]
     },
     {
       "name": "numeric-string-format_id-=-False-True",
       "predicate": "format_id=?1",
-      "expected_ids": []
+      "expected_ids": [
+        "1"
+      ]
     },
     {
       "name": "numeric-string-format_id-=-True-False",
@@ -788,7 +792,6 @@
         "missing",
         "limit",
         "near-limit",
-        "1",
         "zero"
       ]
     },
@@ -804,7 +807,6 @@
         "missing",
         "limit",
         "near-limit",
-        "1",
         "zero"
       ]
     },
@@ -841,12 +843,16 @@
     {
       "name": "numeric-string-ext-=-False-False",
       "predicate": "ext=123",
-      "expected_ids": []
+      "expected_ids": [
+        "1"
+      ]
     },
     {
       "name": "numeric-string-ext-=-False-True",
       "predicate": "ext=?123",
-      "expected_ids": []
+      "expected_ids": [
+        "1"
+      ]
     },
     {
       "name": "numeric-string-ext-=-True-False",
@@ -874,7 +880,6 @@
         "missing",
         "limit",
         "near-limit",
-        "1",
         "zero"
       ]
     },
@@ -890,7 +895,6 @@
         "missing",
         "limit",
         "near-limit",
-        "1",
         "zero"
       ]
     },
@@ -927,7 +931,9 @@
     {
       "name": "numeric-string-language-=-False-False",
       "predicate": "language=123",
-      "expected_ids": []
+      "expected_ids": [
+        "1"
+      ]
     },
     {
       "name": "numeric-string-language-=-False-True",
@@ -936,6 +942,7 @@
         "missing",
         "limit",
         "near-limit",
+        "1",
         "zero"
       ]
     },
@@ -965,8 +972,7 @@
         "mid",
         "high",
         "decimal",
-        "binary",
-        "1"
+        "binary"
       ]
     },
     {
@@ -981,7 +987,6 @@
         "missing",
         "limit",
         "near-limit",
-        "1",
         "zero"
       ]
     },

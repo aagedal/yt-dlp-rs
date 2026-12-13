@@ -1,11 +1,10 @@
 //! Upstream `CanalAlphaIE` (`yt_dlp/extractor/canalalpha.py`): Canal Alpha
-//! videos from the page's `__SERVER_STATE__`: its MP4 files and non-fatal
-//! HLS and DASH manifests, with the title, description, poster, date and
-//! duration.
-use super::{Extractor, dict_format, dict_info, download_webpage};
+//! videos from the `api.canalalpha.ch/v1/media/{id}` API: its MP4 files and
+//! non-fatal HLS and DASH manifests, with the title, description, poster,
+//! timestamp and duration.
+use super::{Extractor, dict_format, dict_info, download_json};
 use crate::extractor::UrlRegex;
 use crate::{Error, Result, VideoInfo};
-use regex::Regex;
 use reqwest::blocking::Client;
 use serde_json::Value;
 use std::sync::LazyLock;
@@ -18,8 +17,6 @@ const NAME: &str = "CanalAlpha";
 static VALID_URL: LazyLock<UrlRegex> = LazyLock::new(|| {
     UrlRegex::ascii(r"^https?://(?:www\.)?canalalpha\.ch/play/[^/]+/[^/]+/(?P<id>\d+)/?.*")
 });
-static STATE: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"window\.__SERVER_STATE__\s?=\s?").unwrap());
 
 /// `_match_id`.
 pub fn suitable(url: &str) -> bool {
@@ -33,40 +30,15 @@ fn key_error(id: &str, key: &str) -> Error {
     ))
 }
 
-fn unsupported(what: &str) -> Error {
-    Error::UnsupportedHtml5(format!("Canal Alpha {what} are not supported natively"))
-}
-
-/// The state object assigned to `__SERVER_STATE__` and followed by `;`.
-fn server_state(webpage: &str, id: &str) -> Result<Value> {
-    let fail = || {
-        Error::Reported(format!(
-            "[{NAME}] {id}: Unable to extract data_json; {}",
-            crate::BUG_REPORTS_MESSAGE
-        ))
-    };
-    let start = STATE.find(webpage).ok_or_else(fail)?;
-    let rest = &webpage[start.end()..];
-    if !rest.starts_with('{') {
-        return Err(fail());
+fn int_or_none(value: Option<&Value>) -> Option<i64> {
+    match value? {
+        Value::Number(number) => number
+            .as_i64()
+            .or_else(|| number.as_f64().map(|v| v.trunc() as i64)),
+        Value::String(text) => text.trim().parse().ok(),
+        Value::Bool(flag) => Some(i64::from(*flag)),
+        _ => None,
     }
-    let mut stream = serde_json::Deserializer::from_str(rest).into_iter::<Value>();
-    let value = stream
-        .next()
-        .and_then(std::result::Result::ok)
-        .ok_or_else(|| unsupported("server states that do not parse"))?;
-    let after = rest[stream.byte_offset()..].trim_start_matches(' ');
-    if !after.starts_with(';') {
-        return Err(fail());
-    }
-    Ok(value)
-}
-
-/// `dict_get(data, keys)`: the first truthy value.
-fn dict_get<'a>(data: &'a Value, keys: &[&str]) -> Option<&'a Value> {
-    keys.iter()
-        .filter_map(|key| data.get(*key))
-        .find(|value| super::nuxt::truthy(value))
 }
 
 impl Extractor for CanalAlpha {
@@ -84,12 +56,11 @@ impl Extractor for CanalAlpha {
             "[{NAME}] Extracting URL: {}",
             crate::screen::extracting_url(url.as_str())
         ));
-        let webpage = download_webpage(client, url, NAME, &video_id)?;
-        let state = server_state(&webpage, &video_id)?;
-        let mut data = &state;
-        for key in ["1", "data", "data"] {
-            data = data.get(key).ok_or_else(|| key_error(&video_id, key))?;
-        }
+        let api = Url::parse(&format!("https://api.canalalpha.ch/v1/media/{video_id}"))?;
+        let response = download_json(client, &api, NAME, &video_id)?;
+        let data = response
+            .get("data")
+            .ok_or_else(|| key_error(&video_id, "data"))?;
         let manifests = data
             .pointer("/video/manifests")
             .filter(|value| value.is_object());
@@ -97,27 +68,21 @@ impl Extractor for CanalAlpha {
         let mut subtitles = crate::Subtitles::default();
         if let Some(Value::Array(videos)) = data.pointer("/video/mp4") {
             for video in videos {
-                let Some(source) = video.get("$url").filter(|value| super::nuxt::truthy(value))
+                let Some(source) = video
+                    .get("$url")
+                    .and_then(Value::as_str)
+                    .and_then(super::json_ld::url_or_none)
                 else {
                     continue;
                 };
-                let int = |key: &str| {
-                    video
-                        .pointer(&format!("/res/{key}"))
-                        .filter(|value| value.is_i64() || value.is_u64())
-                        .cloned()
-                        .unwrap_or(Value::Null)
-                };
-                formats.push(dict_format(
-                    vec![
-                        ("url", source.clone()),
-                        ("ext", "mp4".into()),
-                        ("width", int("width")),
-                        ("height", int("height")),
-                    ],
-                    NAME,
-                    &video_id,
-                )?);
+                let mut fields = vec![("url", Value::from(source)), ("ext", "mp4".into())];
+                if let Some(width) = int_or_none(video.pointer("/res/width")) {
+                    fields.push(("width", width.into()));
+                }
+                if let Some(height) = int_or_none(video.pointer("/res/height")) {
+                    fields.push(("height", height.into()));
+                }
+                formats.push(dict_format(fields, NAME, &video_id)?);
             }
         }
         let manifest = |key: &str| {
@@ -154,41 +119,40 @@ impl Extractor for CanalAlpha {
             formats.extend(stream.formats);
             super::html5::merge_subtitles(&mut subtitles, stream.subtitles);
         }
-        let title = match data.get("title") {
-            Some(Value::String(title)) => title.trim().to_owned(),
-            _ => return Err(unsupported("videos without a string title")),
-        };
-        let description = dict_get(data, &["longDesc", "shortDesc"])
-            .and_then(Value::as_str)
+        let mut fields: Vec<(&str, Value)> = vec![
+            ("id", video_id.into()),
+            ("formats", Value::Null),
+            ("subtitles", Value::Null),
+        ];
+        if let Some(title) = data.get("title").and_then(Value::as_str) {
+            fields.push(("title", title.trim().into()));
+        }
+        if let Some(description) = ["longDesc", "shortDesc"]
+            .iter()
+            .filter_map(|key| data.get(*key).and_then(Value::as_str))
             .map(crate::html::clean_html)
-            .map_or(Value::Null, Value::from);
-        let upload_date = dict_get(data, &["webPublishAt", "featuredAt", "diffusionDate"])
+            .next()
+        {
+            fields.push(("description", description.into()));
+        }
+        if let Some(poster) = data
+            .get("poster")
             .and_then(Value::as_str)
-            .and_then(|date| crate::dates::unified_strdate(date, false))
-            .map_or(Value::Null, Value::from);
-        let duration = data
-            .pointer("/video/duration")
-            .filter(|value| value.is_i64() || value.is_u64())
-            .cloned()
-            .unwrap_or(Value::Null);
-        let mut info = dict_info(
-            url,
-            (NAME, NAME),
-            vec![
-                ("id", video_id.into()),
-                ("title", title.into()),
-                ("description", description),
-                (
-                    "thumbnail",
-                    data.get("poster").cloned().unwrap_or(Value::Null),
-                ),
-                ("upload_date", upload_date),
-                ("duration", duration),
-                ("formats", Value::Null),
-                ("subtitles", Value::Null),
-            ],
-            formats,
-        );
+            .and_then(super::json_ld::url_or_none)
+        {
+            fields.push(("thumbnail", poster.into()));
+        }
+        if let Some(timestamp) = ["webPublishAt", "featuredAt", "diffusionDate"]
+            .iter()
+            .filter_map(|key| data.get(*key).and_then(Value::as_str))
+            .find_map(|date| crate::dates::unified_timestamp(date, true))
+        {
+            fields.push(("timestamp", timestamp.into()));
+        }
+        if let Some(duration) = int_or_none(data.pointer("/video/duration")) {
+            fields.push(("duration", duration.into()));
+        }
+        let mut info = dict_info(url, (NAME, NAME), fields, formats);
         info.subtitles = subtitles;
         Ok(Some(info))
     }

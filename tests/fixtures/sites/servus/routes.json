@@ -118,6 +118,41 @@
     "Content-Type": "application/json"
    },
    "body": "{\"videoUrl\": \"\"}"
+  },
+  {
+   "url": "https://www.pm-wissen.com/videos/aa-dash1/",
+   "headers": {
+    "Content-Type": "text/html; charset=utf-8"
+   },
+   "body": "<html><body></body></html>"
+  },
+  {
+   "url": "https://api-player.redbull.com/tv?videoId=AA-DASH1&tenant=stv&locale=de",
+   "headers": {
+    "Content-Type": "application/json"
+   },
+   "body": "{\"videoUrl\": \"https://servus-dash.test/AA-DASH1/manifest.mpd\", \"title\": \"Dash Video\", \"duration\": 60}"
+  },
+  {
+   "url": "https://servus-dash.test/AA-DASH1/manifest.mpd",
+   "headers": {
+    "Content-Type": "application/dash+xml"
+   },
+   "body": "<?xml version=\"1.0\"?><MPD xmlns=\"urn:mpeg:dash:schema:mpd:2011\" type=\"static\" mediaPresentationDuration=\"PT60S\"><Period><AdaptationSet mimeType=\"video/mp4\"><Representation id=\"v1\" bandwidth=\"1000000\" width=\"1280\" height=\"720\" codecs=\"avc1.4d401f\"><BaseURL>https://servus-dash.test/AA-DASH1/v1.mp4</BaseURL></Representation></AdaptationSet></Period></MPD>"
+  },
+  {
+   "url": "https://www.pm-wissen.com/videos/aa-badext1/",
+   "headers": {
+    "Content-Type": "text/html; charset=utf-8"
+   },
+   "body": "<html><body></body></html>"
+  },
+  {
+   "url": "https://api-player.redbull.com/tv?videoId=AA-BADEXT1&tenant=stv&locale=de",
+   "headers": {
+    "Content-Type": "application/json"
+   },
+   "body": "{\"videoUrl\": \"https://servus-dash.test/AA-BADEXT1/stream.flv\", \"title\": \"Bad Ext\"}"
   }
  ]
 }

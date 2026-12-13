@@ -4,7 +4,7 @@ A native Rust port of [yt-dlp](https://github.com/yt-dlp/yt-dlp), with a few
 extensions for video editing workflows. Extraction and downloads run entirely
 in Rust: the binary never invokes Python or an installed yt-dlp.
 
-The port follows upstream release **2026.11.23** (pinned in
+The port follows upstream release **2026.12.12** (pinned in
 [upstream/manifest.json](upstream/manifest.json)) and covers over 900 extractors
 ([docs/SITES.md](docs/SITES.md), or `yt-dlp-rs --list-extractors`). The
 tier-1 sites (YouTube, Instagram, TikTok, X, Facebook, Reddit, Vimeo,

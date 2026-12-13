@@ -1,5 +1,5 @@
 {
- "upstream_commit": "6f73a8d1664a58cdef8c25f01ffb5ab9cf730408",
+ "upstream_commit": "86991dfea6bcfd83eb25c29579026f60460aed13",
  "cases": [
   {
    "url": "https://www.servustv.com/natur/v/aa-28bycqnh92111/",
@@ -112,6 +112,32 @@
    "stdout": [],
    "stderr": [
     "ERROR: [Servus] aa-none1: No videoUrl and no information about errors; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U"
+   ],
+   "files": {}
+  },
+  {
+   "url": "https://www.pm-wissen.com/videos/aa-dash1/",
+   "args": [
+    "-J"
+   ],
+   "exit": 0,
+   "stdout": [
+    "{\"id\": \"AA-DASH1\", \"title\": \"Dash Video\", \"description\": null, \"thumbnail\": null, \"duration\": 60.0, \"timestamp\": null, \"series\": null, \"season\": null, \"season_number\": null, \"episode\": null, \"episode_number\": null, \"formats\": [{\"format_id\": \"dash-v1\", \"manifest_url\": \"https://servus-dash.test/AA-DASH1/manifest.mpd\", \"ext\": \"mp4\", \"width\": 1280, \"height\": 720, \"tbr\": 1000.0, \"asr\": null, \"fps\": null, \"language\": null, \"format_note\": \"DASH video\", \"filesize\": null, \"container\": \"mp4_dash\", \"vcodec\": \"avc1.4d401f\", \"acodec\": \"none\", \"dynamic_range\": \"SDR\", \"aspect_ratio\": 1.78, \"url\": \"https://servus-dash.test/AA-DASH1/v1.mp4\", \"manifest_stream_number\": 0, \"is_dash_periods\": true, \"protocol\": \"https\", \"video_ext\": \"mp4\", \"audio_ext\": \"none\", \"abr\": 0, \"vbr\": 1000.0, \"resolution\": \"1280x720\", \"http_headers\": {\"User-Agent\": \"fixture\", \"Accept\": \"text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8\", \"Accept-Language\": \"en-us,en;q=0.5\", \"Sec-Fetch-Mode\": \"navigate\"}, \"format\": \"dash-v1 - 1280x720 (DASH video)\"}], \"subtitles\": {}, \"webpage_url\": \"https://www.pm-wissen.com/videos/aa-dash1/\", \"original_url\": \"https://www.pm-wissen.com/videos/aa-dash1/\", \"webpage_url_basename\": \"aa-dash1\", \"webpage_url_domain\": \"pm-wissen.com\", \"extractor\": \"Servus\", \"extractor_key\": \"Servus\", \"playlist\": null, \"playlist_index\": null, \"display_id\": \"AA-DASH1\", \"fulltitle\": \"Dash Video\", \"duration_string\": \"1:00\", \"release_year\": null, \"requested_subtitles\": null, \"_has_drm\": null, \"requested_downloads\": [{\"format_id\": \"dash-v1\", \"manifest_url\": \"https://servus-dash.test/AA-DASH1/manifest.mpd\", \"ext\": \"mp4\", \"width\": 1280, \"height\": 720, \"tbr\": 1000.0, \"format_note\": \"DASH video\", \"container\": \"mp4_dash\", \"vcodec\": \"avc1.4d401f\", \"acodec\": \"none\", \"dynamic_range\": \"SDR\", \"aspect_ratio\": 1.78, \"url\": \"https://servus-dash.test/AA-DASH1/v1.mp4\", \"manifest_stream_number\": 0, \"is_dash_periods\": true, \"protocol\": \"https\", \"video_ext\": \"mp4\", \"audio_ext\": \"none\", \"abr\": 0, \"vbr\": 1000.0, \"resolution\": \"1280x720\", \"http_headers\": {\"User-Agent\": \"fixture\", \"Accept\": \"text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8\", \"Accept-Language\": \"en-us,en;q=0.5\", \"Sec-Fetch-Mode\": \"navigate\"}, \"format\": \"dash-v1 - 1280x720 (DASH video)\", \"_filename\": \"Dash Video [AA-DASH1].mp4\", \"filename\": \"Dash Video [AA-DASH1].mp4\", \"__write_download_archive\": false}], \"format_id\": \"dash-v1\", \"manifest_url\": \"https://servus-dash.test/AA-DASH1/manifest.mpd\", \"ext\": \"mp4\", \"width\": 1280, \"height\": 720, \"tbr\": 1000.0, \"asr\": null, \"fps\": null, \"language\": null, \"format_note\": \"DASH video\", \"filesize\": null, \"container\": \"mp4_dash\", \"vcodec\": \"avc1.4d401f\", \"acodec\": \"none\", \"dynamic_range\": \"SDR\", \"aspect_ratio\": 1.78, \"url\": \"https://servus-dash.test/AA-DASH1/v1.mp4\", \"manifest_stream_number\": 0, \"is_dash_periods\": true, \"protocol\": \"https\", \"video_ext\": \"mp4\", \"audio_ext\": \"none\", \"abr\": 0, \"vbr\": 1000.0, \"resolution\": \"1280x720\", \"http_headers\": {\"User-Agent\": \"fixture\", \"Accept\": \"text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8\", \"Accept-Language\": \"en-us,en;q=0.5\", \"Sec-Fetch-Mode\": \"navigate\"}, \"format\": \"dash-v1 - 1280x720 (DASH video)\", \"_type\": \"video\"}"
+   ],
+   "stderr": [
+    "WARNING: [Servus] unable to extract thumbnail URL; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U"
+   ],
+   "files": {}
+  },
+  {
+   "url": "https://www.pm-wissen.com/videos/aa-badext1/",
+   "args": [
+    "-j"
+   ],
+   "exit": 1,
+   "stdout": [],
+   "stderr": [
+    "ERROR: [Servus] AA-BADEXT1: Unsupported video URL extension \"flv\"; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U"
    ],
    "files": {}
   }

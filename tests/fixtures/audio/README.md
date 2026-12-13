@@ -1,6 +1,6 @@
 # Saved extract-audio postprocessor plans
 
-Official pinned yt-dlp: `6f73a8d1664a58cdef8c25f01ffb5ab9cf730408`.
+Official pinned yt-dlp: `86991dfea6bcfd83eb25c29579026f60460aed13`.
 Run `python3 tools/compare_audio.py --upstream /path/to/pinned/yt-dlp`.
 
 `cases.json` contains 73 supported source plans, five explicitly source-only

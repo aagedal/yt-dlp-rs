@@ -349,6 +349,128 @@ fn cleaned(text: Option<String>) -> Option<String> {
 static POST_URL: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r#"<form[^>]+action=(?:"(.+?)"|'(.+?)')"#).unwrap());
 
+/// `_download_comment_data`: non-fatal POST to `{server}/v1/threads?pc=1`.
+fn download_comment_data(client: &Client, video_id: &str, api_data: &Value) -> Option<Value> {
+    let nv_comment = api_data.pointer("/comment/nvComment")?.as_object()?;
+    let server = nv_comment
+        .get("server")
+        .and_then(Value::as_str)
+        .and_then(super::json_ld::url_or_none)?;
+    let params = nv_comment.get("params")?.as_object()?;
+    let thread_key = nv_comment.get("threadKey")?.as_str()?;
+    let mut url = Url::parse(&format!("{server}/v1/threads")).ok()?;
+    url.query_pairs_mut().append_pair("pc", "1");
+    let body = crate::output::python_json_dumps(&json!({
+        "additionals": {},
+        "params": params,
+        "threadKey": thread_key,
+    }));
+    let headers = [
+        ("Content-Type", "text/plain;charset=UTF-8"),
+        HEADERS[0],
+        HEADERS[1],
+    ];
+    crate::screen::screen(&format!("[{NAME}] {video_id}: Downloading comments"));
+    let mut response = match super::direct::post(client, &url, &headers, body) {
+        Ok(response) => response,
+        Err(error) => {
+            crate::screen::warning(&format!(
+                "[{NAME}] Failed to download comments: {}",
+                crate::upstream_error_text(&error)
+            ));
+            return None;
+        }
+    };
+    let mut raw = Vec::new();
+    if let Err(error) = std::io::Read::read_to_end(&mut response, &mut raw) {
+        crate::screen::warning(&format!("[{NAME}] Failed to download comments: {error}"));
+        return None;
+    }
+    let decoded = match super::decode_content(response.headers(), raw) {
+        Ok(bytes) => bytes,
+        Err(error) => {
+            crate::screen::warning(&format!("[{NAME}] Failed to download comments: {error}"));
+            return None;
+        }
+    };
+    let text = String::from_utf8_lossy(&decoded);
+    match crate::json::from_str(&text) {
+        Ok(value) => Some(value),
+        Err(_) => {
+            let reason = crate::json::python_decode_error_text(&text)
+                .unwrap_or_else(|| "Expecting value: line 1 column 1 (char 0)".into());
+            crate::screen::warning(&format!(
+                "[{NAME}] {video_id}: Failed to parse JSON (caused by JSONDecodeError({})); {}",
+                crate::batch::py_repr(&reason),
+                crate::BUG_REPORTS_MESSAGE
+            ));
+            None
+        }
+    }
+}
+
+/// `_extract_heatmap(comment_data, duration)`.
+fn extract_heatmap(comment_data: Option<&Value>, duration: Option<i64>) -> Value {
+    let Some(duration) = duration.filter(|d| *d != 0) else {
+        return Value::Null;
+    };
+    let values: Vec<f64> = comment_data
+        .and_then(|data| data.pointer("/data/voltageZone/heatmap"))
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter_map(|v| match v {
+            Value::Number(n) => n.as_f64(),
+            Value::String(s) => s.trim().parse::<f64>().ok(),
+            _ => None,
+        })
+        .filter(|v| v.is_finite())
+        .collect();
+    let max_value = values.iter().copied().fold(0.0_f64, f64::max);
+    if values.is_empty() || max_value <= 0.0 {
+        return Value::Null;
+    }
+    let duration_f = duration as f64;
+    let interval = duration_f / values.len() as f64;
+    Value::Array(
+        values
+            .into_iter()
+            .enumerate()
+            .map(|(idx, value)| {
+                let start_time = idx as f64 * interval;
+                let end_time = ((idx + 1) as f64 * interval).min(duration_f);
+                json!({
+                    "start_time": start_time,
+                    "end_time": end_time,
+                    "value": value / max_value,
+                })
+            })
+            .collect(),
+    )
+}
+
+/// `_get_subtitles(comment_data)`.
+fn comment_subtitles(comment_data: Option<&Value>) -> Value {
+    let Some(comment_data) = comment_data else {
+        return Value::Null;
+    };
+    let comments: Vec<Value> = comment_data
+        .pointer("/data/threads")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter_map(|thread| thread.get("comments").and_then(Value::as_array))
+        .flatten()
+        .cloned()
+        .collect();
+    json!({
+        "comments": [{
+            "ext": "json",
+            "data": crate::output::python_json_dumps(&Value::Array(comments)),
+        }]
+    })
+}
+
 impl Extractor for Niconico {
     fn key(&self) -> &'static str {
         NAME
@@ -614,17 +736,29 @@ impl Extractor for Niconico {
             return Err(fail(&video_id, &format!("{message}. {LOGIN_HINT}")));
         }
 
+        let duration = int(api_data.pointer("/video/duration"));
+        let comment_data = download_comment_data(client, &video_id, &api_data);
+        if super::subtitles_requested() && comment_data.is_some() {
+            return Err(Error::UnsupportedHtml5(
+                "Niconico comments (inline subtitle data) are not supported natively".into(),
+            ));
+        }
+
         let mut dict = Map::new();
         dict.insert("availability".into(), availability.into());
         dict.insert("display_id".into(), video_id.clone().into());
+        dict.insert("duration".into(), duration.into());
         dict.insert("formats".into(), json!([]));
-        if let Some(genre) = api_data
+        let genres = api_data
             .pointer("/genre/label")
             .and_then(Value::as_str)
             .filter(|label| !label.is_empty())
-        {
-            dict.insert("genres".into(), json!([genre]));
-        }
+            .map_or(Value::Null, |genre| json!([genre]));
+        dict.insert("genres".into(), genres);
+        dict.insert(
+            "heatmap".into(),
+            extract_heatmap(comment_data.as_ref(), duration),
+        );
         dict.insert(
             "release_timestamp".into(),
             scheduled
@@ -632,20 +766,7 @@ impl Extractor for Niconico {
                 .and_then(crate::dates::parse_iso8601)
                 .into(),
         );
-        dict.insert(
-            "subtitles".into(),
-            if super::subtitles_requested() {
-                if truthy(api_data.pointer("/comment/nvComment/server")) {
-                    return Err(Error::UnsupportedHtml5(
-                        "Niconico comments (inline subtitle data) are not supported natively"
-                            .into(),
-                    ));
-                }
-                Value::Null
-            } else {
-                json!({})
-            },
-        );
+        dict.insert("subtitles".into(), comment_subtitles(comment_data.as_ref()));
         let tags: Vec<Value> = api_data
             .pointer("/tag/items")
             .and_then(Value::as_array)
@@ -655,9 +776,14 @@ impl Extractor for Niconico {
             .filter(|name| !name.is_empty())
             .map(Value::from)
             .collect();
-        if !tags.is_empty() {
-            dict.insert("tags".into(), Value::Array(tags));
-        }
+        dict.insert(
+            "tags".into(),
+            if tags.is_empty() {
+                Value::Null
+            } else {
+                Value::Array(tags)
+            },
+        );
         let thumbnails: Vec<Value> = api_data
             .pointer("/video/thumbnail")
             .and_then(Value::as_object)
@@ -721,9 +847,6 @@ impl Extractor for Niconico {
         {
             dict.insert("description".into(), description.into());
         }
-        if let Some(duration) = int(video.get("duration")) {
-            dict.insert("duration".into(), duration.into());
-        }
         if let Some(timestamp) = video
             .get("registeredAt")
             .and_then(Value::as_str)
@@ -763,17 +886,20 @@ impl Extractor for Niconico {
                 .insert(crate::info::TITLE_MISSING.into(), Value::Bool(true));
         }
         let mut keys = Vec::new();
+        let mut deferred_extras: Vec<(String, Value)> = Vec::new();
         for (key, value) in dict {
             keys.push(key.clone());
             match key.as_str() {
                 "id" => info.id = value.as_str().unwrap_or_default().to_owned(),
                 "title" => info.title = value.as_str().unwrap_or_default().to_owned(),
                 "formats" => {}
-                _ if value.is_null() => {
-                    info.extra.insert(key, Value::Null);
-                }
+                "subtitles" | "heatmap" => deferred_extras.push((key, value)),
+                _ if value.is_null() => deferred_extras.push((key, Value::Null)),
                 _ => crate::metadata_parser::set_field(&mut info, &key, value),
             }
+        }
+        for (key, value) in deferred_extras {
+            info.extra.insert(key, value);
         }
         Ok(Some(ExtractResult::Video(crate::info_order::mark_info(
             info,

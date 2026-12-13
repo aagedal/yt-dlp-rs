@@ -5,7 +5,7 @@ predicate cases with expected matching IDs in declaration order. Native Rust
 predicate tests consume the same cases as `tools/compare_filters.py`.
 
 Reference: official yt-dlp commit
-`6f73a8d1664a58cdef8c25f01ffb5ab9cf730408`:
+`86991dfea6bcfd83eb25c29579026f60460aed13`:
 
 - `yt_dlp/YoutubeDL.py:2203`, `_build_format_filter`: numeric comparisons,
   optional missing-value inclusion, text operators, negation and quoting.

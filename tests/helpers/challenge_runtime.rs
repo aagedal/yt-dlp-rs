@@ -9,7 +9,8 @@ const SOLVED: &str = r#"{"type":"result","responses":[{"type":"result","data":{"
 /// The solver script for the `n` challenge `a`.
 fn check_script(script: &str) {
     assert!(
-        script.contains("Object.assign(globalThis, lib);"),
+        script.contains("function require(name)")
+            && script.contains("console.log(JSON.stringify(jsc.default("),
         "{script}"
     );
     assert!(

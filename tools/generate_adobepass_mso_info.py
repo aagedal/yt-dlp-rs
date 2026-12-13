@@ -12,7 +12,7 @@ import ast
 from pathlib import Path
 import sys
 
-PINNED_UPSTREAM = '6f73a8d1664a58cdef8c25f01ffb5ab9cf730408'
+PINNED_UPSTREAM = '86991dfea6bcfd83eb25c29579026f60460aed13'
 TARGET = Path(__file__).resolve().parents[1] / 'src/extractor/adobepass/mso_info.rs'
 FIELDS = ('username_field', 'password_field', 'login_hostname')
 

@@ -547,6 +547,68 @@ fn is_decimal(c: char) -> bool {
     DIGIT.is_match(c.encode_utf8(&mut buffer))
 }
 
+/// `_TIMEZONE_NAME_RE = r'(?P<tz>(?<=[\d\s])[A-Za-z]+|(?<=\.)Z)$'`:
+/// byte offset of the matched trailing timezone name, if any.
+fn timezone_name_start(date: &str) -> Option<usize> {
+    let mut tz_start = date.len();
+    for (idx, c) in date.char_indices().rev() {
+        if c.is_ascii_alphabetic() {
+            tz_start = idx;
+        } else {
+            break;
+        }
+    }
+    if tz_start == date.len() {
+        return None;
+    }
+    let tz = &date[tz_start..];
+    let prev = date[..tz_start].chars().next_back()?;
+    if is_decimal(prev) || is_py_space(prev) || (prev == '.' && tz == "Z") {
+        Some(tz_start)
+    } else {
+        None
+    }
+}
+
+/// First match of `r'(?i)(?<=\d)\s*(AM|PM)\b'`, returning `(Some(is_pm), stripped)`.
+fn extract_am_pm(date: &str) -> (Option<bool>, String) {
+    let bytes = date.as_bytes();
+    let mut prev_is_digit = false;
+    for (idx, c) in date.char_indices() {
+        if prev_is_digit {
+            let mut pos = idx;
+            while let Some(ws) = date[pos..].chars().next() {
+                if is_py_space(ws) {
+                    pos += ws.len_utf8();
+                } else {
+                    break;
+                }
+            }
+            if pos + 2 <= bytes.len() {
+                let tag = &bytes[pos..pos + 2];
+                let is_pm = if tag.eq_ignore_ascii_case(b"PM") {
+                    Some(true)
+                } else if tag.eq_ignore_ascii_case(b"AM") {
+                    Some(false)
+                } else {
+                    None
+                };
+                if let Some(is_pm) = is_pm {
+                    let after = date[pos + 2..].chars().next();
+                    if !after.is_some_and(is_word) {
+                        let mut out = String::with_capacity(date.len() - (pos + 2 - idx));
+                        out.push_str(&date[..idx]);
+                        out.push_str(&date[pos + 2..]);
+                        return (Some(is_pm), out);
+                    }
+                }
+            }
+        }
+        prev_is_digit = is_decimal(c);
+    }
+    (None, date.to_owned())
+}
+
 /// `extract_timezone(date_str, default=None)`: the offset in seconds (zero
 /// when absent) and the remaining text.
 fn extract_timezone(date: &str) -> (i64, String) {
@@ -607,24 +669,21 @@ fn extract_timezone(date: &str) -> (i64, String) {
         (index + 2 == chars.len()).then_some(sign * (hours * 3600 + minutes * 60))
     };
     for p in 8..chars.len() {
-        if chars[p..] == ['Z'] {
-            return (0, chars[..p].iter().collect());
-        }
         if (preceded(p) || !excluded(p))
             && let Some(seconds) = offset(p)
         {
-            return (seconds, chars[..p].iter().collect());
+            let rest: String = chars[..p].iter().collect();
+            return (seconds, rest.trim_end_matches(is_py_space).to_owned());
         }
     }
-    static NAMED: LazyLock<Regex> = LazyLock::new(|| {
-        Regex::new(r"\d{1,2}:\d{1,2}(?:\.\d+)?(?P<tz>[\s\x1c-\x1f]*[A-Z]+)$").unwrap()
-    });
-    if let Some(tz) = NAMED.captures(date).and_then(|found| found.name("tz"))
-        && let Some((_, hours)) = TIMEZONE_NAMES
-            .iter()
-            .find(|(name, _)| *name == tz.as_str().trim_matches(is_py_space))
-    {
-        return (hours * 3600, date[..tz.start()].to_owned());
+    if let Some(start) = timezone_name_start(date) {
+        let upper = date[start..].to_ascii_uppercase();
+        if let Some((_, hours)) = TIMEZONE_NAMES.iter().find(|(name, _)| *name == upper) {
+            return (
+                hours * 3600,
+                date[..start].trim_end_matches(is_py_space).to_owned(),
+            );
+        }
     }
     (0, date.to_owned())
 }
@@ -633,13 +692,6 @@ fn extract_timezone(date: &str) -> (i64, String) {
 pub fn unified_timestamp(date: &str, day_first: bool) -> Option<i64> {
     static NAMES: LazyLock<Regex> = LazyLock::new(|| {
         Regex::new(r"(?i)[,|]|(mon|tues?|wed(nes)?|thu(rs)?|fri|sat(ur)?|sun)(day)?").unwrap()
-    });
-    static MERIDIEM: LazyLock<Regex> = LazyLock::new(|| {
-        Regex::new(r"(?i)[\s\x1c-\x1f]*(?:AM|PM)(?:[\s\x1c-\x1f]+[A-Z]+)?").unwrap()
-    });
-    static PM: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?i)PM").unwrap());
-    static UNKNOWN_ZONE: LazyLock<Regex> = LazyLock::new(|| {
-        Regex::new(r"\d{1,2}:\d{1,2}(?:\.\d+)?(?P<tz>[\s\x1c-\x1f]*[A-Z]+)$").unwrap()
     });
     static NANOSECONDS: LazyLock<Regex> = LazyLock::new(|| {
         Regex::new(
@@ -661,15 +713,19 @@ pub fn unified_timestamp(date: &str, day_first: bool) -> Option<i64> {
             in_space = false;
         }
     }
-    let pm_delta = if PM.is_match(&collapsed) { 12 } else { 0 };
-    let (timezone, rest) = extract_timezone(&collapsed);
-    let mut rest = MERIDIEM.replace_all(&rest, "").into_owned();
-    if let Some(tz) = UNKNOWN_ZONE
-        .captures(&rest)
-        .and_then(|found| found.name("tz"))
-    {
-        rest.truncate(tz.start());
+    let collapsed = collapsed.trim_matches(is_py_space);
+    let (am_pm, without_am_pm) = extract_am_pm(collapsed);
+    let am_pm_delta = |hour: i64| match am_pm {
+        Some(true) if hour != 12 => 12,
+        Some(false) if hour == 12 => -12,
+        _ => 0,
+    };
+    let (timezone, mut rest) = extract_timezone(&without_am_pm);
+    // Remove unrecognized timezones
+    if let Some(start) = timezone_name_start(&rest) {
+        rest.truncate(start);
     }
+    let mut rest = rest.trim_end_matches(is_py_space).to_owned();
     if let Some(found) = NANOSECONDS.captures(&rest) {
         rest = found[1].to_owned();
     }
@@ -681,13 +737,14 @@ pub fn unified_timestamp(date: &str, day_first: bool) -> Option<i64> {
     for regex in regexes {
         if let Some(parsed) = strptime(regex, &rest) {
             // A shifted datetime outside 1..=9999 overflows upstream.
-            let shifted = shift(&shift(&parsed, -timezone)?, pm_delta * 3600)?;
+            let adjusted = shift(&parsed, am_pm_delta(parsed.hour) * 3600)?;
+            let shifted = shift(&adjusted, -timezone)?;
             return timegm(&shifted);
         }
     }
     let (parsed, _) = parsedate_tz(&rest)?;
     timegm(&parsed)?
-        .checked_add(pm_delta * 3600)?
+        .checked_add(am_pm_delta(parsed.hour) * 3600)?
         .checked_sub(timezone)
 }
 

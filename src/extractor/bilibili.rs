@@ -468,6 +468,10 @@ fn extract_formats(play_info: Option<&Value>) -> Vec<Map<String, Value>> {
                 "format_id".into(),
                 str_or_none(audio.get("id")).map_or(Value::Null, Value::from),
             );
+            format.insert(
+                "downloader_options".into(),
+                json!({"http_chunk_size": 10_i64 << 20}),
+            );
             format
         })
         .collect();
@@ -532,6 +536,10 @@ fn extract_formats(play_info: Option<&Value>) -> Vec<Map<String, Value>> {
             format_id.map_or(Value::Null, Value::from),
         );
         format.insert("format".into(), format_name(&names, video.get("id")));
+        format.insert(
+            "downloader_options".into(),
+            json!({"http_chunk_size": 10_i64 << 20}),
+        );
         formats.push(format);
     }
     if !formats.is_empty() {
@@ -570,6 +578,10 @@ fn extract_formats(play_info: Option<&Value>) -> Vec<Map<String, Value>> {
                 .filter_map(|fragment| fragment.get("filesize").and_then(Value::as_i64))
                 .sum::<i64>()
                 .into(),
+        );
+        format.insert(
+            "downloader_options".into(),
+            json!({"http_chunk_size": 10_i64 << 20}),
         );
         if fragments.len() > 1 {
             format.insert(
@@ -1287,6 +1299,10 @@ fn multi_part_flv(
             .flatten()
             .map(|(key, value)| (key.as_str(), value.clone()))
             .collect();
+        fields.push((
+            "downloader_options",
+            json!({"http_chunk_size": 10_i64 << 20}),
+        ));
         fields.push(("format_id", format_id.clone()));
         let part_format = super::dict_format(fields, NAME, &entry_id)?;
         let subtitles = if index == 0 {
@@ -2090,6 +2106,10 @@ impl Extractor for BilibiliAudio {
             int(play_data.get("size")).map_or(Value::Null, Value::from),
         );
         format.insert("vcodec".into(), "none".into());
+        format.insert(
+            "downloader_options".into(),
+            json!({"http_chunk_size": 10_i64 << 20}),
+        );
         format.insert("http_headers".into(), json!({"Referer": page.as_str()}));
         let formats = vec![format_from(format, &au_id)?];
 

@@ -51,10 +51,11 @@ pub(super) struct ClientResponse {
 
 /// The `n`/signature solver upstream calls through `solve_js_challenges`.
 pub(super) trait Solver {
-    /// Solve every challenge at once; `n` maps challenges to results and
-    /// `sig` maps signature lengths to permutations (`spec`).
+    /// Solve every challenge for `player_url` at once; `n` maps challenges to
+    /// results and `sig` maps signature lengths to permutations (`spec`).
     fn solve(
         &mut self,
+        player_url: Option<&str>,
         n: &BTreeSet<String>,
         sig: &BTreeSet<usize>,
     ) -> (HashMap<String, String>, HashMap<usize, Vec<usize>>);
@@ -219,7 +220,7 @@ impl Language {
 pub(super) struct Context<'a> {
     pub client: &'a reqwest::blocking::Client,
     pub video_id: &'a str,
-    pub player_url: Option<&'a str>,
+    pub player_url_map: &'a HashMap<&'static str, String>,
     pub live_status: Option<&'a str>,
     pub duration: Option<i64>,
     pub verbose: bool,
@@ -513,9 +514,16 @@ pub(super) fn extract(
     let mut res_qualities: Vec<(i64, Option<String>)> = vec![(0, None)];
     let mut subtitles = crate::Subtitles::default();
 
-    // First pass: every n and signature challenge, solved at once later.
-    let mut n_challenges: BTreeSet<String> = BTreeSet::new();
-    let mut s_challenges: BTreeSet<usize> = BTreeSet::new();
+    // First pass: every n and signature challenge grouped by client player_url,
+    // preserving first-seen player_url order, solved at once later.
+    let mut player_urls: Vec<Option<String>> = Vec::new();
+    let mut n_challenges: HashMap<Option<String>, BTreeSet<String>> = HashMap::new();
+    let mut s_challenges: HashMap<Option<String>, BTreeSet<usize>> = HashMap::new();
+    let mut track_player = |key: &Option<String>| {
+        if !player_urls.contains(key) {
+            player_urls.push(key.clone());
+        }
+    };
     for response in responses {
         let Some(data) = response
             .response
@@ -524,6 +532,7 @@ pub(super) fn extract(
         else {
             continue;
         };
+        let player_url = context.player_url_map.get(response.client).cloned();
         for key in ["formats", "adaptiveFormats"] {
             for stream in data
                 .get(key)
@@ -547,11 +556,19 @@ pub(super) fn extract(
                         .and_then(|values| values.first())
                         .and_then(|url| super::super::json_ld::url_or_none(url));
                     if let Some(s) = cipher.get("s").and_then(|values| values.first()) {
-                        s_challenges.insert(s.chars().count());
+                        track_player(&player_url);
+                        s_challenges
+                            .entry(player_url.clone())
+                            .or_default()
+                            .insert(s.chars().count());
                     }
                 }
                 if let Some(n) = url.as_deref().and_then(|url| query_value(url, "n")) {
-                    n_challenges.insert(n);
+                    track_player(&player_url);
+                    n_challenges
+                        .entry(player_url.clone())
+                        .or_default()
+                        .insert(n);
                 }
             }
         }
@@ -561,7 +578,11 @@ pub(super) fn extract(
                 .and_then(Value::as_str)
                 .and_then(manifest_n_challenge)
             {
-                n_challenges.insert(n);
+                track_player(&player_url);
+                n_challenges
+                    .entry(player_url.clone())
+                    .or_default()
+                    .insert(n);
             }
         }
     }
@@ -584,6 +605,7 @@ pub(super) fn extract(
             continue;
         };
         let client_name = response.client;
+        let player_url = context.player_url_map.get(client_name).cloned();
         let config = innertube::client(client_name);
         let policy = |proto: &str| -> Policy {
             config.map_or_else(Policy::default, |config| match proto {
@@ -662,7 +684,7 @@ pub(super) fn extract(
                     encrypted = cipher.get("s").and_then(|values| values.first()).cloned();
                     if cipher.is_empty()
                         || url.is_none()
-                        || !(context.skip_player_js || context.player_url.is_some())
+                        || !(context.skip_player_js || player_url.is_some())
                         || encrypted.is_none()
                     {
                         let template = |prefix: &str, reason: &str| {
@@ -711,11 +733,13 @@ pub(super) fn extract(
                     let (_, sig) = solve_once(
                         &mut solved,
                         solver,
+                        &player_urls,
                         &n_challenges,
                         &s_challenges,
                         context.video_id,
                     );
-                    let Some(spec) = sig.get(&encrypted.chars().count()) else {
+                    let Some(spec) = sig.get(&(player_url.clone(), encrypted.chars().count()))
+                    else {
                         continue;
                     };
                     let chars: Vec<char> = encrypted.chars().collect();
@@ -736,11 +760,12 @@ pub(super) fn extract(
                     let (solutions, _) = solve_once(
                         &mut solved,
                         solver,
+                        &player_urls,
                         &n_challenges,
                         &s_challenges,
                         context.video_id,
                     );
-                    let Some(result) = solutions.get(&n) else {
+                    let Some(result) = solutions.get(&(player_url.clone(), n)) else {
                         continue;
                     };
                     url = set_query(&url, "n", result);
@@ -870,11 +895,12 @@ pub(super) fn extract(
                 let (solutions, _) = solve_once(
                     &mut solved,
                     solver,
+                    &player_urls,
                     &n_challenges,
                     &s_challenges,
                     context.video_id,
                 );
-                if let Some(result) = solutions.get(n) {
+                if let Some(result) = solutions.get(&(player_url.clone(), n.clone())) {
                     path = path.replace(&format!("/n/{n}"), &format!("/n/{result}"));
                     solved_n = path.contains(result.as_str());
                 }
@@ -1067,35 +1093,62 @@ pub(super) fn extract(
     })
 }
 
-type Solved = (HashMap<String, String>, HashMap<usize, Vec<usize>>);
+type Solved = (
+    HashMap<(Option<String>, String), String>,
+    HashMap<(Option<String>, usize), Vec<usize>>,
+);
 
-/// `solve_js_challenges`: every challenge at once on first use, with
-/// upstream's warnings for any left unsolved.
+/// `solve_js_challenges`: every challenge at once on first use (grouped per
+/// `player_url`), with upstream's warnings for any left unsolved.
 fn solve_once<'a>(
     solved: &'a mut Option<Solved>,
     solver: &mut dyn Solver,
-    n_challenges: &BTreeSet<String>,
-    s_challenges: &BTreeSet<usize>,
+    player_urls: &[Option<String>],
+    n_challenges: &HashMap<Option<String>, BTreeSet<String>>,
+    s_challenges: &HashMap<Option<String>, BTreeSet<usize>>,
     video_id: &str,
 ) -> &'a Solved {
     solved.get_or_insert_with(|| {
-        let (n, sig) = if n_challenges.is_empty() && s_challenges.is_empty() {
-            (HashMap::new(), HashMap::new())
-        } else {
-            solver.solve(n_challenges, s_challenges)
-        };
+        let mut all_n = HashMap::new();
+        let mut all_sig = HashMap::new();
+        let empty_n = BTreeSet::new();
+        let empty_s = BTreeSet::new();
+        for player_url in player_urls {
+            let n_set = n_challenges.get(player_url).unwrap_or(&empty_n);
+            let s_set = s_challenges.get(player_url).unwrap_or(&empty_s);
+            if n_set.is_empty() && s_set.is_empty() {
+                continue;
+            }
+            let (n_res, s_res) = solver.solve(player_url.as_deref(), n_set, s_set);
+            for (k, v) in n_res {
+                all_n.insert((player_url.clone(), k), v);
+            }
+            for (k, v) in s_res {
+                all_sig.insert((player_url.clone(), k), v);
+            }
+        }
         let help = "Ensure you have a supported JavaScript runtime and challenge solver script distribution installed. Review any warnings presented before this message. For more details, refer to  https://github.com/yt-dlp/yt-dlp/wiki/EJS";
-        if s_challenges.iter().any(|length| !sig.contains_key(length)) {
+        let any_unsolved_sig = s_challenges.iter().any(|(player_url, lengths)| {
+            lengths
+                .iter()
+                .any(|length| !all_sig.contains_key(&(player_url.clone(), *length)))
+        });
+        if any_unsolved_sig {
             crate::screen::warning_once(&format!(
-                "[youtube] {video_id}: Signature solving failed: Some formats may be missing. {help}"
+                "[youtube] {video_id}: Signature solving failed: Some (or all) formats may be missing. {help}"
             ));
         }
-        if n_challenges.iter().any(|challenge| !n.contains_key(challenge)) {
+        let any_unsolved_n = n_challenges.iter().any(|(player_url, challenges)| {
+            challenges
+                .iter()
+                .any(|challenge| !all_n.contains_key(&(player_url.clone(), challenge.clone())))
+        });
+        if any_unsolved_n {
             crate::screen::warning_once(&format!(
-                "[youtube] {video_id}: n challenge solving failed: Some formats may be missing. {help}"
+                "[youtube] {video_id}: n challenge solving failed: Some (or all) formats may be missing. {help}"
             ));
         }
-        (n, sig)
+        (all_n, all_sig)
     })
 }
 

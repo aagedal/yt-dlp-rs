@@ -20,7 +20,7 @@ class DashComparisonTests(unittest.TestCase):
             {"format_id": "0", "manifest_url": ORIGIN + "/manifest.mpd", "ext": "mp4",
              "width": 640, "height": 360, "tbr": 500.0, "fps": None, "language": None,
              "format_note": "DASH video", "container": "mp4_dash", "vcodec": "avc1",
-             "acodec": "none", "dynamic_range": None, "url": ORIGIN + "/manifest.mpd",
+             "acodec": "none", "dynamic_range": None, "aspect_ratio": 1.78, "url": ORIGIN + "/manifest.mpd",
              "fragment_base_url": ORIGIN + "/base/",
              "fragments": [{"path": "init.mp4"}, {"path": "segment.m4s?token=one", "duration": 1.0}],
              "protocol": "http_dash_segments", "manifest_stream_number": 0,

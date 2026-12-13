@@ -104,7 +104,19 @@ impl Batch {
         })
         .map_err(|e| e.to_string())?;
         let script = format!(
-            "{LIB}\nObject.assign(globalThis, lib);\n{CORE}\nconsole.log(JSON.stringify(jsc({payload})));\n"
+            "{LIB}\n\
+            function require(name) {{\n\
+              const result = (lib?.lib ?? lib)[name];\n\
+              if (!result) {{\n\
+                throw `Missing library: ${{name}}`;\n\
+              }}\n\
+              return result;\n\
+            }}\n\
+            if (typeof structuredClone !== \"function\") {{\n\
+              function structuredClone(x) {{ return JSON.parse(JSON.stringify(x)); }}\n\
+            }}\n\
+            {CORE}\n\
+            console.log(JSON.stringify(jsc.default({payload})));\n"
         );
         if script.len() > MAX_STDIN {
             return Err("solver stdin exceeds 16 MiB".into());
@@ -429,7 +441,19 @@ mod tests {
         let batch = Batch::new(player, &[(Kind::N, challenge)]).unwrap();
         let script = batch.script().unwrap();
         let prefix = format!(
-            "{LIB}\nObject.assign(globalThis, lib);\n{CORE}\nconsole.log(JSON.stringify(jsc("
+            "{LIB}\n\
+            function require(name) {{\n\
+              const result = (lib?.lib ?? lib)[name];\n\
+              if (!result) {{\n\
+                throw `Missing library: ${{name}}`;\n\
+              }}\n\
+              return result;\n\
+            }}\n\
+            if (typeof structuredClone !== \"function\") {{\n\
+              function structuredClone(x) {{ return JSON.parse(JSON.stringify(x)); }}\n\
+            }}\n\
+            {CORE}\n\
+            console.log(JSON.stringify(jsc.default("
         );
         let payload = script
             .strip_prefix(&prefix)

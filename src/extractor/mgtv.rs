@@ -22,7 +22,7 @@ const NAME: &str = "MangoTV";
 const KEY: &str = "MGTV";
 
 static VALID_URL: LazyLock<UrlRegex> = LazyLock::new(|| {
-    UrlRegex::ascii(r"^https?://(?:w(?:ww)?\.)?mgtv\.com/[bv]/(?:[^/]+/)*(?P<id>\d+)\.html")
+    UrlRegex::ascii(r"^https?://(?:w(?:ww)?\.)?mgtv\.com/[bsv]/(?:[^/?#]+/)*(?P<id>\d+)\.html")
 });
 static TBR: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"_(\d+)_mp4/").unwrap());
 
@@ -319,6 +319,7 @@ mod tests {
     #[test]
     fn urls_follow_upstream_valid_url() {
         assert!(suitable("https://www.mgtv.com/b/340/3116640.html"));
+        assert!(suitable("https://www.mgtv.com/s/3186780.html"));
         assert!(suitable(
             "https://w.mgtv.com/b/427837/15588271.html?fpa=33318"
         ));

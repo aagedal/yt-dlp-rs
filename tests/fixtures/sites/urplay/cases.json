@@ -12,25 +12,13 @@
   ]
  },
  {
-  "url": "https://urplay.se/program/3-ingen",
+  "url": "https://urplay.se/program/3-geo",
   "args": [
    "-j"
   ]
  },
  {
-  "url": "https://urplay.se/program/4-legacy",
-  "args": [
-   "-j"
-  ]
- },
- {
-  "url": "https://urplay.se/program/5-tom",
-  "args": [
-   "-j"
-  ]
- },
- {
-  "url": "https://urplay.se/program/6-nohls",
+  "url": "https://urplay.se/program/4-nopage",
   "args": [
    "-j"
   ]

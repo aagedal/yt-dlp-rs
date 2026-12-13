@@ -450,7 +450,25 @@ fn metadata(webpage: &str, video_id: &str) -> Map<String, Value> {
     let title = first_text("/title/text");
     // An empty media title or message (reels) falls back like `or`.
     let description = first_text("/creation_story/comet_sections/message/story/message/text")
-        .filter(|text| !text.is_empty());
+        .filter(|text| !text.is_empty())
+        .or_else(|| {
+            post.iter().find_map(|entry| {
+                let has_video = entry
+                    .get("attachments")
+                    .into_iter()
+                    .flat_map(children)
+                    .filter_map(|att| att.get("media"))
+                    .any(|m| str_or_none(m.get("id")).as_deref() == Some(video_id));
+                if !has_video {
+                    return None;
+                }
+                entry
+                    .pointer("/message/text")
+                    .and_then(Value::as_str)
+                    .map(|text| text.trim().to_owned())
+                    .filter(|text| !text.is_empty())
+            })
+        });
     // `_search_json_ld(webpage, video_id, default={})`.
     let mut info = super::json_ld::search(webpage);
     // `title or info_json_ld.get('title') or page_title`.
@@ -1275,6 +1293,12 @@ fn pagelet_video_data(webpage: &str, id: &str) -> Vec<Value> {
     jsmods_video_data(parse_json(&crate::js_to_json::js_to_json(text), id).as_ref())
 }
 
+/// `FacebookBaseIE._is_logged_in`.
+fn is_logged_in() -> bool {
+    crate::cookies::get_cookie("https://www.facebook.com/", "c_user").is_some()
+        && crate::cookies::get_cookie("https://www.facebook.com/", "xs").is_some()
+}
+
 /// The tahoe player's `for (;;);` payload (a secondary POST request).
 fn tahoe_video_data(client: &Client, id: &str, webpage: &str) -> Result<Vec<Value>> {
     let url = Url::parse(&format!(
@@ -1292,6 +1316,13 @@ fn tahoe_video_data(client: &Client, id: &str, webpage: &str) -> Result<Vec<Valu
         ("fb_dtsg".into(), group(&DTSG_TOKEN, "")),
     ]);
     crate::screen::screen(&format!("[{NAME}] {id}: Downloading webpage"));
+    let _impersonate = if is_logged_in() {
+        crate::impersonate::require(&["chrome-99"]).map_err(|msg| fail(id, &msg))?
+    } else {
+        crate::impersonate::attempt(&["chrome-99"], |msg| {
+            crate::screen::warning_once(&format!("[{NAME}] {msg}"))
+        })
+    };
     let text = post_form(client, &url, id, "webpage", body)?;
     let js = TAHOE_JS
         .captures(&text)
@@ -1690,6 +1721,12 @@ impl Extractor for Facebook {
             video_data = tahoe_video_data(client, &video_id, &webpage)?;
         }
         if video_data.is_empty() {
+            if is_logged_in() {
+                return Err(fail(
+                    &video_id,
+                    &format!("No video found; {}", crate::BUG_REPORTS_MESSAGE),
+                ));
+            }
             if is_age_gated(&webpage) {
                 return Err(fail(
                     &video_id,
@@ -1698,14 +1735,6 @@ impl Extractor for Facebook {
                         None,
                         None,
                     ),
-                ));
-            }
-            if crate::cookies::get_cookie("https://www.facebook.com/", "c_user").is_some()
-                && crate::cookies::get_cookie("https://www.facebook.com/", "xs").is_some()
-            {
-                return Err(fail(
-                    &video_id,
-                    &format!("No video found; {}", crate::BUG_REPORTS_MESSAGE),
                 ));
             }
             let hint = super::login::login_hint(None, None);

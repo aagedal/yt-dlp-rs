@@ -46,9 +46,18 @@ fn unsupported(what: &str) -> Error {
 
 /// `smuggle_url(url, data)`.
 pub(crate) fn smuggle(url: &str, data: &Value) -> String {
+    let (bare, mut merged) = unsmuggle(url);
+    let payload = if let Some(object) = data.as_object() {
+        for (key, value) in object {
+            merged.insert(key.clone(), value.clone());
+        }
+        Value::Object(merged)
+    } else {
+        data.clone()
+    };
     format!(
-        "{url}#__youtubedl_smuggle={}",
-        super::html5::quote_plus(&crate::output::python_json_dumps(data))
+        "{bare}#__youtubedl_smuggle={}",
+        super::html5::quote_plus(&crate::output::python_json_dumps(&payload))
     )
 }
 

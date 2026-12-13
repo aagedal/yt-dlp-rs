@@ -21,7 +21,7 @@ const NAME: &str = "TV4";
 
 static VALID_URL: LazyLock<UrlRegex> = LazyLock::new(|| {
     UrlRegex::ascii(
-        r"^https?://(?:www\.)?(?:tv4\.se/(?:[^/]+)/klipp/(?:.*)-|tv4play\.se/(?:(?:program|barn)/(?:(?:[^/]+/){1,2}|(?:[^\?]+)\?video_id=)|iframe/video/|film/|sport/|))(?P<id>[0-9]+)",
+        r"^https?://(?:www\.)?(?:tv4\.se/(?:[^/]+)/klipp/(?:.*)-|tv4play\.se/(?:(?:program|barn)/(?:(?:[^/#?]+/){0,2}|(?:[^\?]+)\?video_id=)|(?:iframe/)?video/|film/|sport/|))(?P<id>[0-9a-f]+)",
     )
 });
 static ISM_PATH: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\.ism/.*?\.m3u8").unwrap());
@@ -219,9 +219,18 @@ mod tests {
             "http://www.tv4play.se/program/farang/3922081",
             "https://www.tv4play.se/program/nyheterna/avsnitt/13315940",
             "https://www.tv4play.se/13315940",
+            "https://www.tv4play.se/video/9d7569da9c02ace75cfa/onsdag-9-december-15-00",
         ] {
             assert!(suitable(url), "{url}");
         }
+        assert_eq!(
+            &VALID_URL
+                .captures(
+                    "https://www.tv4play.se/video/9d7569da9c02ace75cfa/onsdag-9-december-15-00"
+                )
+                .unwrap()["id"],
+            "9d7569da9c02ace75cfa"
+        );
         assert_eq!(
             &VALID_URL
                 .captures(

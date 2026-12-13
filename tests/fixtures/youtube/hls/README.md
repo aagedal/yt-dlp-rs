@@ -19,7 +19,7 @@ challenge plumbing, asserting the rewritten manifest path and preserved
 parity.
 
 Reference: official yt-dlp commit
-`6f73a8d1664a58cdef8c25f01ffb5ab9cf730408`, particularly
+`86991dfea6bcfd83eb25c29579026f60460aed13`, particularly
 `yt_dlp/extractor/youtube/_base.py` WEB protocol token policies and
 `yt_dlp/extractor/youtube/_video.py` manifest discovery/path-n handling.
 

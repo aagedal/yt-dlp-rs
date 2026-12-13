@@ -6,7 +6,7 @@ match). Four malformed late fallback branches must raise syntax errors during
 construction, even though their first branch would otherwise succeed.
 
 Reference: official yt-dlp commit
-`6f73a8d1664a58cdef8c25f01ffb5ab9cf730408`, `YoutubeDL.build_format_selector`
+`86991dfea6bcfd83eb25c29579026f60460aed13`, `YoutubeDL.build_format_selector`
 in `yt_dlp/YoutubeDL.py`:
 
 - Around 2390: recursive grouping, merge and fallback parser.

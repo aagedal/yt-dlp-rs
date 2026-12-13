@@ -52,5 +52,17 @@
   "args": [
    "-j"
   ]
+ },
+ {
+  "url": "https://www.pm-wissen.com/videos/aa-dash1/",
+  "args": [
+   "-J"
+  ]
+ },
+ {
+  "url": "https://www.pm-wissen.com/videos/aa-badext1/",
+  "args": [
+   "-j"
+  ]
  }
 ]

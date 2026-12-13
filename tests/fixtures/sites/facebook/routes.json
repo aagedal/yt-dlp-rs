@@ -153,6 +153,13 @@
    "body_file": "reel_empty_title.html"
   },
   {
+   "url": "https://www.facebook.com/watch/?v=1212121213&_rdr",
+   "headers": {
+    "Content-Type": "text/html; charset=utf-8"
+   },
+   "body_file": "logged_in_description.html"
+  },
+  {
    "url": "https://video.xx.fbcdn.net/v/prog-hd.mp4",
    "headers": {
     "Content-Type": "video/mp4"

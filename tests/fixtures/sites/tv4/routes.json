@@ -114,6 +114,20 @@
    "body_file": "manifest.mpd"
   },
   {
+   "url": "https://playback2.a2d.tv/asset/9d7569da9c02ace75cfa?service=tv4&device=browser&protocol=hls%2Cdash&drm=widevine",
+   "headers": {
+    "Content-Type": "application/json"
+   },
+   "body_file": "asset-3922081.json"
+  },
+  {
+   "url": "https://playback2.a2d.tv/play/9d7569da9c02ace75cfa?service=tv4&device=browser&protocol=hls",
+   "headers": {
+    "Content-Type": "application/json"
+   },
+   "body_file": "play-3922081.json"
+  },
+  {
    "url": "https://tv4-vod.example.test/vod/13315940.ism/Manifest?t=abc",
    "headers": {
     "Content-Type": "text/xml"

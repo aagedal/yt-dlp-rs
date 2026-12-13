@@ -60,5 +60,12 @@
   "args": [
    "-j"
   ]
+ },
+ {
+  "url": "https://www.tv4play.se/video/9d7569da9c02ace75cfa/onsdag-9-december-15-00",
+  "args": [
+   "--print",
+   "%(id)s|%(title)s|%(format_id)s"
+  ]
  }
 ]

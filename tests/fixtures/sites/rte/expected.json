@@ -1,5 +1,5 @@
 {
- "upstream_commit": "6f73a8d1664a58cdef8c25f01ffb5ab9cf730408",
+ "upstream_commit": "86991dfea6bcfd83eb25c29579026f60460aed13",
  "cases": [
   {
    "url": "http://www.rte.ie/player/ie/show/iwitness-862/10478715/",
@@ -85,7 +85,7 @@
    "exit": 1,
    "stdout": [],
    "stderr": [
-    "WARNING: [rte:radio] 998: Failed to parse JSON: Expecting value in '': line 1 column 1 (char 0)",
+    "WARNING: [rte:radio] 998: Failed to parse JSON: Expecting value in '<html>Not ': line 1 column 1 (char 0)",
     "ERROR: [rte:radio] 998: Unable to download JSON metadata: HTTP Error 404: Not Found (caused by <HTTPError 404: Not Found>)"
    ],
    "files": {}

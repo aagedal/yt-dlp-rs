@@ -1214,6 +1214,37 @@ impl Periods {
                 let byte_index = direct
                     .as_ref()
                     .and_then(|_| segment_base(&[representation, adaptation, period]));
+                let width = dimension("width")?;
+                let height = dimension("height")?;
+                let aspect_ratio = if content_type == "video"
+                    && let (Some(w), Some(h)) = (width, height)
+                    && w > 0
+                    && h > 0
+                {
+                    let round2 = |v: f64| -> Option<f64> {
+                        v.is_finite()
+                            .then(|| format!("{v:.2}").parse::<f64>().ok())
+                            .flatten()
+                    };
+                    let mut ratio = round2(f64::from(w) / f64::from(h));
+                    if let Some(sar) = attrs.get("sar")
+                        && let Some((num, den)) = sar.split_once(':')
+                        && !num.is_empty()
+                        && !den.is_empty()
+                        && num.bytes().all(|b| b.is_ascii_digit())
+                        && den.bytes().all(|b| b.is_ascii_digit())
+                        && let (Ok(num), Ok(den)) = (num.parse::<f64>(), den.parse::<f64>())
+                        && den > 0.0
+                    {
+                        let sar_ratio = (f64::from(w) * num) / (f64::from(h) * den);
+                        if sar_ratio.is_finite() && sar_ratio > 0.0 {
+                            ratio = round2(sar_ratio);
+                        }
+                    }
+                    ratio
+                } else {
+                    None
+                };
                 self.merge(VideoFormat {
                     byte_index,
                     http_headers: None,
@@ -1242,7 +1273,7 @@ impl Periods {
                     audio_channels: None,
                     resolution: None,
                     format: None,
-                    aspect_ratio: None,
+                    aspect_ratio,
                     format_id,
                     url: direct.clone().unwrap_or_else(|| manifest.clone()),
                     // Upstream `mimetype2ext(mime_type)`.
@@ -1267,8 +1298,8 @@ impl Periods {
                         None
                     },
                     tbr,
-                    width: dimension("width")?,
-                    height: dimension("height")?,
+                    width,
+                    height,
                     filesize: None,
                     fragments,
                 })?;

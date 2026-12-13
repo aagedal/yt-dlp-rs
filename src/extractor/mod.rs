@@ -3941,13 +3941,25 @@ pub(crate) fn is_valid_url(
     id: &str,
     item: &str,
 ) -> Result<bool> {
+    is_valid_url_headers(client, url, extractor, id, item, &[])
+}
+
+/// [`is_valid_url`] with request headers (`headers=`).
+pub(crate) fn is_valid_url_headers(
+    client: &Client,
+    url: &str,
+    extractor: &str,
+    id: &str,
+    item: &str,
+    headers: &[(&str, &str)],
+) -> Result<bool> {
     let url = proto_relative_http(url);
     if !(url.starts_with("http://") || url.starts_with("https://")) {
         return Ok(true);
     }
     let parsed = Url::parse(&url)?;
     crate::screen::screen(&format!("[{extractor}] {id}: Checking {item} URL"));
-    match direct::request_with_headers(client, &parsed, None, &[]) {
+    match direct::request_with_headers(client, &parsed, None, headers) {
         Ok(_) => Ok(true),
         Err(
             error @ (crate::Error::Http(_)
@@ -3979,7 +3991,28 @@ pub(crate) fn check_formats(
         } else {
             format!("{} video format", format.format_id)
         };
-        if is_valid_url(client, format.url.as_str(), extractor, id, &item)? {
+        let owned_headers: Vec<(String, String)> = format
+            .http_headers
+            .as_ref()
+            .map(|headers| {
+                headers
+                    .iter()
+                    .filter_map(|(k, v)| v.as_str().map(|s| (k.clone(), s.to_owned())))
+                    .collect()
+            })
+            .unwrap_or_default();
+        let header_refs: Vec<(&str, &str)> = owned_headers
+            .iter()
+            .map(|(k, v)| (k.as_str(), v.as_str()))
+            .collect();
+        if is_valid_url_headers(
+            client,
+            format.url.as_str(),
+            extractor,
+            id,
+            &item,
+            &header_refs,
+        )? {
             kept.push(format);
         }
     }

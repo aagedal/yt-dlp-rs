@@ -383,6 +383,7 @@ EWETVLive	EWETVLive	1
 EWETVRecordings	EWETVRecordings	1
 EbaumsWorld	EbaumsWorld	1
 Ebay	Ebay	1
+ebay:live	EbayLive	1
 egghead:course	EggheadCourse	1
 egghead:lesson	EggheadLesson	1
 eggs:artist	EggsArtist	1
@@ -863,7 +864,7 @@ NRKTVEpisodes	NRKTVEpisodes	1
 NRKTV	NRKTV	1
 NRKTVSeason	NRKTVSeason	1
 NRKTVSeries	NRKTVSeries	1
-NRLTV	NRLTV	1
+nrlwatch	NRLTV	1
 nts.live	NTSLive	1
 cu.ntv.co.jp	NTVCoJpCU	1
 n-tv.de	NTVDe	1
@@ -1220,6 +1221,8 @@ sbs.co.kr:allvod_program	SBSCoKrAllvodProgram	1
 sbs.co.kr	SBSCoKr	1
 sbs.co.kr:programs_vod	SBSCoKrProgramsVod	1
 SBS	SBS	1
+SPWNCrew	SPWNCrew	1
+SPWN	SPWN	1
 SRGSSR	SRGSSR	1
 SRGSSRPlay	SRGSSRPlay	1
 sr:mediathek	SRMediathek	1
@@ -1347,6 +1350,7 @@ StreamCZ	StreamCZ	1
 Streamable	Streamable	1
 StreetVoice	StreetVoice	1
 Stripchat	Stripchat	1
+Studyflix	Studyflix	1
 Subsplash	Subsplash	1
 subsplash:playlist	SubsplashPlaylist	1
 Substack	Substack	1

@@ -43,10 +43,6 @@ static INITIALS: LazyLock<Regex> = LazyLock::new(|| {
     .unwrap()
 });
 static HEIGHT: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^(\d+)[pP]").unwrap());
-static HEX: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^[0-9a-fA-F]{12,}$").unwrap());
-static HEX_ANY: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^[0-9a-fA-F]+$").unwrap());
-static CIPHERED_PATH: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"^/(?P<hex>[0-9a-fA-F]{12,})(?P<rem>[/,].+)$").unwrap());
 static ENTRY_TAG: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r#"(<a[^>]+class=["'].*?\bvideo-thumb__image-container[^>]+>)"#).unwrap()
 });
@@ -63,17 +59,21 @@ pub fn user_suitable(url: &str) -> bool {
     USER_URL.is_match(url)
 }
 
-/// `_ByteGenerator`: the site's keystream algorithms 1 to 7 (`uint32` state).
+const TABLE: &[u8; 64] = b"mK5kEwoGMevnTQcqLdYz-jt394J6xy_10hSIPAROBW8lCUrZiHVDp2gNufsbX7aF";
+const KEY: u32 = 1_237_489_019;
+const ORDER: [u8; 6] = [4, 5, 1, 0, 2, 3];
+
+/// `_ByteGenerator`: the site's keystream algorithms 0 to 5 (`uint32` state).
 struct ByteGenerator {
     algorithm: u8,
     state: u32,
 }
 
 impl ByteGenerator {
-    fn new(algorithm: u8, seed: i32) -> Option<Self> {
-        (1..=7).contains(&algorithm).then_some(Self {
+    fn new(algorithm: u8, seed: u32) -> Option<Self> {
+        (0..=5).contains(&algorithm).then_some(Self {
             algorithm,
-            state: seed as u32,
+            state: seed,
         })
     }
 
@@ -84,109 +84,97 @@ impl ByteGenerator {
     fn step(&mut self) -> u32 {
         let s = self.state;
         match self.algorithm {
+            0 => {
+                let s = s.wrapping_add(0x8164_d35d);
+                self.state = s;
+                let e = (s ^ (s >> 15)).wrapping_mul(0x37c8_2373);
+                let e = (e ^ (e >> 13)).wrapping_mul(0x0a49_55d1);
+                e ^ (e >> 16)
+            }
             1 => {
-                self.state = s.wrapping_mul(1664525).wrapping_add(1013904223);
-                self.state
+                let s = s.wrapping_mul(0xc256_9a5d).wrapping_add(0x0299_b133);
+                self.state = s;
+                (s ^ (s >> 17)) >> (((s >> 28) + 8) % 32)
             }
             2 => {
-                let mut x = s ^ (s << 13);
-                x ^= x >> 17;
-                x ^= x << 5;
-                self.state = x;
-                x
+                let s = s.wrapping_add(0x697d_0bb7);
+                self.state = s;
+                let e = s ^ (s << 7);
+                (e ^ (e >> 11)).wrapping_mul(0xfb43_a483) >> 19
             }
             3 => {
-                let mut x = s.wrapping_add(0x9e3779b9);
-                self.state = x;
-                x ^= x >> 16;
-                x = x.wrapping_mul(0x85ebca77);
-                x ^= x >> 13;
-                x = x.wrapping_mul(0xc2b2ae3d);
-                x ^ (x >> 16)
+                let s = s.wrapping_add(0xe593_9839);
+                self.state = s;
+                let e = (s.rotate_left(11) ^ s).wrapping_add(0x2965_c351);
+                (e ^ (e >> 12)).wrapping_mul(0x0228_ce65) >> 21
             }
             4 => {
-                let mut x = s.wrapping_add(0x6d2b79f5);
-                self.state = x;
-                x = x.rotate_left(7);
-                x = x.wrapping_add(0x9e3779b9);
-                x ^= x >> 11;
-                x.wrapping_mul(0x27d4eb2d)
-            }
-            5 => {
-                let mut x = s ^ (s << 7);
-                x ^= x >> 9;
-                x ^= x << 8;
-                x = x.wrapping_add(0xa5a5a5a5);
-                self.state = x;
-                x
-            }
-            6 => {
-                let x = s.wrapping_mul(0x2c9277b5).wrapping_add(0xac564b05);
-                self.state = x;
-                let mixed = x ^ (x >> 18);
-                let shift = (x >> 27) & 31;
-                mixed >> shift
+                let s = s.wrapping_mul(0xaada_d1e9).wrapping_add(0xec5e_86a1);
+                self.state = s;
+                (s ^ (s >> 13)).rotate_left((32 - (s >> 27)) % 32)
             }
             _ => {
-                let x = s.wrapping_add(0x9e3779b9);
-                self.state = x;
-                let mut e = x ^ (x << 5);
-                e = e.wrapping_mul(0x7feb352d);
-                e ^= e >> 15;
-                e.wrapping_mul(0x846ca68b)
+                let s = s.wrapping_add(0xa645_b893);
+                self.state = s;
+                let e = s.wrapping_mul(0x6a07_7c9d);
+                let e = (e ^ (e >> 16)).wrapping_mul(0xd6ea_4269);
+                let sum = u64::from(e ^ (e >> 12)) + u64::from(s >> 7);
+                (sum >> 8) as u32
             }
         }
     }
 }
 
-/// `_decipher_hex_string`: `None` (with a warning) for an unknown algorithm.
-fn decipher_hex(hex: &str, format_id: &str) -> Option<String> {
-    let bytes: Vec<u8> = (0..hex.len() / 2)
-        .filter_map(|index| u8::from_str_radix(&hex[index * 2..index * 2 + 2], 16).ok())
-        .collect();
-    if bytes.len() < 5 {
-        return None;
-    }
-    let seed = i32::from_le_bytes([bytes[1], bytes[2], bytes[3], bytes[4]]);
-    let Some(mut generator) = ByteGenerator::new(bytes[0], seed) else {
-        crate::screen::warning(&format!(
-            "[{NAME}] Skipping format \"{format_id}\": Unknown algorithm ID \"{}\"",
-            bytes[0]
-        ));
-        return None;
-    };
-    Some(
-        bytes[5..]
-            .iter()
-            .map(|byte| char::from(byte ^ generator.next_byte()))
-            .collect(),
-    )
-}
-
-/// `_decipher_format_url`: a hex ciphertext or a URL with one in its path.
+/// `_decipher_format_url`: custom-alphabet base64 + keystream decryption.
 fn decipher_format_url(format_url: &str, format_id: &str) -> Option<String> {
-    if HEX.is_match(format_url) {
-        return decipher_hex(format_url, format_id);
-    }
-    let Ok(parsed) = Url::parse(format_url) else {
-        if HEX_ANY.is_match(format_url) {
-            return None;
+    let mut byte_data = Vec::with_capacity(format_url.len() * 3 / 4);
+    for chunk in format_url.as_bytes().chunks(4) {
+        let mut value: u32 = 0;
+        for i in 0..4 {
+            let byte = chunk.get(i).copied().unwrap_or(TABLE[0]);
+            let Some(digit) = TABLE.iter().position(|&b| b == byte) else {
+                crate::screen::warning(&format!(
+                    "[{NAME}] Skipping format \"{format_id}\": Invalid token"
+                ));
+                return None;
+            };
+            value = (value << 6) | (digit as u32);
         }
+        let bytes = value.to_be_bytes();
+        // `to_bytes(3, 'big')[:len(group) - 1]`.
+        let take = chunk.len().saturating_sub(1);
+        byte_data.extend_from_slice(&bytes[1..1 + take]);
+    }
+    if byte_data.len() <= 4 {
         crate::screen::warning(&format!(
-            "[{NAME}] Skipping format \"{format_id}\": invalid ciphertext"
+            "[{NAME}] Skipping format \"{format_id}\": Invalid token"
+        ));
+        return None;
+    }
+    let tail = &byte_data[byte_data.len() - 4..];
+    let seed = u32::from_le_bytes([tail[0], tail[1], tail[2], tail[3]]) ^ KEY;
+    let algo_index = ((seed.wrapping_mul(0xe898_0ba3) >> 16) % 6) as usize;
+    let algo_id = ORDER[algo_index];
+    let Some(mut generator) = ByteGenerator::new(algo_id, seed.wrapping_add(KEY)) else {
+        crate::screen::warning(&format!(
+            "[{NAME}] Skipping format \"{format_id}\": Unknown algorithm ID \"{algo_id}\""
         ));
         return None;
     };
-    let Some(found) = CIPHERED_PATH.captures(parsed.path()) else {
-        crate::screen::warning(&format!(
-            "[{NAME}] Skipping format \"{format_id}\": unsupported URL format"
-        ));
-        return None;
-    };
-    let deciphered = decipher_hex(&found["hex"], format_id)?;
-    let mut result = parsed.clone();
-    result.set_path(&format!("/{deciphered}{}", &found["rem"]));
-    Some(result.to_string())
+    let mut output: Vec<u8> = byte_data[..byte_data.len() - 4]
+        .iter()
+        .map(|byte| byte ^ generator.next_byte())
+        .collect();
+    output.pop();
+    if let Ok(decoded) = std::str::from_utf8(&output)
+        && let Some(url) = super::json_ld::url_or_none(decoded)
+    {
+        return Some(url.to_owned());
+    }
+    crate::screen::warning(&format!(
+        "[{NAME}] Skipping format \"{format_id}\": Unable to decipher URL"
+    ));
+    None
 }
 
 /// `url_result(url, ie=...)` as a playlist entry (its `ie_key` only).
@@ -415,7 +403,6 @@ impl Extractor for XHamster {
                                 ("height", height_of(&quality)),
                                 ("filesize", size_of(&quality)),
                                 ("http_headers", http_headers()),
-                                ("__needs_testing", true.into()),
                             ];
                             if let Some(codec) = codec_of(&standard_url) {
                                 fields.push(("vcodec", codec.into()));
@@ -605,10 +592,31 @@ mod tests {
     }
 
     #[test]
-    fn byte_generator_matches_upstream_algorithm_one() {
-        let mut generator = ByteGenerator::new(1, 0).unwrap();
-        // 0 * 1664525 + 1013904223 = 0x3C6EF35F, low byte 0x5F.
-        assert_eq!(generator.next_byte(), 0x5F);
-        assert!(ByteGenerator::new(8, 0).is_none());
+    fn byte_generator_and_decipher_round_trip() {
+        assert!(ByteGenerator::new(6, 0).is_none());
+        let seed: u32 = 0x1234_5678;
+        let algo_id = ORDER[((seed.wrapping_mul(0xe898_0ba3) >> 16) % 6) as usize];
+        let mut enc = ByteGenerator::new(algo_id, seed.wrapping_add(KEY)).unwrap();
+        let mut plain = b"https://video.example.test/v.mp4\0".to_vec();
+        for b in &mut plain {
+            *b ^= enc.next_byte();
+        }
+        plain.extend_from_slice(&(seed ^ KEY).to_le_bytes());
+        let mut encoded = String::new();
+        for chunk in plain.chunks(3) {
+            let b0 = u32::from(chunk[0]);
+            let b1 = u32::from(chunk.get(1).copied().unwrap_or(0));
+            let b2 = u32::from(chunk.get(2).copied().unwrap_or(0));
+            let val = (b0 << 16) | (b1 << 8) | b2;
+            let count = chunk.len() + 1;
+            for i in 0..count {
+                let shift = 18 - i * 6;
+                encoded.push(char::from(TABLE[((val >> shift) & 0x3F) as usize]));
+            }
+        }
+        assert_eq!(
+            decipher_format_url(&encoded, "h264-720p").as_deref(),
+            Some("https://video.example.test/v.mp4")
+        );
     }
 }

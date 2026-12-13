@@ -14,13 +14,14 @@ fn unsupported(message: &str) -> crate::Error {
     crate::Error::UnsupportedHtml5(message.into())
 }
 
-/// Python's `str` of the fragment time: an `int` until a computed
-/// duration makes it a `float`.
-fn time_text(time: f64, float: bool) -> String {
-    if float {
-        format!("{time:?}")
+/// Python floor division (`a // b`), assuming `b != 0`.
+fn py_floor_div(a: i128, b: i128) -> i128 {
+    let q = a / b;
+    let r = a % b;
+    if r != 0 && (r < 0) != (b < 0) {
+        q - 1
     } else {
-        format!("{}", time as i64)
+        q
     }
 }
 
@@ -89,6 +90,11 @@ fn parse_document(
         let stream_timescale = int(stream.attribute("TimeScale"))
             .filter(|scale| *scale != 0)
             .unwrap_or(timescale);
+        let stream_duration = i64::try_from(py_floor_div(
+            i128::from(duration) * i128::from(stream_timescale),
+            i128::from(timescale),
+        ))
+        .map_err(|_| unsupported("ISM stream duration overflow"))?;
         let name = stream.attribute("Name");
         // IsmFD expects ISO 639-2 codes.
         let mut language = stream
@@ -138,40 +144,48 @@ fn parse_document(
             // URL is built once it is substituted.
             let pattern = BITRATE.replace_all(url_pattern, regex::NoExpand(bitrate));
             let mut fragments = Vec::new();
-            let mut time = 0f64;
-            let mut float = false;
-            for chunk in elements(stream, "c") {
+            let mut time: i64 = 0;
+            let chunks = elements(stream, "c");
+            for (index, chunk) in chunks.iter().enumerate() {
                 if let Some(start) = int(chunk.attribute("t")).filter(|start| *start != 0) {
-                    time = start as f64;
-                    float = false;
+                    time = start;
                 }
                 let repeat = int(chunk.attribute("r"))
                     .filter(|repeat| *repeat != 0)
                     .unwrap_or(1);
-                // Upstream indexes the `c` element's own (absent) children,
-                // so a missing duration always uses the stream's end.
-                let (length, computed) =
-                    match int(chunk.attribute("d")).filter(|length| *length != 0) {
-                        Some(length) => (length as f64, false),
-                        None => ((duration as f64 - time) / repeat as f64, true),
-                    };
+                let length = match int(chunk.attribute("d")).filter(|length| *length != 0) {
+                    Some(length) => length,
+                    None => {
+                        let next_time = match chunks.get(index + 1) {
+                            Some(next) => int(next.attribute("t")).ok_or_else(|| {
+                                unsupported(
+                                    "ISM fragment without duration or integer next timestamp is not supported natively",
+                                )
+                            })?,
+                            None => stream_duration,
+                        };
+                        let diff = i128::from(next_time) - i128::from(time);
+                        i64::try_from(py_floor_div(diff, i128::from(repeat)))
+                            .map_err(|_| unsupported("ISM fragment duration overflow"))?
+                    }
+                };
                 if repeat > 100_000 || fragments.len() > 100_000 {
                     return Err(crate::Error::UnsupportedManifest(
                         "ISM fragment count must be at most 100000".into(),
                     ));
                 }
                 for _ in 0..repeat {
-                    let url = START.replace_all(&pattern, regex::NoExpand(&time_text(time, float)));
+                    let time_str = time.to_string();
+                    let url = START.replace_all(&pattern, regex::NoExpand(&time_str));
                     fragments.push(Fragment {
                         encryption: None,
                         url: ism_url.join(&url)?,
                         byte_range: None,
                         path: None,
-                        duration: Some(length / stream_timescale as f64),
+                        duration: Some(length as f64 / stream_timescale as f64),
                         fragment_count: None,
                     });
-                    time += length;
-                    float |= computed;
+                    time = time.saturating_add(length);
                 }
             }
             let private = track.attribute("CodecPrivateData");
@@ -182,7 +196,7 @@ fn parse_document(
                     "_download_params".into(),
                     json!({
                         "stream_type": stream_type,
-                        "duration": duration,
+                        "duration": stream_duration,
                         "timescale": stream_timescale,
                         "fourcc": fourcc,
                         "language": language,
@@ -242,7 +256,7 @@ fn parse_document(
                     "_download_params",
                     json!({
                         "stream_type": stream_type,
-                        "duration": duration,
+                        "duration": stream_duration,
                         "timescale": stream_timescale,
                         "width": width.unwrap_or(0),
                         "height": height.unwrap_or(0),

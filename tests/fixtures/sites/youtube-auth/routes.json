@@ -8,6 +8,20 @@
    "body_file": "watch.html"
   },
   {
+   "url": "https://www.youtube.com/tv",
+   "headers": {
+    "Content-Type": "text/html; charset=utf-8"
+   },
+   "body": "<!DOCTYPE html><html><script>ytcfg.set({\"STS\": 20000001, \"PLAYER_JS_URL\": \"/s/player/abcd1234/player_ias_tcl.vflset/en_US/base.js\"});</script></html>"
+  },
+  {
+   "url": "https://www.youtube.com/s/player/abcd1234/player_ias_tcl.vflset/en_US/base.js",
+   "headers": {
+    "Content-Type": "text/javascript"
+   },
+   "body": "var a={signatureTimestamp:20000001};"
+  },
+  {
    "url": "https://www.youtube.com/embed/AuthVideo01?html5=1",
    "headers": {
     "Content-Type": "text/html; charset=utf-8"

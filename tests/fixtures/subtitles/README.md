@@ -1,6 +1,6 @@
 # Saved HTML5 subtitle references
 
-Official pinned source: `6f73a8d1664a58cdef8c25f01ffb5ab9cf730408`.
+Official pinned source: `86991dfea6bcfd83eb25c29579026f60460aed13`.
 Run `python3 tools/compare_subtitles.py --upstream /path/to/pinned/yt-dlp`.
 The worker invokes actual upstream methods and blocks sockets, child processes,
 downloads, webpage acquisition and manifest extraction. Direct MP4/MP3 sources

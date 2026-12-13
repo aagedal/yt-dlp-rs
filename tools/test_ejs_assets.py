@@ -7,13 +7,13 @@ import unittest
 
 
 ROOT = Path(__file__).resolve().parents[1]
-UPSTREAM_COMMIT = "6f73a8d1664a58cdef8c25f01ffb5ab9cf730408"
+UPSTREAM_COMMIT = "86991dfea6bcfd83eb25c29579026f60460aed13"
 ASSET_HASHES = {
-    "yt.solver.lib.js": "1ee3753a8222fc855f5c39db30a9ccbb7967dbe1fb810e86dc9a89aa073a0907f294c720e9b65427d560a35aa1ce6af19ef854d9126a05ca00afe03f72047733",
-    "yt.solver.core.js": "c163a6f376db6ce3da47d516a28a8f2a0554ae95c58dc766f0a6e2b3894f2cef1ee07fa84beb442fa471aac4f300985added1657c7c94c4d1cfefe68920ab599",
+    "yt.solver.lib.js": "9ccec489b15a286808491568d23cce0c78c311116acd53bcff6494fa3e504b93252a5b6befb7dfebaa2e28034a0aed6a5bf6ba20c9443f433f71e3e72d352aee",
+    "yt.solver.core.js": "740a88b77021cba4cedc1f165bed01975a6a4697708aca26f1e53ccb4a109b5880411d519947545e36fde2c44e8d038c2d301168786aadedbfc95b63d1471320",
 }
 PLAYER_HASH = "1fd297295bdaca4b870512d9c2d8246dce31450c6fbb059a5ce081deafbe7c10673c9ab73df6e002bb5a6070b0face3872f4463c4fb57f362cfe6cb62527c2f8"
-VECTORS_HASH = "a722af7fb5ced8b141bc07c922923919c71d3bc375cf643c588f20c25beeaea1ed8d49246f212ea77bd28f8045b269a7fb0f702ee012a17e69693d5678fe1569"
+VECTORS_HASH = "fd40f379dd602a98ffa683ead9cb3f51ca83dbc25e106ee5093240c38e85dbe0e54517f26b25765861ab73d93804f9863c07a18c66bbda5e4716aae3cb8c4303"
 
 
 class EjsAssetsTests(unittest.TestCase):
@@ -21,7 +21,7 @@ class EjsAssetsTests(unittest.TestCase):
         directory = ROOT / "vendor/ejs"
         manifest = json.loads((directory / "manifest.json").read_text(encoding="utf-8"))
         self.assertEqual(manifest["schema_version"], 1)
-        self.assertEqual(manifest["version"], "0.8.0")
+        self.assertEqual(manifest["version"], "0.9.0")
         self.assertEqual(manifest["upstream_commit"], UPSTREAM_COMMIT)
         self.assertEqual(set(manifest["files"]), {*ASSET_HASHES, "LICENSE"})
         self.assertIn(UPSTREAM_COMMIT, manifest["verification_source"])
@@ -34,7 +34,7 @@ class EjsAssetsTests(unittest.TestCase):
                     self.assertEqual(digest, ASSET_HASHES[name])
                     self.assertEqual(
                         metadata["url"],
-                        f"https://github.com/yt-dlp/ejs/releases/download/0.8.0/{name}",
+                        f"https://github.com/yt-dlp/ejs/releases/download/0.9.0/{name}",
                     )
                     self.assertIn(b"SPDX-License-Identifier: Unlicense", content)
         library = (directory / "yt.solver.lib.js").read_text(encoding="utf-8")

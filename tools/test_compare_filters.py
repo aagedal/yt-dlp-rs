@@ -68,18 +68,18 @@ class FormatFilterComparisonTests(unittest.TestCase):
         self.assertTrue(all(set(fmt) <= allowed for fmt in self.fixture["formats"]))
         self.assertEqual(self.fixture["upstream_commit"], PINNED_UPSTREAM)
 
-    def test_numeric_looking_text_uses_upstream_numeric_first_branch(self):
+    def test_numeric_looking_text_compares_as_string_for_non_numeric_fields(self):
         cases = {case["predicate"]: case["expected_ids"] for case in self.fixture["cases"]}
         all_ids = [fmt["format_id"] for fmt in self.fixture["formats"]]
         for field, literal in (("format_id", "1"), ("ext", "123"), ("language", "123")):
-            self.assertEqual(cases[f"{field}={literal}"], [])
+            self.assertEqual(cases[f"{field}={literal}"], ["1"])
             self.assertEqual(cases[f'{field}="{literal}"'], ["1"])
-            self.assertIn("1", cases[f"{field}!={literal}"])
+            self.assertNotIn("1", cases[f"{field}!={literal}"])
             self.assertNotIn("1", cases[f'{field}!="{literal}"'])
-        self.assertEqual(cases["format_id!=1"], all_ids)
-        self.assertEqual(cases["format_id=?1"], [])
+        self.assertEqual(cases["format_id!=1"], [fid for fid in all_ids if fid != "1"])
+        self.assertEqual(cases["format_id=?1"], ["1"])
         self.assertIn("missing", cases["language=?123"])
-        self.assertNotIn("1", cases["language=?123"])
+        self.assertIn("1", cases["language=?123"])
         self.assertIn("missing", cases['language=?"123"'])
         self.assertIn("1", cases['language=?"123"'])
 

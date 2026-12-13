@@ -112,17 +112,38 @@ fn quote(location: &[u8]) -> String {
     quoted
 }
 
+/// Upstream `_should_strip_sensitive_headers(old_url, new_url)`:
+/// strip `Authorization` on cross-origin redirects, allowing `http -> https`
+/// (and `80 -> 443`) upgrades on the same host.
+fn should_strip_sensitive_headers(old: &url::Url, new: &url::Url) -> bool {
+    if old.host_str() != new.host_str() {
+        return true;
+    }
+    if old.scheme() != new.scheme() && !(old.scheme() == "http" && new.scheme() == "https") {
+        return true;
+    }
+    let old_port = old.port_or_known_default();
+    let new_port = new.port_or_known_default();
+    old_port != new_port
+        && !(old.scheme() == "http"
+            && new.scheme() == "https"
+            && old_port == Some(80)
+            && new_port == Some(443))
+}
+
 /// `RedirectHandler.redirect_request`: the next hop of `request`.
 fn redirect(request: &mut Request, status: StatusCode, target: &url::Url) {
+    let strip_auth = should_strip_sensitive_headers(request.url(), target);
     let headers = request.headers_mut();
-    // Set explicitly or not, the jar adds its own cookies for the target.
+    // Set explicitly or not, the jar adds its own cookies for the target,
+    // and Proxy-Authorization is never forwarded across redirects.
     headers.remove(COOKIE);
+    headers.remove(PROXY_AUTHORIZATION);
     // Credentials an extractor set for this request stay with its origin
-    // (reqwest's `remove_sensitive_headers`); global `--add-headers`, which
+    // (allowing http -> https upgrades); global `--add-headers`, which
     // the client adds to every request, go to every host, as upstream's do.
-    if request.url().origin() != target.origin() {
-        let headers = request.headers_mut();
-        for name in [AUTHORIZATION, PROXY_AUTHORIZATION, WWW_AUTHENTICATE] {
+    if strip_auth {
+        for name in [AUTHORIZATION, WWW_AUTHENTICATE] {
             headers.remove(name);
         }
     }
@@ -260,6 +281,50 @@ mod tests {
                 headers.contains_key(CONTENT_TYPE),
                 kept,
                 "{method} {status}"
+            );
+        }
+    }
+
+    #[test]
+    fn redirects_strip_auth_and_proxy_auth_like_upstream() {
+        let client = Client::new();
+        for (from, to, keep_auth) in [
+            ("https://example.test/a", "https://example.test/b", true),
+            ("http://example.test/a", "https://example.test/b", true),
+            ("https://example.test/a", "http://example.test/b", false),
+            (
+                "http://example.test:80/a",
+                "http://example.test:443/b",
+                false,
+            ),
+            (
+                "https://example.test:80/a",
+                "https://example.test:443/b",
+                false,
+            ),
+            ("https://example.test/a", "https://other.test/b", false),
+            (
+                "https://example.test:8443/a",
+                "https://example.test:9443/b",
+                false,
+            ),
+        ] {
+            let mut request = client
+                .get(from)
+                .header(AUTHORIZATION, "Bearer secret")
+                .header(PROXY_AUTHORIZATION, "Basic proxy")
+                .build()
+                .unwrap();
+            let target = url::Url::parse(to).unwrap();
+            redirect(&mut request, StatusCode::FOUND, &target);
+            assert!(
+                !request.headers().contains_key(PROXY_AUTHORIZATION),
+                "Proxy-Authorization must always be stripped: {from} -> {to}"
+            );
+            assert_eq!(
+                request.headers().contains_key(AUTHORIZATION),
+                keep_auth,
+                "Authorization handling mismatch: {from} -> {to}"
             );
         }
     }
