@@ -7,7 +7,71 @@ also in the release title and `--version`). Releases before 1.0 are
 described only on the [GitHub releases](https://github.com/aagedal/yt-dlp-rs/releases)
 page.
 
-Upstream baseline: yt-dlp **2026.11.23** (`6f73a8d1`).
+Upstream baseline: yt-dlp **2026.12.12** (`86991dfe`).
+
+## [1.0.2]
+
+Advances the upstream baseline to yt-dlp 2026.12.12 (updating vendored EJS to
+0.9.0), fixes RustSec dependency advisories, and ports core and site extractor
+updates.
+
+### Fixed
+
+- Updated `serde_json` to 1.0.157 (`RUSTSEC-2026-0649`, `RUSTSEC-2026-0650`,
+  `RUSTSEC-2026-0659`) and replaced yanked `serde` 1.0.229 and
+  `pin-project-lite` 0.2.17 in `Cargo.lock` and `fuzz/Cargo.lock`.
+- Format filtering (`-f`): restrict numeric comparison compilation to upstream's
+  known numeric fields (`_NUMERIC_FIELDS`) so numeric-looking values on string
+  fields such as `format_id` and `format_note` compare as strings.
+- Redirect handling: strip `Proxy-Authorization` unconditionally on redirects
+  and strip `Authorization` on cross-origin redirects (allowing same-host
+  `http -> https` upgrades on `80 -> 443`).
+- DASH manifests: compute video `aspect_ratio` using the `sar` attribute when
+  present.
+- Smooth Streaming (ISM): fix `stream_duration`, next-fragment `t` lookup, and
+  integer floor division for repeated fragments.
+- Date parsing (`unified_timestamp`): fix AM/PM (`12 AM` / `12 PM`) and
+  timezone parsing (`Z` and trailing unrecognized timezone stripping).
+- Core helpers: pass per-format `http_headers` during `_check_formats`, include
+  fragment byte ranges when deduplicating formats, fix `LenientJSONDecoder`
+  error snippets, fix `js_to_json` line comment removal (`\r`, `\r\n`,
+  `\u2028`, `\u2029`, EOF), fix `fix_xml_ampersands` numeric character
+  references, preserve HTTP reason phrases on decoded responses, prevent input
+  mutation in `smuggle_url`, and bump `random_user_agent` Chrome versions to
+  153–159.
+
+### Sites
+
+- **YouTube:** updated vendored EJS challenge solver to 0.9.0 (`require` /
+  `structuredClone` / `jsc.default` envelope); reworked player JS handling with
+  per-client `player_url` tracking, expanded STS-suffixed variant tables and
+  `player_js_variant` override syntax, in-memory STS caching, and client-prefixed
+  debug output; reverted temporary 5-digit STS truncation, unconditional
+  `player_response` skipping, and `iframe_api` fallback; switched authenticated
+  and premium default clients to `tv_downgraded` + `web`; added livestream muxed
+  `m3u8` fallback (`android` / `mweb`) and `-CLIENT` exclusion; added
+  `web_embedded` fallback and clearer warnings for gated/age-restricted videos;
+  supported `LOCKUP_CONTENT_TYPE_SHOW` and `LOCKUP_CONTENT_TYPE_COURSE` in
+  `youtube:tab`.
+- **Bilibili:** set `http_chunk_size` (10 MiB) in `downloader_options` for DASH,
+  `durl`, multi-part FLV, and `BilibiliAudio` formats.
+- **Canal Alpha:** switched to the `api.canalalpha.ch/v1/media/{id}` API.
+- **Facebook:** added logged-in browser impersonation on tahoe requests,
+  logged-in post description fallback, and improved logged-in error ordering.
+- **MangoTV:** support `/s/` share URLs.
+- **Niconico:** extract `heatmap` and comment metadata from the comment API
+  (inline comment subtitle downloads remain an explicit native error).
+- **Rutube:** pass `no_404=true` on options/embed requests and surface
+  `blocking_rule` error messages.
+- **ScreenRec:** keep `mp4` extension for media-only HLS playlists.
+- **Servus:** extract `.mpd` DASH formats and report unsupported video URL
+  extensions cleanly.
+- **TV4:** support `(?:iframe/)?video/` URLs and hex video IDs.
+- **URPlay:** switched to non-fatal webpage JSON-LD `VideoObject` metadata and
+  `media-api.urplay.se` with Sweden geo-restriction detection on HTTP 403.
+- **XHamster:** updated `ByteGenerator` (algorithms 0–5) and custom-table
+  base64 + keystream XOR URL deciphering.
+- **ZDF:** updated channel collection and season GraphQL hashes.
 
 ## [1.0.1]
 
