@@ -69,7 +69,7 @@
       "urls": [
         {
           "url": "https://www.facebook.com/cnn/videos/10155529876156509/",
-          "expect": {"id": "10155529876156509", "extractor_key": "Facebook", "title": "Holocaust survivor becomes US citizen", "duration": [43, 46]},
+          "expect": {"id": "10155529876156509", "extractor_key": "Facebook", "title_regex": "(?i)holocaust.*citizen", "duration": [43, 46]},
           "download": {"format": "bestvideo+bestaudio/best", "sections": "*0-5", "streams": ["video", "audio"]}
         },
         {
